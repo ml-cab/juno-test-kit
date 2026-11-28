@@ -39,8 +39,13 @@ class ProbeRunnerTest {
 	void aProbeRunsInItsOwnJvmAndLeavesItsReportAndLog(@TempDir Path runDir) throws Exception {
 		ProbeOutcome o = new ProbeRunner(Map.of()).execute(probe("env", ProbeKind.READING, "EnvProbe", Map.of(), 120),
 				runDir);
-		assertThat(o.status()).as(o.note()).isEqualTo(ProbeOutcome.DONE);
-		assertThat(o.attempts()).as(o.note()).isEqualTo(1);
+		// EnvProbe is a reading, so the noise rule re-runs it when other processes load the CPU, as they can while a
+		// full build runs beside this test: a re-run, or a NOISY mark after the last one, is the rule working, and the
+		// note must say why. What this test pins is the child JVM, its report and its log.
+		assertThat(o.status()).as(o.note()).isIn(ProbeOutcome.DONE, ProbeOutcome.NOISY);
+		assertThat(o.attempts()).as(o.note()).isBetween(1, NoiseRule.MAX_ATTEMPTS);
+		if (o.attempts() > 1)
+			assertThat(o.note()).contains("attempt 1 re-run:");
 		ProbeReport r = Json.read(runDir.resolve("probes/env.json"), ProbeReport.class);
 		assertThat(r.facts()).containsKey("intVectorBits");
 		assertThat(Files.readString(runDir.resolve("probes/env.log"))).contains("== attempt 1:")
