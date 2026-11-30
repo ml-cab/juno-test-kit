@@ -32,7 +32,7 @@ import cab.ml.juno.node.ForwardPassHandlerLoader;
 
 class CoverageTest {
 
-	private static final Path SCRIPTS = Path.of("..", "scripts", "performance-tests");
+	private static final Path SCRIPTS = Path.of("performance-tests");
 
 	/** Every cross-surface row, so the fixtures below name none as missing unless they mean to. */
 	private static final List<String> SURFACES = IntStream.rangeClosed(1, Coverage.SURFACE_ROWS)

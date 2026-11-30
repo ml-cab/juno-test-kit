@@ -48,7 +48,7 @@ final class VisionProbe implements KitProbe {
 		Path work = Path.of(args.getOrDefault("logDir", ".")).resolve(id);
 		boolean gpu = Boolean.parseBoolean(args.getOrDefault("gpu", "false"));
 		Path image = Path.of(args.getOrDefault("image", Path.of(System.getProperty("juno.kit.root", "."))
-				.resolve("scripts/performance-tests/fixtures/vision-bench.jpg").toString()));
+				.resolve("performance-tests/fixtures/vision-bench.jpg").toString()));
 		List<String> runs = gpu ? List.of("GPU")
 				: List.of(args.getOrDefault("threads", String.join(",", CpuHotPathProbe.defaultThreads(Runtime
 						.getRuntime().availableProcessors()))).split(","));

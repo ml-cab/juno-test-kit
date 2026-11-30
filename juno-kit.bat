@@ -12,5 +12,5 @@ setlocal
 set "DIR=%~dp0"
 set "DIR=%DIR:~0,-1%"
 if defined JAVA_HOME (set "JAVA=%JAVA_HOME%\bin\java.exe") else (set "JAVA=java")
-"%JAVA%" "-Djuno.kit.root=%DIR%" "%DIR%\juno-kit\src\main\java\cab\ml\juno\kit\KitBootstrap.java" %*
+"%JAVA%" "-Djuno.kit.root=%DIR%" "%DIR%\src\main\java\cab\ml\juno\kit\KitBootstrap.java" %*
 exit /b %ERRORLEVEL%

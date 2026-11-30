@@ -69,7 +69,32 @@ public final class KitBootstrap {
 	static final List<String> KIT_JVM_FLAGS = List.of("--enable-preview", "--enable-native-access=ALL-UNNAMED",
 			"--add-modules", "jdk.incubator.vector", "-Xmx1g");
 
+	/** Names the Juno checkout the kit builds and runs; {@code <kit>/../juno} when unset. */
+	static final String JUNO_ROOT_PROPERTY = "juno.root";
+	static final String JUNO_ROOT_ENV = "JUNO_ROOT";
+
 	private KitBootstrap() {
+	}
+
+	/**
+	 * The Juno checkout: {@code -Djuno.root}, else {@code JUNO_ROOT}, else the {@code juno} folder beside the kit
+	 * folder.
+	 */
+	static Path junoRoot(Path kitRoot) {
+		String p = System.getProperty(JUNO_ROOT_PROPERTY);
+		if (p == null || p.isBlank())
+			p = System.getenv(JUNO_ROOT_ENV);
+		Path r = p == null || p.isBlank() ? kitRoot.resolve("..").resolve("juno") : Path.of(p);
+		return r.toAbsolutePath().normalize();
+	}
+
+	/** {@code null} when {@code junoRoot} holds a Juno checkout, otherwise what to tell the tester. */
+	static String junoRootProblem(Path junoRoot) {
+		if (Files.isRegularFile(junoRoot.resolve("pom.xml")) && Files.isDirectory(junoRoot.resolve("juno-player")))
+			return null;
+		return "juno-kit needs a Juno checkout and found none at " + junoRoot + ". Clone it beside the kit"
+				+ " (git clone https://github.com/ml-cab/juno.git), or set JUNO_ROOT to where it is, and run the"
+				+ " command again.";
 	}
 
 	public static void main(String[] args) {
@@ -79,6 +104,11 @@ public final class KitBootstrap {
 			System.exit(2);
 		}
 		Path root = Path.of(System.getProperty("juno.kit.root", ".")).toAbsolutePath().normalize();
+		String noJuno = junoRootProblem(junoRoot(root));
+		if (noJuno != null) {
+			System.err.println(noJuno);
+			System.exit(2);
+		}
 		List<String> mvn = findMaven();
 		if (mvn == null) {
 			System.err.println("juno-kit needs Maven 3.9 or later to build Juno, and found none: no mvn on PATH and"
@@ -141,7 +171,7 @@ public final class KitBootstrap {
 			}
 			jar = findKitJar(root);
 			if (jar == null) {
-				out.println("The build succeeded but produced no kit jar under juno-kit/target.");
+				out.println("The build succeeded but produced no kit jar under target/.");
 				return 1;
 			}
 		}
@@ -195,24 +225,18 @@ public final class KitBootstrap {
 		}
 	}
 
+	/**
+	 * Installs Juno into the local Maven repository (the kit's parent and dependencies), then packages the kit;
+	 * both write to one build log.
+	 */
 	private static int build(Path root, List<String> mvn, Path buildLog, PrintStream out) {
-		List<String> cmd = new ArrayList<>(mvn);
-		cmd.addAll(List.of("-B", "package", "-DskipTests", "-pl", "juno-kit", "-am"));
-		try {
-			Process p = new ProcessBuilder(cmd).directory(root.toFile()).redirectErrorStream(true).start();
-			p.getOutputStream().close();
-			try (BufferedReader in = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8));
-					PrintStream log = new PrintStream(Files.newOutputStream(buildLog), true, StandardCharsets.UTF_8)) {
-				log.println("$ " + String.join(" ", cmd));
-				String line;
-				while ((line = in.readLine()) != null) {
-					log.println(line);
-					if (line.matches("\\[INFO\\] Building .*\\[\\d+/\\d+\\]") || line.startsWith("[ERROR]")
-							|| line.contains("BUILD SUCCESS") || line.contains("BUILD FAILURE"))
-						out.println("  " + line);
-				}
-			}
-			return p.waitFor();
+		List<String> juno = new ArrayList<>(mvn);
+		juno.addAll(List.of("-B", "install", "-DskipTests", "-f", junoRoot(root).resolve("pom.xml").toString()));
+		List<String> kit = new ArrayList<>(mvn);
+		kit.addAll(List.of("-B", "package", "-DskipTests", "-f", root.resolve("pom.xml").toString()));
+		try (PrintStream log = new PrintStream(Files.newOutputStream(buildLog), true, StandardCharsets.UTF_8)) {
+			int rc = mavenStep(root, juno, log, out);
+			return rc != 0 ? rc : mavenStep(root, kit, log, out);
 		} catch (IOException e) {
 			try {
 				Files.writeString(buildLog, "could not start Maven: " + e + "\n");
@@ -225,11 +249,29 @@ public final class KitBootstrap {
 		}
 	}
 
+	private static int mavenStep(Path root, List<String> cmd, PrintStream log, PrintStream out)
+			throws IOException, InterruptedException {
+		Process p = new ProcessBuilder(cmd).directory(root.toFile()).redirectErrorStream(true).start();
+		p.getOutputStream().close();
+		try (BufferedReader in = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+			log.println("$ " + String.join(" ", cmd));
+			String line;
+			while ((line = in.readLine()) != null) {
+				log.println(line);
+				if (line.matches("\\[INFO\\] Building .*\\[\\d+/\\d+\\]") || line.startsWith("[ERROR]")
+						|| line.contains("BUILD SUCCESS") || line.contains("BUILD FAILURE"))
+					out.println("  " + line);
+			}
+		}
+		return p.waitFor();
+	}
+
 	private static int launch(Path root, Path jar, List<String> args, Path buildLog) {
 		List<String> cmd = new ArrayList<>();
 		cmd.add(javaBinary());
 		cmd.addAll(KIT_JVM_FLAGS);
 		cmd.add("-Djuno.kit.root=" + root);
+		cmd.add("-D" + JUNO_ROOT_PROPERTY + "=" + junoRoot(root));
 		if (buildLog != null)
 			cmd.add("-Djuno.kit.buildLog=" + buildLog);
 		cmd.addAll(List.of("-jar", jar.toString()));
@@ -250,7 +292,7 @@ public final class KitBootstrap {
 	}
 
 	static Path findKitJar(Path root) {
-		Path target = root.resolve("juno-kit").resolve("target");
+		Path target = root.resolve("target");
 		if (!Files.isDirectory(target))
 			return null;
 		try (Stream<Path> s = Files.list(target)) {
@@ -268,7 +310,7 @@ public final class KitBootstrap {
 			if (Files.exists(buildLog))
 				Files.copy(buildLog, dir.resolve("build.log"));
 			Files.writeString(dir.resolve("environment.txt"), environment());
-			String[] commit = junoCommit(root);
+			String[] commit = junoCommit(junoRoot(root));
 			Files.writeString(dir.resolve("manifest.json"), buildFailureManifest(kitVersion(root), commit[0],
 					Boolean.parseBoolean(commit[1]), utc, System.getProperty("os.name"), System.getProperty("os.arch")));
 			Path zip = root.resolve(RESULTS_DIR).resolve(zipName(utc));

@@ -25,11 +25,11 @@ set -euo pipefail
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=perf-lib.sh
 source "${PERF_SCRIPTS}/perf-lib.sh"
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
-MODELS_DIR="${ROOT}/models"
+source "${PERF_SCRIPTS}/perf-paths.sh"
+MODELS_DIR="${MODELS_DIR}"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT_ROOT="${ROOT}/target/perf-compare-vision/${RUN_ID}"
-DOCS_PUBLISH_ROOT="${ROOT}/docs/perf-compare"
+OUT_ROOT="${KIT_ROOT}/target/perf-compare-vision/${RUN_ID}"
+DOCS_PUBLISH_ROOT="${KIT_ROOT}/docs/perf-compare"
 
 MODEL="moondream2-q5_k.llamafile"
 MMPROJ_PATH=""
@@ -570,7 +570,7 @@ run_at_ref() {
   fi
 
   local wt
-  wt="$(mktemp -d "${ROOT}/target/vision-perf-wt-XXXXXX")"
+  wt="$(mktemp -d "${KIT_ROOT}/target/vision-perf-wt-XXXXXX")"
   trap 'cleanup_worktree "$wt"; stop_juno' RETURN
   stage_worktree "$ref" "$wt"
   build_juno "$wt"

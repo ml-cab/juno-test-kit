@@ -30,10 +30,10 @@ set -uo pipefail
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=perf-lib.sh
 source "${PERF_SCRIPTS}/perf-lib.sh"
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
+source "${PERF_SCRIPTS}/perf-paths.sh"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT="${ROOT}/target/context-policy-smoke/${RUN_ID}"
-MODELS_DIR="${MODELS_DIR:-${ROOT}/models}"
+OUT="${KIT_ROOT}/target/context-policy-smoke/${RUN_ID}"
+MODELS_DIR="${MODELS_DIR:-${MODELS_DIR}}"
 MODEL_FILE="Phi-3.5-mini-instruct-Q4_K_M.gguf"
 LIMIT=4096
 API_PORT=18093

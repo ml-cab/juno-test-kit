@@ -107,7 +107,7 @@ Raw lines: `kernel/run*-threads12.jsonl`.
 
 ## LoRA gate
 
-The change touches batching, so `compare-lora.sh` runs as `CLAUDE.md` requires. LoRA training's frozen forward uses
+The change touches batching, so `compare-lora.sh` runs as the hot-path gate requires. LoRA training's frozen forward uses
 the float-activation kernels, and playback decodes one request, so neither reaches the changed code: both are
 expected unchanged.
 

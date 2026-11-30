@@ -15,12 +15,12 @@
 set -euo pipefail
 
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
-SCENARIO="${ROOT}/test-scenario.txt"
+source "${PERF_SCRIPTS}/perf-paths.sh"
+SCENARIO="${KIT_ROOT}/test-scenario.txt"
 MATRIX="${PERF_SCRIPTS}/matrix.tsv"
 SCENARIOS="${PERF_SCRIPTS}/scenarios.yaml"
-HTML="${ROOT}/docs/juno_test_matrix.html"
-WORKDIR="${ROOT}/target/perf"
+HTML="${KIT_ROOT}/docs/juno_test_matrix.html"
+WORKDIR="${KIT_ROOT}/target/perf"
 RUN_DIR="${WORKDIR}/runs"
 NOHUP_LOG="${WORKDIR}/nohup.log"
 SCREEN_NAME="${PERF_SCREEN_NAME:-juno-perf}"

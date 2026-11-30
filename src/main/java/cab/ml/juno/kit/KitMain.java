@@ -91,7 +91,7 @@ public final class KitMain {
 
 	private static int fresh(KitOptions o, Path root, PrintStream console, InputStream stdin,
 			KitBootstrap.Privacy privacy) throws Exception {
-		String[] commit = KitBootstrap.junoCommit(root);
+		String[] commit = KitBootstrap.junoCommit(KitBootstrap.junoRoot(root));
 		console.println("juno-kit " + KitBootstrap.kitVersion(root) + ", Juno " + commit[0]
 				+ (Boolean.parseBoolean(commit[1]) ? " (modified tree)" : ""));
 		console.println("Detecting this machine...");
@@ -259,7 +259,7 @@ public final class KitMain {
 
 	private static int finish(Path runDir, Checkpoint cp, HostInfo host, PrintStream out,
 			KitBootstrap.Privacy privacy, Path root, List<Selection.Skip> skipped) throws IOException {
-		String[] commit = KitBootstrap.junoCommit(root);
+		String[] commit = KitBootstrap.junoCommit(KitBootstrap.junoRoot(root));
 		@SuppressWarnings("unchecked")
 		Map<String, Object> hostMap = Json.MAPPER.convertValue(host, Map.class);
 		Manifest m = new Manifest(Manifest.SCHEMA_VERSION, "run", KitBootstrap.kitVersion(root), commit[0],

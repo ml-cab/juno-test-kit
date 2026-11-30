@@ -13,7 +13,7 @@
 # Reports decode width (batch 1) and prefill width (batch 512) separately: a
 # result at one width says nothing about the other.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+source "$(cd "$(dirname "$0")" && pwd)/perf-paths.sh"
 cd "$ROOT"
 
 OUT_DIR="${OUT_DIR:-target/resident-chain}"
@@ -32,7 +32,7 @@ REPORT="$OUT_DIR/resident-chain-$STAMP.md"
 LOG="$OUT_DIR/run-$STAMP.log"
 JFR="$OUT_DIR/resident-chain-$STAMP.jfr"
 JFR_JSON="$OUT_DIR/resident-chain-$STAMP-jfr.json"
-JFC="$ROOT/scripts/performance-tests/juno-perf.jfc"
+JFC="${PERF_SCRIPTS}/juno-perf.jfc"
 
 echo "[resident-chain] building node and metrics..."
 mvn -q -pl node,metrics -am package -DskipTests

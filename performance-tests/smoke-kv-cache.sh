@@ -21,10 +21,10 @@ PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=perf-lib.sh
 source "${PERF_SCRIPTS}/perf-lib.sh"
 unset JUNO_PREFIX_CACHE_TOKENS # perf-lib.sh turns the shared prompts off for benchmarks; here the default applies
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
+source "${PERF_SCRIPTS}/perf-paths.sh"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT_ROOT="${ROOT}/target/kv-cache-smoke/${RUN_ID}"
-MODEL="${ROOT}/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
+OUT_ROOT="${KIT_ROOT}/target/kv-cache-smoke/${RUN_ID}"
+MODEL="${MODELS_DIR}/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
 API_PORT=18084
 BACKEND="--cpu"
 SHARED_PREFILL=() # --gpu: one-position prefill windows for part 1

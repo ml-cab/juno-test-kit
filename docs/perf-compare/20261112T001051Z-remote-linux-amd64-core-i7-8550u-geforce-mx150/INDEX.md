@@ -23,7 +23,7 @@ comparisons on that host; none is a throughput gate.
   every repetition, as its guard requires, and still reported `DONE`. Cause: on this CPU, with an invariant TSC, the JVM
   converts JFR's counter ticks at the brand string's 1.80 GHz, and the counter runs at about 1.99 GHz. The kernel's
   clocksource is `tsc`, so the kit's rule kept JFR's fast clock. Recorded as finding 3 of
-  [Tier 02F](../../gap-closure-plan/TIER-02F-hardware-validation-kit.md)'s 2026-11-10 record; the kit now checks JFR's
+  Tier 02F (internal plan)'s 2026-11-10 record; the kit now checks JFR's
   clock once per host and marks a reading probe with no valid repetition `NOISY` with the reason (2026-11-11 record).
   Wall-clock times from the same facts, not readings: CPU 128-token prefill requests 6.3 to 6.5 s, 512-token 26.2 to
   27.3 s, 64 generated tokens 11.2 to 11.8 s; GPU 512-token prefill 1.30 to 1.33 s, 2048-token 7.13 to 7.23 s, 64

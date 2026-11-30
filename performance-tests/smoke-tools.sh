@@ -14,12 +14,12 @@ set -euo pipefail
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=perf-lib.sh
 source "${PERF_SCRIPTS}/perf-lib.sh"
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
+source "${PERF_SCRIPTS}/perf-paths.sh"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT_ROOT="${ROOT}/target/tools-smoke/${RUN_ID}"
-QWEN="${ROOT}/models/qwen2.5-3b-instruct-q4_k_m.gguf"
-TINY="${ROOT}/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
-LORA="${ROOT}/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.lora"
+OUT_ROOT="${KIT_ROOT}/target/tools-smoke/${RUN_ID}"
+QWEN="${MODELS_DIR}/qwen2.5-3b-instruct-q4_k_m.gguf"
+TINY="${MODELS_DIR}/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
+LORA="${MODELS_DIR}/tinyllama-1.1b-chat-v1.0.Q4_K_M.lora"
 API_PORT=18083
 JUNO_PID=""
 failures=0
@@ -234,7 +234,7 @@ else
   echo "- CUDA/ROCm: N/A (driver unavailable). See nvidia-smi.txt" >>"${OUT_ROOT}/INDEX.md"
   pass "CUDA/ROCm N/A (driver down)"
 fi
-if compgen -G "${ROOT}/models/*.mmproj*" >/dev/null; then
+if compgen -G "${MODELS_DIR}/*.mmproj*" >/dev/null; then
   echo "- Vision mmproj present; /v1/vision/chat still does not honor tools (howto)" >>"${OUT_ROOT}/INDEX.md"
 else
   echo "- Vision: no mmproj GGUF. /v1/vision/chat does not honor tools (explicit no-op)." >>"${OUT_ROOT}/INDEX.md"

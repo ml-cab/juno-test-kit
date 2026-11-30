@@ -25,10 +25,10 @@ set -uo pipefail
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=perf-lib.sh
 source "${PERF_SCRIPTS}/perf-lib.sh"
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
+source "${PERF_SCRIPTS}/perf-paths.sh"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT="${ROOT}/target/cpu-hot-path-smoke/${RUN_ID}"
-MODELS_DIR="${MODELS_DIR:-${ROOT}/models}"
+OUT="${KIT_ROOT}/target/cpu-hot-path-smoke/${RUN_ID}"
+MODELS_DIR="${MODELS_DIR:-${MODELS_DIR}}"
 API_PORT=18093
 MODELS="tinyllama,qwen25,phi35,mistral"
 THREAD_COUNTS="4 $(nproc 2>/dev/null || echo 12)"

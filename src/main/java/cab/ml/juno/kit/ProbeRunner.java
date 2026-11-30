@@ -60,6 +60,9 @@ final class ProbeRunner implements RunSession.Executor {
 		String root = System.getProperty("juno.kit.root");
 		if (root != null)
 			props.add("-Djuno.kit.root=" + root);
+		String junoRoot = System.getProperty(KitBootstrap.JUNO_ROOT_PROPERTY);
+		if (junoRoot != null)
+			props.add("-D" + KitBootstrap.JUNO_ROOT_PROPERTY + "=" + junoRoot);
 		props.add(errorFileOption(dir, probe.id()));
 		Path nodeLogs = nodeLogDir(dir, probe.id());
 		for (int attempt = 1;; attempt++) {

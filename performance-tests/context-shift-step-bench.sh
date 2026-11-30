@@ -17,7 +17,7 @@
 # Models are names under models/ without .gguf (default: tinyllama-1.1b-chat-v1.0.Q4_K_M,
 # mistral-7b-instruct-v0.1-q4_k_m). --pin-clocks needs prompt-free sudo (run 'sudo -v' first).
 set -uo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+source "$(cd "$(dirname "$0")" && pwd)/perf-paths.sh"
 cd "$ROOT"
 
 JAR=""

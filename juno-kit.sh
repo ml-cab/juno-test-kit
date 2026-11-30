@@ -12,4 +12,4 @@
 # ─────────────────────────────────────────────────────────────────────────────
 DIR="$(cd "$(dirname "$0")" && pwd)"
 if [ -n "${JAVA_HOME:-}" ]; then JAVA="$JAVA_HOME/bin/java"; else JAVA=java; fi
-exec "$JAVA" "-Djuno.kit.root=$DIR" "$DIR/juno-kit/src/main/java/cab/ml/juno/kit/KitBootstrap.java" "$@"
+exec "$JAVA" "-Djuno.kit.root=$DIR" "$DIR/src/main/java/cab/ml/juno/kit/KitBootstrap.java" "$@"

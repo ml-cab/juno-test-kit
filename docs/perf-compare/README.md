@@ -259,7 +259,7 @@ Earlier runs (API wall-clock tg only, no JFR): [`20260831T214609Z`](20260831T214
 
 ## LoRA train-qa regression — `20260918T044915Z-lora` (Tier 10: multi-adapter `--lora-play` + `lora-import`)
 
-Regression gate for [`PLAN-Infra-Tier10.md`](../infra-plan/PLAN-Infra-Tier10.md) (multi-adapter
+Regression gate for `PLAN-Infra-Tier10.md` (internal plan) (multi-adapter
 scaled `--lora-play`, GGUF LoRA import). The single-file, scale-1.0 `--lora-play` path this
 benchmark exercises returns the original `LoraAdapterSet` unchanged (`LoraPlaybackMerge`'s identity
 shortcut), so no forward-pass or training math changed for this scenario — flat/near-flat ratios
@@ -504,7 +504,7 @@ no longer becomes the published number.
 ## Standing per-model tuned lane — `20260918T024641Z` (Tier 18: generalized)
 
 `compare-llama-cpp.sh --gpu` originally added a second row only for Mistral-7B
-(`--mmq on --gpu-layers auto`, see history below). [`PLAN-Infra-Tier18.md`](../infra-plan/PLAN-Infra-Tier18.md)
+(`--mmq on --gpu-layers auto`, see history below). `PLAN-Infra-Tier18.md` (internal plan)
 generalized `run_mistral_tuned_lane` into `run_tuned_lane`: every model in the default GPU set now
 gets a second, clearly-labeled `*-tuned` row using all three shipped `auto` flags together
 (`--mmq auto --gpu-attention auto --gpu-layers auto`), alongside the existing vanilla-default row,
@@ -753,7 +753,7 @@ completions path, not a throughput claim; `compare-lora.sh` / `compare-vision.sh
 
 Juno absolute tg is in line with the previous CPU bake-off [`20260912T193402Z`](20260912T193402Z/) (TinyLlama 3.33→2.94, Qwen 1.13→1.00, Phi-3.5 0.91→0.83, Mistral 0.48→0.47). llama.cpp tg on this host/bin is far below that earlier INDEX, so **ratios are not comparable** across those two runs.
 
-Cross-feature smoke: [`../../target/tools-smoke/20260913T025903Z/`](../../target/tools-smoke/20260913T025903Z/) (`smoke-tools.sh`, `juno.GrammarConstrained.count=3` on required/named ChatML).
+Cross-feature smoke: `target/tools-smoke/20260913T025903Z/` (local run output, not kept) (`smoke-tools.sh`, `juno.GrammarConstrained.count=3` on required/named ChatML).
 
 ## Inference regression — `20260912T193402Z`
 
@@ -768,7 +768,7 @@ Cross-feature smoke: [`../../target/tools-smoke/20260913T025903Z/`](../../target
 
 Juno absolute tg is in line with the prior CPU bake-off [`20260911T221215Z`](20260911T221215Z/) (TinyLlama 3.09→3.33, Qwen 1.05→1.13, Phi-3.5 0.86→0.91, Mistral 0.50→0.48). llama.cpp tg on this host/bin is ~3–4× that earlier INDEX, so **ratios are not comparable** across those two runs.
 
-Cross-feature smoke: [`../../target/grammar-smoke/20260912T193149Z/`](../../target/grammar-smoke/20260912T193149Z/) (`smoke-grammar.sh`, failures=0, `juno.GrammarConstrained.count` proof).
+Cross-feature smoke: `target/grammar-smoke/20260912T193149Z/` (local run output, not kept) (`smoke-grammar.sh`, failures=0, `juno.GrammarConstrained.count` proof).
 
 ## P0 MatVec bake-off — `20260911T235203Z` (`--mmq on`)
 
@@ -952,7 +952,7 @@ Test image: `scripts/performance-tests/fixtures/vision-bench.jpg`. Override with
 
 ## Vector SIMD CPU bake-off — `--vector 0` vs `--vector 1`
 
-Paired CPU runs on the default model set (`n_prompt=128`, `n_gen=64`, `reps=1`, JFR). Policy: Q4_K/Q5_K weight-stationary accumulate stays scalar; `--vector` only toggles `--add-modules jdk.incubator.vector` (Q8_0 dequant when probe passes). See [`../performance.md`](../performance.md) and [`../infra-plan/PLAN-Infra-Vector-SIMD.md`](../infra-plan/PLAN-Infra-Vector-SIMD.md).
+Paired CPU runs on the default model set (`n_prompt=128`, `n_gen=64`, `reps=1`, JFR). Policy: Q4_K/Q5_K weight-stationary accumulate stays scalar; `--vector` only toggles `--add-modules jdk.incubator.vector` (Q8_0 dequant when probe passes). See `performance.md` (internal note) and `PLAN-Infra-Vector-SIMD.md` (internal plan).
 
 | Model | Juno tg `--vector 0` | Juno tg `--vector 1` | v1/v0 |
 |-------|---------------------:|---------------------:|------:|
@@ -965,7 +965,7 @@ Paired CPU runs on the default model set (`n_prompt=128`, `n_gen=64`, `reps=1`, 
 
 ### Refresh — 2026-09-18 (post Tier 13B/13C, Tier 17, Tier 18)
 
-Re-verification per [`PROMPT-Vector-SIMD-Refresh.md`](../infra-plan/PROMPT-Vector-SIMD-Refresh.md):
+Re-verification per `PROMPT-Vector-SIMD-Refresh.md` (internal plan):
 every GPU bake-off since 2026-09-04 had published with `--vector 0`, so the CPU SIMD path had gone
 unverified across several sessions of GPU-side kernel work. `VectorQuantKernels`/`SimdThreadPool` had
 no commits in that window; `LlamaTransformerHandler`/`Phi2TransformerHandler` gained GPU-only code but

@@ -18,11 +18,11 @@ set -euo pipefail
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=perf-lib.sh
 source "${PERF_SCRIPTS}/perf-lib.sh"
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
-MODELS_DIR="${ROOT}/models"
+source "${PERF_SCRIPTS}/perf-paths.sh"
+MODELS_DIR="${MODELS_DIR}"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT_ROOT="${ROOT}/target/perf-compare-mixed-prefill/${RUN_ID}"
-DOCS_PUBLISH_ROOT="${ROOT}/docs/perf-compare"
+OUT_ROOT="${KIT_ROOT}/target/perf-compare-mixed-prefill/${RUN_ID}"
+DOCS_PUBLISH_ROOT="${KIT_ROOT}/docs/perf-compare"
 
 MODEL="tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
 N_PROMPT=256

@@ -36,7 +36,7 @@ final class UnitTestsProbe implements KitProbe {
 		String groups = args.getOrDefault("groups", "");
 		String excluded = args.getOrDefault("excludedGroups", "");
 		String modules = args.getOrDefault("modules", "node");
-		Path root = Path.of(System.getProperty("juno.kit.root", ".")).toAbsolutePath().normalize();
+		Path root = KitBootstrap.junoRoot(Path.of(System.getProperty("juno.kit.root", ".")).toAbsolutePath().normalize());
 		List<String> mvn = KitBootstrap.findMaven();
 		if (mvn == null)
 			throw new IOException("Maven not found: no mvn on PATH and no MAVEN_HOME");

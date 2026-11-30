@@ -48,10 +48,10 @@ shopt -s extglob
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=perf-lib.sh
 source "${PERF_SCRIPTS}/perf-lib.sh"
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
+source "${PERF_SCRIPTS}/perf-paths.sh"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT="${ROOT}/target/gpu-residency-smoke/${RUN_ID}"
-MODELS_DIR="${MODELS_DIR:-${ROOT}/models}"
+OUT="${KIT_ROOT}/target/gpu-residency-smoke/${RUN_ID}"
+MODELS_DIR="${MODELS_DIR:-${MODELS_DIR}}"
 MODELS="tinyllama-1.1b-chat-v1.0.Q4_K_M,mistral-7b-instruct-v0.1-q4_k_m,llama-1-30b.Q4_K_M"
 API_PORT=18095
 N_GEN=32

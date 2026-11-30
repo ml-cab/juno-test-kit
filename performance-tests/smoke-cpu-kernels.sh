@@ -21,9 +21,9 @@
 set -uo pipefail
 
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
+source "${PERF_SCRIPTS}/perf-paths.sh"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT="${ROOT}/target/cpu-kernels-smoke/${RUN_ID}"
+OUT="${KIT_ROOT}/target/cpu-kernels-smoke/${RUN_ID}"
 BASELINE_JAR=""
 CANDIDATE_JAR=""
 PASS_THROUGH=()

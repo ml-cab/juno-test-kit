@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
-# check-plan-thresholds.sh — enforce the gap-closure plan's numeric-threshold rule.
+# check-plan-thresholds.sh — enforce the planning tree's numeric-threshold rule.
 #
-# Execution rule 7 in docs/gap-closure-plan/README.md says every tier with a
-# performance gate states a concrete pass/fail number, and that the rule is
-# machine-checked. This is that check. It reads only the plan tree: no model, no
-# GPU, no build, and it runs in well under a second.
+# Execution rule 7 of the gap-closure program says every tier with a performance
+# gate states a concrete pass/fail number, and that the rule is machine-checked.
+# This is that check. It reads only the planning tree (juno-planning/tiers/, a
+# private checkout beside this one): no model, no GPU, no build, and it runs in
+# well under a second.
+#
+# Layout read: one directory per tier, tiers/<number>-<name>/, holding README.md
+# (its first "Status" line is the tier's status), exit-criteria.md, tests.md,
+# scope.md, step files NN-<name>.md and record.md. "A tier file" below means all
+# of a tier directory's .md files except agent prompts (*.prompt.md), read
+# together. The program files (milestone and end-of-plan tables, rules) are in
+# tiers/0000-gap-closure-program/. The infra series (*-infra-*) and its roadmap
+# (0000-infra-roadmap) predate these rules and are not checked.
 #
 # Checks, each a failure (exit 1), never a warning:
 #   1. Every TIER-*.md that mentions a perf gate (any capitalization) carries at
@@ -13,7 +22,7 @@
 #      an explicit **No perf gate** declaration instead, which exempts it.
 #   2. No exit criterion (a "- [ ]" or "- [x]" line) says "no unexplained
 #      regression", the phrasing rule 7 replaced with numbers.
-#   3. Every row of the README's intermediate-milestone table is well formed, and
+#   3. Every row of the program's intermediate-milestone table (target.md) is well formed, and
 #      an active milestone asks for more than its reference reading — a milestone
 #      already met before its tier starts measures nothing. A retired row must show
 #      a reference that really does meet it.
@@ -25,20 +34,21 @@
 #      was written down; this one proves something was scored against it.
 #   5. A tier whose Status line does not say "complete" names this script in its
 #      own file, and, if it has a perf gate, names the README's "Standing
-#      throughput and allocation gate". A rule stated only in the README is a rule
+#      throughput and allocation gate" (any capitalization). A rule stated only
+#      in the program files is a rule
 #      the executor of a tier does not read.
 #   6. No perf-compare/ path carrying a tier number (-tier04b-...) that does not
 #      exist on disk: that is a prescription for a new tier-numbered directory,
 #      and docs/perf-compare/ is linked from a shipped doc.
-#   7. The README's end-of-plan target table obeys check 3's rules: well formed,
+#   7. The program's end-of-plan target table (target.md) obeys check 3's rules: well formed,
 #      and no active target already met by its reference reading.
 #   8. No exit criterion of an open tier (read with its indented notes) lets a
 #      threshold close as "reported missed" ("met or reported missed", "reported
 #      as missed", "the miss reported plainly", "documents precisely why not")
 #      unless it cites an **Owner decision. A threshold a tier may
 #      close on by writing its miss down is a report, not a gate.
-#   9. Every paragraph of the README or of an open tier file that says "no tier
-#      owns" or "unowned" links a tier file (](TIER-...md)): the tier that owns
+#   9. Every paragraph of the program files or of an open tier file that says
+#      "no tier owns" or "unowned" links a tier file (](<...>.md)): the tier that owns
 #      the work, or the tier record where the owner decided to leave it unowned.
 #      An unowned carry-forward with no link is work nobody reads again.
 #  10. A tier whose Status line does not say "complete" has a "## Kit probes"
@@ -46,30 +56,33 @@
 #      that cover its change and the ones it adds (execution rule 10). A kit that
 #      no tier is told to extend falls behind the code it measures.
 #
-# The documentation-hardening tier file (TIER-14-*) is excluded from checks 1 and
-# the standing-gate half of 5: it names the strings to describe them.
+# The documentation-hardening tier (0014-docs-hardening) is excluded from checks
+# 1 and the standing-gate half of 5: it names the strings to describe them.
 #
 # Usage:
-#   ./scripts/performance-tests/check-plan-thresholds.sh            # check the plan tree
-#   ./scripts/performance-tests/check-plan-thresholds.sh --plan DIR # check another copy
+#   performance-tests/check-plan-thresholds.sh              # check ../juno-planning/tiers
+#   performance-tests/check-plan-thresholds.sh --tiers DIR  # check another copy
 #   ... --perf-compare DIR   # resolve checks 4 and 6 here (default docs/perf-compare)
+# JUNO_PLANNING_ROOT names the planning checkout when it is not beside this one.
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PLAN_DIR="${ROOT}/docs/gap-closure-plan"
-PERF_DIR="${ROOT}/docs/perf-compare"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/perf-paths.sh"
+TIERS_DIR="${PLANNING_ROOT}/tiers"
+PERF_DIR="${KIT_ROOT}/docs/perf-compare"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --plan) PLAN_DIR="$2"; shift 2 ;;
+    --tiers|--plan) TIERS_DIR="$2"; shift 2 ;;
     --perf-compare) PERF_DIR="$2"; shift 2 ;;
-    -h|--help) sed -n '2,55p' "$0" | sed 's/^# \?//'; exit 0 ;;
+    -h|--help) sed -n '2,68p' "$0" | sed 's/^# \?//'; exit 0 ;;
     *) printf 'check-plan-thresholds: unknown option: %s\n' "$1" >&2; exit 2 ;;
   esac
 done
 
-[[ -d "$PLAN_DIR" ]] || { printf 'check-plan-thresholds: no plan directory: %s\n' "$PLAN_DIR" >&2; exit 2; }
+[[ -d "$TIERS_DIR" ]] || { printf 'check-plan-thresholds: no tiers directory: %s (set JUNO_PLANNING_ROOT or --tiers)\n' "$TIERS_DIR" >&2; exit 2; }
+PROGRAM_DIR="${TIERS_DIR}/0000-gap-closure-program"
+[[ -d "$PROGRAM_DIR" ]] || { printf 'check-plan-thresholds: no program directory: %s\n' "$PROGRAM_DIR" >&2; exit 2; }
 
 failures=0
 fail() {
@@ -151,7 +164,7 @@ kit_probes_section_ok() {
 unlinked_unowned_paragraphs() {
   awk '
     function flush() {
-      if (para != "" && para ~ /[Nn]o tier owns|[Uu]nowned/ && para !~ /\]\(TIER-[A-Za-z0-9._-]+\.md/)
+      if (para != "" && para ~ /[Nn]o tier owns|[Uu]nowned/ && para !~ /\]\([^)]*\.md/)
         printf "%d\t%s\n", start, substr(first, 1, 70)
       para = ""
     }
@@ -161,91 +174,133 @@ unlinked_unowned_paragraphs() {
   ' "$1"
 }
 
+# The .md files of a tier directory, agent prompts left out, one per line.
+tier_files() {
+  local f
+  for f in "$1"/*.md; do
+    [[ -f "$f" && "$f" != *.prompt.md ]] && printf '%s\n' "$f"
+  done
+}
+
+# Succeeds when the tier's README.md has a first Status line saying complete.
+tier_complete() {
+  grep -m1 -E '^\**Status' "$1/README.md" 2>/dev/null | grep -qi 'complete'
+}
+
+# The tier directories these rules govern: the gap-closure tiers and every tier
+# created since, not the program directories and not the infra series.
+governed_tiers() {
+  local d
+  for d in "$TIERS_DIR"/*/; do
+    d="${d%/}"
+    case "$(basename "$d")" in
+      0000-gap-closure-program|0000-infra-roadmap|backlog|*-infra-*) continue ;;
+    esac
+    [[ -f "$d/README.md" ]] && printf '%s\n' "$d"
+  done
+}
+
 tier_count=0
-for f in "$PLAN_DIR"/TIER-*.md; do
-  [[ -f "$f" ]] || continue
+while IFS= read -r dir; do
   tier_count=$((tier_count + 1))
-  name="$(basename "$f")"
+  tier="$(basename "$dir")"
+  mapfile -t files < <(tier_files "$dir")
+  open=1
+  tier_complete "$dir" && open=0
 
-  if grep -qE '^- \[[ x]\].*[Nn]o unexplained regression' "$f"; then
-    fail "${name}: an exit criterion says 'no unexplained regression' instead of stating its number"
-  fi
+  for f in "${files[@]}"; do
+    name="${tier}/$(basename "$f")"
 
-  while IFS=$'\t' read -r line head dirs; do
-    [[ -n "$line" ]] || continue
-    [[ "$head" == EVIDENCE ]] && continue
-    for d in $dirs; do
-      [[ -d "${PERF_DIR}/${d}" ]] \
-        || fail "${name}:${line}: ticked threshold criterion cites docs/perf-compare/${d}, which does not exist"
-    done
-    if [[ -z "${dirs// /}" ]]; then
-      fail "${name}:${line}: ticked threshold criterion cites no docs/perf-compare/<dir> and has no **Evidence (not published):** marker: ${head}"
+    if grep -qE '^- \[[ x]\].*[Nn]o unexplained regression' "$f"; then
+      fail "${name}: an exit criterion says 'no unexplained regression' instead of stating its number"
     fi
-  done < <(ticked_threshold_criteria "$f")
 
-  # Check 8: an open tier's exit criterion may not close a threshold as "reported missed".
-  if ! grep -m1 '^Status' "$f" | grep -qi 'complete'; then
-    while IFS=$'\t' read -r line head; do
+    while IFS=$'\t' read -r line head dirs; do
       [[ -n "$line" ]] || continue
-      fail "${name}:${line}: exit criterion lets a threshold close as reported missed without an **Owner decision: ${head}"
-    done < <(missed_escape_criteria "$f")
-  fi
+      [[ "$head" == EVIDENCE ]] && continue
+      for d in $dirs; do
+        [[ -d "${PERF_DIR}/${d}" ]] \
+          || fail "${name}:${line}: ticked threshold criterion cites docs/perf-compare/${d}, which does not exist"
+      done
+      if [[ -z "${dirs// /}" ]]; then
+        fail "${name}:${line}: ticked threshold criterion cites no docs/perf-compare/<dir> and has no **Evidence (not published):** marker: ${head}"
+      fi
+    done < <(ticked_threshold_criteria "$f")
 
-  # Check 5: an open tier carries the README's per-tier obligations in its own file.
+    # Check 8: an open tier's exit criterion may not close a threshold as "reported missed".
+    if (( open )); then
+      while IFS=$'\t' read -r line head; do
+        [[ -n "$line" ]] || continue
+        fail "${name}:${line}: exit criterion lets a threshold close as reported missed without an **Owner decision: ${head}"
+      done < <(missed_escape_criteria "$f")
+    fi
+  done
+
+  # Check 5: an open tier carries the program's per-tier obligations in its own files.
   has_gate=0
-  if grep -qi 'perf gate' "$f" && ! grep -q '\*\*No perf gate' "$f"; then
+  if grep -qi 'perf gate' "${files[@]}" && ! grep -q '\*\*No perf gate' "${files[@]}"; then
     has_gate=1
   fi
-  if ! grep -m1 '^Status' "$f" | grep -qi 'complete'; then
-    grep -q 'check-plan-thresholds\.sh' "$f" \
-      || fail "${name}: open tier never names check-plan-thresholds.sh (execution rule 7: it is each tier's first test)"
-    if (( has_gate )) && [[ "$name" != TIER-14-* ]] \
-        && ! grep -q 'Standing throughput and allocation gate' "$f"; then
-      fail "${name}: open tier with a perf gate never names the Standing throughput and allocation gate (README, Test infrastructure)"
+  if (( open )); then
+    grep -q 'check-plan-thresholds\.sh' "${files[@]}" \
+      || fail "${tier}: open tier never names check-plan-thresholds.sh (execution rule 7: it is each tier's first test)"
+    if (( has_gate )) && [[ "$tier" != 0014-docs-hardening ]] \
+        && ! grep -qi 'Standing throughput and allocation gate' "${files[@]}"; then
+      fail "${tier}: open tier with a perf gate never names the Standing throughput and allocation gate (perf-gate skill)"
     fi
     # Check 10: an open tier names the kit probes for its change.
-    kit_probes_section_ok "$f" \
-      || fail "${name}: open tier has no '## Kit probes' section listing its kit probes (execution rule 10)"
+    kit_ok=0
+    for f in "${files[@]}"; do
+      kit_probes_section_ok "$f" && { kit_ok=1; break; }
+    done
+    (( kit_ok )) || fail "${tier}: open tier has no '## Kit probes' section listing its kit probes (execution rule 10)"
   fi
 
-  [[ "$name" == TIER-14-* ]] && continue
+  [[ "$tier" == 0014-docs-hardening ]] && continue
   (( has_gate )) || continue
-  if ! grep -q '\*\*Threshold' "$f"; then
-    fail "${name}: mentions a perf gate but has no **Threshold block (or an explicit **No perf gate declaration)"
-  elif ! threshold_blocks_ok "$f"; then
-    fail "${name}: has a **Threshold block, but none carries both a numeral and a comparison operator"
+  if ! grep -q '\*\*Threshold' "${files[@]}"; then
+    fail "${tier}: mentions a perf gate but has no **Threshold block (or an explicit **No perf gate declaration)"
+  else
+    blocks_ok=0
+    for f in "${files[@]}"; do
+      threshold_blocks_ok "$f" && { blocks_ok=1; break; }
+    done
+    (( blocks_ok )) || fail "${tier}: has a **Threshold block, but none carries both a numeral and a comparison operator"
   fi
-done
+done < <(governed_tiers)
 
-(( tier_count > 0 )) || fail "no TIER-*.md files under ${PLAN_DIR}"
+(( tier_count > 0 )) || fail "no tier directories under ${TIERS_DIR}"
+
+# The files checks 6 and 9 read: the program files and every file of an open tier.
+open_files() {
+  local dir
+  tier_files "$PROGRAM_DIR"
+  while IFS= read -r dir; do
+    tier_complete "$dir" || tier_files "$dir"
+  done < <(governed_tiers)
+}
+mapfile -t scanned < <(open_files)
 
 # Check 6: a tier-numbered perf-compare directory that does not exist is a
-# prescription for one. Citing an existing directory stays allowed.
-while IFS=: read -r src path; do
-  [[ -n "$path" ]] || continue
-  # A closed tier's record is history, not a prescription.
-  if [[ "$(basename "$src")" == TIER-* ]] && grep -m1 '^Status' "$src" | grep -qi 'complete'; then
-    continue
-  fi
+# prescription for one. Citing an existing directory stays allowed. A closed
+# tier's record is history, not a prescription.
+while IFS= read -r hit; do
+  [[ -n "$hit" ]] || continue
+  src="${hit%%:*}"; path="${hit#*:}"
   dir="${path#*perf-compare/}"; dir="${dir%%/*}"
   [[ -d "${PERF_DIR}/${dir}" ]] \
-    || fail "$(basename "$src"): prescribes a tier-numbered perf-compare directory '${dir}'; name it for what it measures"
-done < <(grep -oE 'perf-compare/[A-Za-z0-9<>._-]*-[Tt]ier[0-9][A-Za-z0-9<>._-]*' \
-           "$PLAN_DIR"/README.md "$PLAN_DIR"/TIER-*.md 2>/dev/null | sort -u)
+    || fail "${src#"${TIERS_DIR}"/}: prescribes a tier-numbered perf-compare directory '${dir}'; name it for what it measures"
+done < <(grep -oE 'perf-compare/[A-Za-z0-9<>._-]*-[Tt]ier[0-9][A-Za-z0-9<>._-]*' "${scanned[@]}" 2>/dev/null | sort -u)
 
 # Check 9: an unowned carry-forward links the tier that owns it or decided it.
-for f in "$PLAN_DIR"/README.md "$PLAN_DIR"/TIER-*.md; do
-  [[ -f "$f" ]] || continue
-  if [[ "$(basename "$f")" == TIER-* ]] && grep -m1 '^Status' "$f" | grep -qi 'complete'; then
-    continue
-  fi
+for f in "${scanned[@]}"; do
   while IFS=$'\t' read -r line head; do
     [[ -n "$line" ]] || continue
-    fail "$(basename "$f"):${line}: says 'no tier owns'/'unowned' but links no TIER-*.md owner or decision record: ${head}"
+    fail "${f#"${TIERS_DIR}"/}:${line}: says 'no tier owns'/'unowned' but links no tier file owning or deciding it: ${head}"
   done < <(unlinked_unowned_paragraphs "$f")
 done
 
-# Checks 3 and 7: a threshold table in the README, read from the rows after its
+# Checks 3 and 7: a threshold table in the program's target.md, read from the rows after its
 # marker to the end of that table. Columns: <kind> | Metric | Scope | Threshold |
 # Reference | Status. $1 is the marker regex, $2 the label used in messages.
 check_threshold_table() {
@@ -256,7 +311,7 @@ check_threshold_table() {
     intable && !/^\|/ { exit }
   ' "$readme" | tail -n +3)"
   if [[ -z "$rows" ]]; then
-    fail "README.md: no ${what} table found after its marker"
+    fail "target.md: no ${what} table found after its marker"
     return
   fi
   while IFS= read -r row; do
@@ -292,9 +347,9 @@ check_threshold_table() {
   done <<<"$rows"
 }
 
-readme="${PLAN_DIR}/README.md"
+readme="${PROGRAM_DIR}/target.md"
 if [[ ! -f "$readme" ]]; then
-  fail "README.md missing under ${PLAN_DIR}"
+  fail "target.md missing under ${PROGRAM_DIR}"
 else
   check_threshold_table '\\*\\*Intermediate milestones\\*\\*' "milestone"
   check_threshold_table '^\\*\\*End-of-plan targets, machine-read' "end-of-plan target"
@@ -304,4 +359,4 @@ if (( failures > 0 )); then
   printf 'check-plan-thresholds: %d failure(s)\n' "$failures"
   exit 1
 fi
-printf 'check-plan-thresholds: ok (%d tier files, milestone and end-of-plan tables checked)\n' "$tier_count"
+printf 'check-plan-thresholds: ok (%d tiers, milestone and end-of-plan tables checked)\n' "$tier_count"

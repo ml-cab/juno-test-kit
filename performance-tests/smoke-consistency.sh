@@ -34,10 +34,10 @@ PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${PERF_SCRIPTS}/perf-lib.sh"
 # This smoke checks shared prompt prefixes at their default, which perf-lib.sh turns off for readings.
 unset JUNO_PREFIX_CACHE_TOKENS
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
+source "${PERF_SCRIPTS}/perf-paths.sh"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT="${ROOT}/target/consistency-smoke/${RUN_ID}"
-MODELS_DIR="${MODELS_DIR:-${ROOT}/models}"
+OUT="${KIT_ROOT}/target/consistency-smoke/${RUN_ID}"
+MODELS_DIR="${MODELS_DIR:-${MODELS_DIR}}"
 SERVER_PARALLEL=2
 GOOD_MODEL="${MODELS_DIR}/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
 API_PORT=18090

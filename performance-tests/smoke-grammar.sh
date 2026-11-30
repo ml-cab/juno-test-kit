@@ -13,14 +13,14 @@ set -euo pipefail
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=perf-lib.sh
 source "${PERF_SCRIPTS}/perf-lib.sh"
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
+source "${PERF_SCRIPTS}/perf-paths.sh"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT_ROOT="${ROOT}/target/grammar-smoke/${RUN_ID}"
-MODEL="${ROOT}/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
-LORA="${ROOT}/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.lora"
-YES_NO="${ROOT}/docs/grammars/yes-no.gbnf"
-OK_SCHEMA="${ROOT}/docs/grammars/ok.schema.json"
-BAD_SCHEMA="${ROOT}/docs/grammars/pattern-unsupported.schema.json"
+OUT_ROOT="${KIT_ROOT}/target/grammar-smoke/${RUN_ID}"
+MODEL="${MODELS_DIR}/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
+LORA="${MODELS_DIR}/tinyllama-1.1b-chat-v1.0.Q4_K_M.lora"
+YES_NO="${PERF_SCRIPTS}/grammars/yes-no.gbnf"
+OK_SCHEMA="${PERF_SCRIPTS}/grammars/ok.schema.json"
+BAD_SCHEMA="${PERF_SCRIPTS}/grammars/pattern-unsupported.schema.json"
 API_PORT=18082
 JUNO_PID=""
 failures=0
@@ -268,7 +268,7 @@ else
   echo "- CUDA/ROCm: N/A (driver unavailable). See nvidia-smi.txt" >>"${OUT_ROOT}/INDEX.md"
   pass "CUDA/ROCm N/A (driver down)"
 fi
-if compgen -G "${ROOT}/models/*.mmproj*" >/dev/null; then
+if compgen -G "${MODELS_DIR}/*.mmproj*" >/dev/null; then
   echo "- Vision mmproj present" >>"${OUT_ROOT}/INDEX.md"
 else
   echo "- Vision: no mmproj GGUF. /v1/vision/chat does not parse response_format; wired cell is /v1/chat/completions." >>"${OUT_ROOT}/INDEX.md"

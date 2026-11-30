@@ -92,5 +92,5 @@ kernel are standalone: no handler references them, so the forward pass, MatVec, 
 are unchanged, and `compare-lora.sh` / `compare-llama-cpp.sh` have nothing to detect. Those gates
 become required when the resident path is wired into a handler.
 
-See [`../../performance.md`](../../performance.md) for how this sits next to the round-trip baseline
+See `performance.md` (internal note) for how this sits next to the round-trip baseline
 and for the CPU RoPE's measured share of forward-pass time in the standing sweep.

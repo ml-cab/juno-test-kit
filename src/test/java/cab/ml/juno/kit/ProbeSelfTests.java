@@ -527,8 +527,8 @@ class ProbeSelfTests {
 
 	@Test
 	void theKitsQualityTextIsTheNllTestsText() throws Exception {
-		Path original = Path.of("..", "node", "src", "test", "resources", "cab", "ml", "juno", "node",
-				"model-quality-nll.txt");
+		Path original = KitBootstrap.junoRoot(Path.of("").toAbsolutePath())
+				.resolve(Path.of("node", "src", "test", "resources", "cab", "ml", "juno", "node", "model-quality-nll.txt"));
 		assertThat(QualityProbe.text()).isEqualTo(java.nio.file.Files.readString(original));
 	}
 

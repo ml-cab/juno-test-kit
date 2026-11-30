@@ -3,7 +3,7 @@
 # attention reading the pages in place; gather_ms is zero by construction.
 # Gate: paged_vs_dense <= 2% at batch 8 / ctx 8k (exit code 2 when over).
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+source "$(cd "$(dirname "$0")" && pwd)/perf-paths.sh"
 cd "$ROOT"
 
 OUT_DIR="${1:-target/gather-tax}"

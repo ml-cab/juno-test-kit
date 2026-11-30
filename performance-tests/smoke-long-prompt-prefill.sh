@@ -28,10 +28,10 @@ set -uo pipefail
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=perf-lib.sh
 source "${PERF_SCRIPTS}/perf-lib.sh"
-ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
+source "${PERF_SCRIPTS}/perf-paths.sh"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT="${ROOT}/target/prefill-smoke/${RUN_ID}"
-MODELS_DIR="${MODELS_DIR:-${ROOT}/models}"
+OUT="${KIT_ROOT}/target/prefill-smoke/${RUN_ID}"
+MODELS_DIR="${MODELS_DIR:-${MODELS_DIR}}"
 API_PORT=18091
 BACKEND="--gpu"
 MODELS="tinyllama,mistral"

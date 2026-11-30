@@ -8,7 +8,7 @@
 # Usage: cpu-prefill-kernel-variants.sh [--out DIR] [--threads N] [--reps N]
 #                                       [--batch LIST] [--types LIST] [--skip-build]
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+source "$(cd "$(dirname "$0")" && pwd)/perf-paths.sh"
 cd "$ROOT"
 
 OUT_DIR="target/cpu-prefill-kernel-variants"

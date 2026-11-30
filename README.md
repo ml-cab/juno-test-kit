@@ -19,21 +19,29 @@ send the zip.
   ROCm 6 or later on Linux. On Windows and macOS the GPU probes are listed as not runnable: Juno's GPU
   backends do not run there yet. The CPU probes still run.
 
-No administrator rights are needed, and nothing is installed outside the folder you download to and the
-model cache.
+No administrator rights are needed, and nothing is installed outside the folder you download to, the local
+Maven repository and the model cache.
 
 ## Get the code
 
-Use the exact commit you were asked to test: results are compared with a reference run at that commit.
+The kit and Juno are two repositories, checked out side by side in one folder: the kit builds and tests the
+`juno` folder next to it. Use the exact Juno commit you were asked to test: results are compared with a
+reference run at that commit.
 
 ```bash
+mkdir juno-test && cd juno-test
 git clone https://github.com/ml-cab/juno.git
-cd juno
-git checkout <commit>
+git -C juno checkout <commit>
+git clone https://github.com/ml-cab/juno-test-kit.git
+cd juno-test-kit
 ```
 
-Without git, download the commit's archive from GitHub (the commit page, then "Browse files", then "Code",
-then "Download ZIP") and unpack it. The kit reads the commit from the folder name.
+Without git, download the Juno commit's archive from GitHub (the commit page, then "Browse files", then
+"Code", then "Download ZIP"), unpack it beside `juno-test-kit` and rename the folder to `juno`, or set
+`JUNO_ROOT` to the unpacked folder. The kit reads the commit from the unpacked folder's original name, so
+with a renamed folder the commit is recorded as unknown; setting `JUNO_ROOT` keeps it.
+
+The kit first installs Juno into your local Maven repository (`~/.m2`), then builds itself against it.
 
 ## Run it
 

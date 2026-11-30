@@ -43,8 +43,8 @@ final class LauncherProbe implements KitProbe {
 	@Override
 	public ProbeReport run(String id, Map<String, String> args) throws Exception {
 		Path model = Path.of(args.get("model"));
-		Path root = Path.of(args.getOrDefault("root", System.getProperty("juno.kit.root", "."))).toAbsolutePath()
-				.normalize();
+		Path root = args.containsKey("root") ? Path.of(args.get("root")).toAbsolutePath().normalize()
+				: KitBootstrap.junoRoot(Path.of(System.getProperty("juno.kit.root", ".")).toAbsolutePath().normalize());
 		Path work = Path.of(args.getOrDefault("logDir", ".")).resolve(id);
 		boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows");
 		List<String> launcher = windows ? List.of("cmd.exe", "/c", root.resolve("juno.bat").toString())

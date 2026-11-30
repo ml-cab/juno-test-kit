@@ -5,7 +5,7 @@
 # reclaimer working the same pools on another thread.
 # Gate: the longest pass <= 5 ms (exit code 2 when over).
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+source "$(cd "$(dirname "$0")" && pwd)/perf-paths.sh"
 cd "$ROOT"
 
 OUT_DIR="${1:-target/kv-reclaim}"
