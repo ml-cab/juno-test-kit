@@ -115,6 +115,11 @@ class ProbeSelfTests {
 		assertThat(reading(r, "generation allocation per token in recording").scored()).isFalse();
 		assertThat(r.facts().get("generatedTokens")).isEqualTo(8);
 		assertThat((Integer) r.facts().get("prefillPromptTokens")).isBetween(28, 36);
+		// every prefill repetition repeats one prompt: none may start from the previous one's kept KV, so each is
+		// timed off its own prefill spans rather than the request's overhead
+		assertThat(r.facts()).containsEntry("sharedPrefixHits", 0L);
+		assertThat((List<?>) r.facts().get("prefillReps"))
+				.allSatisfy(rep -> assertThat(((ThroughputProbe.Rep) rep).prefillMs()).isPositive());
 	}
 
 	@Test

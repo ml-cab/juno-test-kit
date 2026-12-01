@@ -36,6 +36,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import cab.ml.juno.coordinator.GenerationResult;
 import cab.ml.juno.coordinator.InferenceRequest;
 import cab.ml.juno.coordinator.RequestPriority;
+import cab.ml.juno.kvcache.SharedPrefixOptions;
 import cab.ml.juno.metrics.JfrMetricsCli;
 import cab.ml.juno.player.JunoPlayer;
 import cab.ml.juno.sampler.SamplingParams;
@@ -51,6 +52,10 @@ import jdk.jfr.Recording;
  * over the decode spans. A repetition whose spans do not fit inside its own request is withheld, as the
  * harness does. Allocation inside the recording and GC pause inside the token span are published beside
  * the throughput, not scored.
+ *
+ * <p>Shared prompt prefixes are off in the player: every request of a lane sends the same prompt, and one started
+ * from the previous request's kept KV forwards only its last token, so prefill t/s would time the request's
+ * overhead. A run in which a request still started from a kept prompt fails rather than publish such a reading.
  */
 final class ThroughputProbe implements KitProbe {
 
@@ -94,7 +99,7 @@ final class ThroughputProbe implements KitProbe {
 		Configuration jfc = jfrConfiguration();
 		Path work = Files.createTempDirectory("juno-kit-jfr");
 		Map<String, Object> facts = new LinkedHashMap<>();
-		try (JunoPlayer player = JunoPlayer.builder(model).useGpu(gpu).threads(threads).build()) {
+		try (JunoPlayer player = playerWithoutSharedPrefixes(model, gpu, threads)) {
 			// The chat template adds a fixed number of tokens; ask the engine and correct the word count.
 			int overhead = request(player, words(nPrompt), 1, 0).promptTokens() - nPrompt;
 			int words = Math.max(1, nPrompt - overhead);
@@ -114,6 +119,11 @@ final class ThroughputProbe implements KitProbe {
 					.contains("-XX:-UseFastUnorderedTimeStamps") ? "os" : "cpu-tsc");
 			facts.put("prefillRepsWithheld", prefill.stream().filter(r -> !r.consistent()).count());
 			facts.put("generateRepsWithheld", generate.stream().filter(r -> !r.consistent()).count());
+			long sharedHits = player.scheduler().sharedPrefixHits();
+			if (sharedHits > 0)
+				throw new IllegalStateException(sharedHits + " requests started from a kept prompt with shared prompt"
+						+ " prefixes off; prefill t/s would time a skipped prefill");
+			facts.put("sharedPrefixHits", sharedHits);
 			facts.put("prefillReps", prefill);
 			facts.put("generateReps", generate);
 
@@ -129,6 +139,19 @@ final class ThroughputProbe implements KitProbe {
 			try (Stream<Path> s = Files.walk(work)) {
 				s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
 			}
+		}
+	}
+
+	/** The player with shared prompt prefixes off; Juno reads the setting once, while the player is built. */
+	private static JunoPlayer playerWithoutSharedPrefixes(Path model, boolean gpu, int threads) throws IOException {
+		String previous = System.setProperty(SharedPrefixOptions.ENV, "0");
+		try {
+			return JunoPlayer.builder(model).useGpu(gpu).threads(threads).build();
+		} finally {
+			if (previous == null)
+				System.clearProperty(SharedPrefixOptions.ENV);
+			else
+				System.setProperty(SharedPrefixOptions.ENV, previous);
 		}
 	}
 
