@@ -14,7 +14,7 @@ surface:7	Pipeline-parallel cluster	cpu.live.*, gpu.live.*	live checks 1 to 6, l
 surface:8	Tensor-parallel cluster	cpu.live.*, gpu.live.*	live checks 7 and 8
 surface:9	LoRA training	lora.tinyllama, gpu.lora.tinyllama	trains to the REPL's loss target
 surface:10	LoRA playback	lora.tinyllama, gpu.lora.tinyllama, grammar.tinyllama	the trained reply with --lora-play and from the merged GGUF; grammar with an adapter overlay
-surface:11	Vision	vision.moondream2, gpu.vision.moondream2	phi2 has no device path: the GPU entry checks captions and gives no readings
+surface:11	Vision	vision.moondream2, vision.content.moondream2, gpu.vision.moondream2	phi2 has no device path: the GPU entry checks captions and gives no readings
 surface:12	OpenAI-compatible REST surface	grammar.tinyllama, tools.qwen2.5-3b, launcher.tinyllama, context-policy.*, gpu.context-policy.*, long-prompt.*, gpu.long-prompt.*, schedule.tinyllama, gpu.schedule.tinyllama	streaming in the long-prompt and schedule probes
 surface:13	Native REST surface	consistency.tinyllama, gpu.consistency.tinyllama	POST /v1/inference under static batching; /v1/inference/stream joined and compared with the blocking answer
 surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama	juno or juno.bat local mode, juno lora --help; the kit's own CLI
@@ -25,7 +25,7 @@ family:mistral	Mistral (Llama-family handler)	cpu.live.mistral-7b, gpu.live.mist
 family:tinyllama	TinyLlama (Llama-family handler)	cpu.live.tinyllama, gpu.live.tinyllama	no kit model declares tinyllama; the kit's TinyLlama declares llama, through the same handler
 family:qwen2	Qwen2 family	cpu.live.qwen2.5-3b, gpu.live.qwen2.5-3b, tools.qwen2.5-3b, quality.qwen2.5-3b	Qwen2.5-3B declares qwen2
 family:qwen2.5	Qwen2.5 (Llama-family handler)	cpu.live.qwen2.5-3b, gpu.live.qwen2.5-3b	no kit model declares qwen2.5; the kit's Qwen2.5-3B declares qwen2, through the same handler
-family:phi2	Phi-2	vision.moondream2, gpu.vision.moondream2	moondream2's text model; CPU only
+family:phi2	Phi-2	vision.moondream2, vision.content.moondream2, gpu.vision.moondream2	moondream2's text model; CPU only
 family:phi3	Phi-3	cpu.live.phi-3.5-mini, gpu.live.phi-3.5-mini, context-policy.*, gpu.context-policy.*, quality.phi-3.5-mini
 family:qwen3	Qwen3	cpu.live.qwen3-1.7b, gpu.live.qwen3-1.7b
 family:qwen3moe	Qwen3 mixture of experts	cpu.unit-tests, gpu.unit-tests	the handler's synthetic-model unit tests only; the one real qwen3moe file is 18.6 GB, beyond the kit's downloads
@@ -50,6 +50,7 @@ script:smoke-tools.sh	Tool calling	tools.qwen2.5-3b
 
 feature:grammar	Constrained decoding: response_format, x_juno_grammar, the CLI grammar file	grammar.tinyllama
 feature:tools	Tool calling, and its refusal on templates without tool support	tools.qwen2.5-3b
+feature:vision-chunked-prefill	Vision prompts prefilled in --prefill-batch windows: the caption names what the image shows	vision.content.moondream2
 feature:context-shift	Context shift opt-in, decode-time shift and the limit error	context-policy.*, gpu.context-policy.*
 feature:long-prompt	Long prompts, streamed text equal to blocking	long-prompt.*, gpu.long-prompt.*
 feature:static-batching	--parallel micro-batching: batched replies equal single ones	consistency.tinyllama, gpu.consistency.tinyllama, parallel.tinyllama, gpu.parallel.tinyllama

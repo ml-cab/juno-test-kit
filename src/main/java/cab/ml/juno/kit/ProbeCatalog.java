@@ -239,6 +239,12 @@ final class ProbeCatalog {
 				new Probe("vision.moondream2", VISION_TITLE + ", CPU at two thread counts", ProbeKind.CHECK, CPU,
 						Requirements.cpu(10L << 30), List.of("moondream2"), 1080, 2, "VisionProbe",
 						Map.of("serverHeap", CatalogModel.byId("moondream2").heap()), 5400, "512m"),
+				new Probe("vision.content.moondream2",
+						"Image to text, moondream2: the family-breakfast photo's child and fruit named in the caption, "
+								+ "prefill in 32-token windows and in one window",
+						ProbeKind.CHECK, CPU, Requirements.cpu(10L << 30), List.of("moondream2"), 240, 1,
+						"VisionContentProbe", Map.of("serverHeap", CatalogModel.byId("moondream2").heap()), 3600,
+						"512m"),
 				new Probe("gpu.vision.moondream2", VISION_TITLE + ", GPU", ProbeKind.CHECK, GPU, Requirements.gpu(10L << 30),
 						List.of("moondream2"), 430, 2, "VisionProbe",
 						Map.of("gpu", "true", "serverHeap", CatalogModel.byId("moondream2").heap()), 3600, "512m"),

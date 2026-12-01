@@ -85,6 +85,7 @@ public final class ProbeMain {
 		case "PrefillBatchProbe" -> new PrefillBatchProbe();
 		case "LoraProbe" -> new LoraProbe();
 		case "VisionProbe" -> new VisionProbe();
+		case "VisionContentProbe" -> new VisionContentProbe();
 		case "LauncherProbe" -> new LauncherProbe();
 		default -> throw new IllegalArgumentException("unknown probe class " + name);
 		};

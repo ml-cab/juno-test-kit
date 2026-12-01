@@ -182,6 +182,15 @@ have some of these files, pass `--models-dir <dir>`. The kit uses a file there w
 match, and never writes to that folder. The LoRA probes train their own small adapter during the run, so
 no adapter is downloaded.
 
+## Test images
+
+The image-to-text probes send pictures kept in `performance-tests/fixtures/`.
+
+- `family-breakfast.jpeg` (the `vision.content.moondream2` probe; scaled to 1200 pixels wide):
+  "[Family Breakfast](https://stocksnap.io/photo/family-breakfast-LMR0DZI8W8)" by
+  [Direct Media](https://stocksnap.io/author/145556) is marked with
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/?ref=openverse).
+
 ## Options
 
 ```
