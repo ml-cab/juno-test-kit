@@ -9,7 +9,7 @@ send the zip.
 ## What you need
 
 - **JDK 25 or later.** Check with `java -version`. Any vendor's build works; `JAVA_HOME` is used when set.
-- **Maven 3.9 or later**, as `mvn` on `PATH` (`mvn.cmd` on Windows), or `MAVEN_HOME` set.
+- **Maven 3.8 or later**, as `mvn` on `PATH` (`mvn.cmd` on Windows), or `MAVEN_HOME` set.
 - **Network access** to Maven Central (for the build) and huggingface.co (for the models).
 - **Disk:** 2 GiB free for the build, plus the models: 637 MiB for the `quick` suite and about 12 GiB for
   the others.
@@ -219,7 +219,7 @@ On Windows, use `juno-kit.bat` in place of `./juno-kit.sh`; the options are the 
 | Message | What to do |
 |---|---|
 | "juno-kit needs JDK 25 or later" | install JDK 25 or later and put it first on `PATH`, or set `JAVA_HOME` to it |
-| "juno-kit needs Maven 3.9 or later" | install Maven 3.9 or later and put `mvn` on `PATH`, or set `MAVEN_HOME` |
+| "juno-kit needs Maven 3.8 or later" | install Maven 3.8 or later and put `mvn` on `PATH`, or set `MAVEN_HOME` |
 | "Not enough free disk to build" | free 2 GiB on the drive that holds the downloaded folder |
 | "The downloads need N MiB" | free space, or pass `--cache-dir` on a drive with room for the models |
 | a GPU probe "not runnable: CUDA: Juno found no usable NVIDIA GPU" | expected on Windows and macOS; on Linux, check that `nvidia-smi` works and that the CUDA 12.x runtime libraries are on the library path |

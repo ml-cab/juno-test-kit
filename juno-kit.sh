@@ -4,7 +4,7 @@
 #
 # Builds Juno and the kit with Maven, detects what this machine can run, runs
 # Juno's checks and readings, and packs the results into one zip to send back.
-# Needs JDK 25 or later and Maven 3.9 or later; nothing else.
+# Needs JDK 25 or later and Maven 3.8 or later; nothing else.
 #
 #   ./juno-kit.sh                 asks what to run
 #   ./juno-kit.sh --suite quick   TinyLlama only

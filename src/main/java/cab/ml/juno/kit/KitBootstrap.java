@@ -111,7 +111,7 @@ public final class KitBootstrap {
 		}
 		List<String> mvn = findMaven();
 		if (mvn == null) {
-			System.err.println("juno-kit needs Maven 3.9 or later to build Juno, and found none: no mvn on PATH and"
+			System.err.println("juno-kit needs Maven 3.8 or later to build Juno, and found none: no mvn on PATH and"
 					+ " no MAVEN_HOME. Install it (https://maven.apache.org/install.html or your package manager)"
 					+ " and run the command again.");
 			System.exit(2);

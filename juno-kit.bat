@@ -3,7 +3,7 @@ rem juno-kit.bat - hardware validation kit launcher (juno-kit.sh elsewhere)
 rem
 rem Builds Juno and the kit with Maven, detects what this machine can run, runs
 rem Junos checks and readings, and packs the results into one zip to send back.
-rem Needs JDK 25 or later and Maven 3.9 or later; nothing else.
+rem Needs JDK 25 or later and Maven 3.8 or later; nothing else.
 rem
 rem   juno-kit.bat                 asks what to run
 rem   juno-kit.bat --suite quick   TinyLlama only
