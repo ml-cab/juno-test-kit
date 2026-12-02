@@ -184,7 +184,7 @@ no adapter is downloaded.
 
 ## Test images
 
-The image-to-text probes send pictures kept in `performance-tests/fixtures/`.
+The image-to-text probes send pictures kept in `scripts/performance-tests/fixtures/`.
 
 - `family-breakfast.jpeg` (the `vision.content.moondream2` probe; scaled to 1200 pixels wide):
   "[Family Breakfast](https://stocksnap.io/photo/family-breakfast-LMR0DZI8W8)" by

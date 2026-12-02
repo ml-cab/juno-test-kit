@@ -20,7 +20,7 @@
 #    --detach       After health OK, print JUNO_BASE_URL=… and exit (no monitor loop).
 #
 #  finish: gather JFR (if --jfr was set) then teardown. Set JUNO_DEPLOY_METRICS_OUT to
-#          copy metrics.json to a local path (used by juno-test-kit/performance-tests/performance-test.sh).
+#          copy metrics.json to a local path (used by juno-test-kit/scripts/performance-tests/performance-test.sh).
 #
 #  Core options (setup only):
 #    --instance-type TYPE     EC2 instance type (default: g4dn.xlarge)
@@ -692,7 +692,7 @@ _gather_jfr_metrics() {
     || { warn "  Could not retrieve metrics.json from coordinator."; return 0; }
 
   local JUNO_ROOT
-  JUNO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+  JUNO_ROOT="$(cd "${JUNO_ROOT:-$(dirname "${BASH_SOURCE[0]}")/../../../juno}" && pwd)"
   mkdir -p "${JUNO_ROOT}/target/metrics"
   cp "$LOCAL_JSON" "${JUNO_ROOT}/target/metrics/metrics.json"
   log "  Metrics saved locally: target/metrics/metrics.json"

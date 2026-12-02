@@ -2,7 +2,7 @@
 # perf-paths.sh — where the benchmark and smoke scripts find things (sourced, never run)
 #
 # Sets:
-#   PERF_SCRIPTS  this directory (juno-test-kit/performance-tests)
+#   PERF_SCRIPTS  this directory (juno-test-kit/scripts/performance-tests)
 #   KIT_ROOT      the juno-test-kit checkout: docs/perf-compare/, and target/ for run outputs
 #   JUNO_ROOT     the Juno checkout the scripts build and run: $JUNO_ROOT, else ../juno beside the kit
 #   ROOT          same as JUNO_ROOT (the launcher, scripts/, module target/ folders, JFR target/metrics/)
@@ -11,7 +11,7 @@
 #   PLANNING_ROOT the private planning checkout, when present: $JUNO_PLANNING_ROOT, else ../juno-planning
 
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-KIT_ROOT="$(cd "${PERF_SCRIPTS}/.." && pwd)"
+KIT_ROOT="$(cd "${PERF_SCRIPTS}/../.." && pwd)"
 if [[ -n "${JUNO_ROOT:-}" ]]; then
   JUNO_ROOT="$(cd "${JUNO_ROOT}" && pwd)" || { echo "JUNO_ROOT=${JUNO_ROOT} does not exist" >&2; exit 2; }
 elif [[ -d "${KIT_ROOT}/../juno" ]]; then

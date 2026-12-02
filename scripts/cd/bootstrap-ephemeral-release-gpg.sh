@@ -2,13 +2,14 @@
 # Creates a throwaway GPG homedir under .release-gpg/ with one signing-only RSA key.
 # Use only for local/CI artifact signing when no project key is configured.
 #
-#   source ./scripts/bootstrap-ephemeral-release-gpg.sh
-#   ./scripts/create-release-artifacts.sh 0.1.0
+#   source ../juno-test-kit/scripts/cd/bootstrap-ephemeral-release-gpg.sh
+#   ../juno-test-kit/scripts/cd/create-release-artifacts.sh 0.1.0
 #
 # Or one-shot:
-#   GNUPGHOME="$(pwd)/.release-gpg" ./scripts/bootstrap-ephemeral-release-gpg.sh
+#   GNUPGHOME="$(pwd)/.release-gpg" ../juno-test-kit/scripts/cd/bootstrap-ephemeral-release-gpg.sh
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# ROOT: the juno checkout (JUNO_ROOT, else ../juno beside juno-test-kit).
+ROOT="$(cd "${JUNO_ROOT:-$(dirname "${BASH_SOURCE[0]}")/../../../juno}" && pwd)"
 export GNUPGHOME="${GNUPGHOME:-$ROOT/.release-gpg}"
 mkdir -p "$GNUPGHOME"
 chmod 700 "$GNUPGHOME"

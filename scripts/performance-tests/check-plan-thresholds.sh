@@ -60,8 +60,8 @@
 # 1 and the standing-gate half of 5: it names the strings to describe them.
 #
 # Usage:
-#   performance-tests/check-plan-thresholds.sh              # check ../juno-planning/tiers
-#   performance-tests/check-plan-thresholds.sh --tiers DIR  # check another copy
+#   scripts/performance-tests/check-plan-thresholds.sh              # check ../juno-planning/tiers
+#   scripts/performance-tests/check-plan-thresholds.sh --tiers DIR  # check another copy
 #   ... --perf-compare DIR   # resolve checks 4 and 6 here (default docs/perf-compare)
 # JUNO_PLANNING_ROOT names the planning checkout when it is not beside this one.
 

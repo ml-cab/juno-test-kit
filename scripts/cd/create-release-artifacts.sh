@@ -2,10 +2,10 @@
 # Collect every module JAR from target/ after a full "mvn clean package",
 # copy into dist/juno-VERSION/, write SHA256SUMS, and detached-sign each JAR with GPG.
 #
-# Usage (from repo root, on the desired tag or release tree):
+# Usage (from the juno checkout, on the desired tag or release tree; JUNO_ROOT overrides ../juno):
 #   mvn clean package -DskipTests
-#   ./scripts/create-release-artifacts.sh 0.1.0
-#   ./scripts/create-release-artifacts.sh --checksums-only 0.1.0   # SHA-256 only (no GPG)
+#   ../juno-test-kit/scripts/cd/create-release-artifacts.sh 0.1.0
+#   ../juno-test-kit/scripts/cd/create-release-artifacts.sh --checksums-only 0.1.0   # SHA-256 only (no GPG)
 #
 # GPG: secret key + agent, or set JUNO_GPG_PASSPHRASE for loopback batch signing (see release.sh).
 set -euo pipefail
@@ -17,7 +17,8 @@ if [[ "${1:-}" == "--checksums-only" ]]; then
 fi
 
 VERSION="${1:?usage: $0 [--checksums-only] <version e.g. 0.1.0>}"
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# ROOT: the juno checkout (JUNO_ROOT, else ../juno beside juno-test-kit).
+ROOT="$(cd "${JUNO_ROOT:-$(dirname "${BASH_SOURCE[0]}")/../../../juno}" && pwd)"
 OUT="${ROOT}/dist/juno-${VERSION}"
 mkdir -p "${OUT}"
 
