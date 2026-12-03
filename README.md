@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/juno-logo-dark.svg">
+    <img src="docs/assets/juno-logo-light.svg" alt="Juno logo" width="96" height="96">
+  </picture>
+</p>
+
 # Juno hardware validation kit
 
 The kit runs Juno's correctness checks and performance readings on your machine and packs the results into
