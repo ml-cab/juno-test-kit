@@ -45,7 +45,6 @@ import java.util.stream.Stream;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 
-import cab.ml.juno.player.HfGgufFetcher;
 
 /**
  * The kit itself, started by {@link KitBootstrap} once the build is done: detects the machine, lets the
@@ -99,7 +98,7 @@ public final class KitMain {
 		JvmLauncher.useClockOf(host);
 		printHost(console, host);
 
-		ModelStore store = new ModelStore(o.modelsDir(), o.cacheDir(), new HfGgufFetcher());
+		ModelStore store = new ModelStore(o.modelsDir(), o.cacheDir());
 		List<Probe> catalog = ProbeCatalog.all();
 		Map<String, Path> present = new LinkedHashMap<>();
 		Set<String> missing = new LinkedHashSet<>();
@@ -111,10 +110,14 @@ public final class KitMain {
 				else
 					missing.add(id);
 			}
-		boolean hub = !missing.isEmpty() && reachable("https://huggingface.co/");
+		// a missing model is available when its repository answers
+		Map<String, Boolean> reachableRepos = new LinkedHashMap<>();
 		Set<String> available = new LinkedHashSet<>(present.keySet());
-		if (hub)
-			available.addAll(missing);
+		for (String id : missing) {
+			String repo = CatalogModel.byId(id).repository();
+			if (reachableRepos.computeIfAbsent(repo, r -> reachable(ModelCatalog.BUNDLED.repository(r).url() + "/")))
+				available.add(id);
+		}
 
 		if (o.list()) {
 			printList(console, catalog, host, available, present);
@@ -208,7 +211,7 @@ public final class KitMain {
 		JvmLauncher.useClockOf(host);
 		KitOptions started = KitOptions.parse(cp.args(), root);
 		List<Probe> selected = cp.selected().stream().map(ProbeCatalog::byId).toList();
-		ModelStore store = new ModelStore(started.modelsDir(), started.cacheDir(), new HfGgufFetcher());
+		ModelStore store = new ModelStore(started.modelsDir(), started.cacheDir());
 		try (PrintStream out = tee(console, runDir.resolve("kit.log"))) {
 			out.println("Resuming " + runDir.getFileName() + ": " + cp.remaining().size() + " of " + selected.size()
 					+ " probes left.");
@@ -314,8 +317,7 @@ public final class KitMain {
 							.connectTimeout(Duration.ofSeconds(10)).build();
 					long t0 = System.nanoTime();
 					HttpResponse<byte[]> r = http.send(HttpRequest
-							.newBuilder(URI.create("https://huggingface.co/" + m.repo() + "/resolve/" + m.revision() + "/"
-									+ m.file()))
+							.newBuilder(URI.create(ModelCatalog.BUNDLED.checkout(m)))
 							.header("Range", "bytes=0-8388607").timeout(Duration.ofSeconds(60)).build(),
 							HttpResponse.BodyHandlers.ofByteArray());
 					double s = (System.nanoTime() - t0) / 1e9;
@@ -410,10 +412,11 @@ public final class KitMain {
 					why == null ? "runnable" : "not runnable: " + why);
 		}
 		out.println("Models:");
-		for (CatalogModel m : CatalogModel.ALL)
-			out.printf(Locale.ROOT, "  %-15s %6d MiB  %s%n", m.id(), m.bytes() >> 20,
+		for (CatalogModel m : CatalogModel.all())
+			out.printf(Locale.ROOT, "  %-15s %6d MiB  %-3s %s%s%n", m.id(), m.bytes() >> 20, m.repository(),
 					present.containsKey(m.id()) ? "present: " + present.get(m.id())
-							: "downloads from huggingface.co/" + m.repo());
+							: "downloads from " + ModelCatalog.BUNDLED.checkout(m),
+					m.id().equals(CatalogModel.defaultModel().id()) ? "  (default)" : "");
 	}
 
 	private static void printPlan(PrintStream out, String suite, Selection.Result plan, Map<String, Path> present,

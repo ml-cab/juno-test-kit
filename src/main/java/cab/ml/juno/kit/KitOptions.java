@@ -59,7 +59,7 @@ record KitOptions(String command, Path runDir, String suite, List<String> probes
 			  --reference <dir or zip>           ingest: compare with this reference run instead of the newest
 			                                     *-kit-reference entry at the zip's commit
 			  --reference-run                    ingest: the zip is the reference host's own run; draft it as
-			                                     <UTC>-kit-reference (--out defaults to docs/perf-compare)
+			                                     <UTC>-kit-reference (--out defaults to perf-compare)
 			  -h, --help                         this text
 			""";
 
@@ -121,7 +121,7 @@ record KitOptions(String command, Path runDir, String suite, List<String> probes
 			throw new IllegalArgumentException("a reference run is not compared with another; give --reference or"
 					+ " --reference-run, not both");
 		if (out == null)
-			out = command.equals("ingest") ? root.resolve("docs").resolve("perf-compare")
+			out = command.equals("ingest") ? root.resolve("perf-compare")
 					: root.resolve(KitBootstrap.RESULTS_DIR);
 		if (suite == null && !probes.isEmpty())
 			suite = "custom";

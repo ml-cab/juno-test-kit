@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# workspace-checkout.sh -- bring every repository of the Juno dev workspace to one branch.
+# workspace-checkout.sh -- bring every repository of the Juno dev workspace to one branch
+# (workspace-checkout.bat on Windows; the two behave the same).
 #
 # Usage:
 #   ./workspace-checkout.sh [BRANCH]
@@ -27,7 +28,7 @@
 
 set -u
 
-REPOS=(juno juno-test-kit juno-planning cab-web)
+REPOS=(juno juno-test-kit juno-planning juno-cookbook cab-web)
 ORG_URL="${JUNO_GIT_BASE:-git@github.com:ml-cab}"
 BRANCH="${1:-}"
 

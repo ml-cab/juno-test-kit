@@ -3,7 +3,8 @@
 #
 # Sets:
 #   PERF_SCRIPTS  this directory (juno-test-kit/scripts/performance-tests)
-#   KIT_ROOT      the juno-test-kit checkout: docs/perf-compare/, and target/ for run outputs
+#   KIT_ROOT      the juno-test-kit checkout: perf-compare/, and target/ for run outputs
+#   PERF_COMPARE  the published runs: $KIT_ROOT/perf-compare
 #   JUNO_ROOT     the Juno checkout the scripts build and run: $JUNO_ROOT, else ../juno beside the kit
 #   ROOT          same as JUNO_ROOT (the launcher, scripts/, module target/ folders, JFR target/metrics/)
 #   MODELS_DIR    model files: $JUNO_MODELS_DIR, else $JUNO_ROOT/models when present, else ../models beside
@@ -29,4 +30,5 @@ else
   MODELS_DIR="$(cd "${KIT_ROOT}/.." && pwd)/models"
 fi
 PLANNING_ROOT="${JUNO_PLANNING_ROOT:-$(cd "${KIT_ROOT}/.." && pwd)/juno-planning}"
+PERF_COMPARE="${KIT_ROOT}/perf-compare"
 export JUNO_ROOT MODELS_DIR

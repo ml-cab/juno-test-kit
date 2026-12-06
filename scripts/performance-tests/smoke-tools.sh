@@ -3,7 +3,7 @@
 #
 # Starts Qwen2.5 (ChatML, wired) and TinyLlama (fail-closed template) locally,
 # hits matrix cells, writes HTTP bodies + JFR metrics under
-# target/tools-smoke/<timestamp>/. Does not publish to docs/perf-compare/
+# target/tools-smoke/<timestamp>/. Does not publish to perf-compare/
 # (that is compare-llama-cpp.sh).
 #
 # Usage:
