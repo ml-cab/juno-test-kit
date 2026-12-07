@@ -3,7 +3,7 @@
 #
 # Starts TinyLlama locally with --jfr/--verbose, hits wired matrix cells, and
 # writes HTTP bodies + JFR metrics under target/grammar-smoke/<timestamp>/.
-# Does not publish to docs/perf-compare/ (that is compare-llama-cpp.sh).
+# Does not publish to perf-compare/ (that is compare-llama-cpp.sh).
 #
 # Usage:
 #   ./scripts/performance-tests/smoke-grammar.sh

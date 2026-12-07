@@ -24,7 +24,7 @@ source "${PERF_SCRIPTS}/perf-paths.sh"
 MODELS_DIR="${MODELS_DIR}"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT_ROOT="${KIT_ROOT}/target/perf-compare-lora/${RUN_ID}"
-DOCS_PUBLISH_ROOT="${KIT_ROOT}/docs/perf-compare"
+DOCS_PUBLISH_ROOT="${PERF_COMPARE}"
 
 MODEL="tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
 QUESTION="${LORA_PERF_QUESTION:-What is your name?}"
@@ -64,7 +64,7 @@ Options:
                         of single-shot outlier that undermines the P0/P1 ratio gates —
                         see docs/infra-plan/PLAN-Infra-Review-Fixes.md item 7. Each rep's
                         raw JSON is kept alongside the aggregated one for inspection.
-  --no-publish          Skip docs/perf-compare copy
+  --no-publish          Skip perf-compare copy
   -n, --dry-run         Print planned steps only
   -h, --help            This help
 EOF
@@ -604,7 +604,7 @@ if [[ "$PUBLISH" -eq 1 && "$DRY_RUN" -eq 0 ]]; then
   dest="${DOCS_PUBLISH_ROOT}/${RUN_ID}-lora"
   mkdir -p "$dest"
   cp -a "$OUT_ROOT"/* "$dest/"
-  log "published → docs/perf-compare/${RUN_ID}-lora/"
+  log "published → perf-compare/${RUN_ID}-lora/"
 fi
 
 log "done: ${OUT_ROOT}"

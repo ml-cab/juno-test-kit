@@ -18,7 +18,7 @@ source "${PERF_SCRIPTS}/perf-paths.sh"
 MODELS_DIR="${MODELS_DIR}"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT_ROOT="${KIT_ROOT}/target/perf-compare-prefill/${RUN_ID}"
-DOCS_PUBLISH_ROOT="${KIT_ROOT}/docs/perf-compare"
+DOCS_PUBLISH_ROOT="${PERF_COMPARE}"
 
 MODEL="tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
 N_PROMPT=256
@@ -50,7 +50,7 @@ Options:
   --gpu-attention on|off|auto  Juno --gpu-attention (GPU-resident attention kernel). Not passed when
                     unset, so the engine default applies (auto: the kernel on CUDA)
   --out DIR               Output directory
-  --no-publish            Skip docs/perf-compare copy
+  --no-publish            Skip perf-compare copy
   -h, --help              This help
 EOF
 }
@@ -324,7 +324,7 @@ if [[ "$PUBLISH" -eq 1 ]]; then
   dest="${DOCS_PUBLISH_ROOT}/${RUN_ID}-prefill"
   mkdir -p "$dest"
   cp -a "${OUT_ROOT}/." "$dest/"
-  log "published → docs/perf-compare/${RUN_ID}-prefill/"
+  log "published → perf-compare/${RUN_ID}-prefill/"
 fi
 
 log "done → ${OUT_ROOT}"

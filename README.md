@@ -1,7 +1,7 @@
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/juno-logo-dark.svg">
-    <img src="docs/assets/juno-logo-light.svg" alt="Juno logo" width="96" height="96">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/juno-logo-dark.svg">
+    <img src="assets/juno-logo-light.svg" alt="Juno logo" width="96" height="96">
   </picture>
 </p>
 
@@ -172,21 +172,30 @@ The kit's only network use is the Maven build and the model downloads. It upload
 
 ## Models
 
-The kit downloads ungated models from Hugging Face. Each download comes from a fixed commit of its
-repository, resumes if interrupted, and is checked against a pinned SHA-256 before use.
+The kit runs on its supported models, listed with their pins in
+[`models.json`](src/main/resources/cab/ml/juno/kit/models.json). Each supported model is one file in
+a model repository; the default repository, `HF`, is the Hugging Face Hub (`https://huggingface.co`),
+and every model is ungated and checked out of it at `<url>/<repo>/resolve/<commit>/<file>`. Each
+download comes from that fixed commit, resumes if interrupted, and is checked against a pinned
+SHA-256 before use. The default model is TinyLlama 1.1B Chat Q4_K_M. `./juno-kit.sh --list` shows
+every model with its repository and download URL and marks the default.
 
-| Model | Size | Used by |
+| Model (id) | Size | Used by |
 |---|---|---|
-| TinyLlama 1.1B Chat, Q4_K_M | 637 MiB | every suite |
-| Qwen2.5-3B Instruct, Q4_K_M | 2.0 GiB | `cpu`, `gpu`, `all` |
-| Phi-3.5-mini Instruct, Q4_K_M | 2.2 GiB | `cpu`, `gpu`, `all` |
-| Mistral 7B Instruct v0.1, Q4_K_M | 4.1 GiB | `cpu`, `gpu`, `all` |
-| Qwen3-1.7B, Q4_K_M | 1.0 GiB | `cpu`, `gpu`, `all` |
-| moondream2, Q5_K | 1.8 GiB | `cpu`, `gpu`, `all` (image to text) |
+| TinyLlama 1.1B Chat, Q4_K_M (`tinyllama-1.1b`, default) | 637 MiB | every suite |
+| Qwen2.5-3B Instruct, Q4_K_M (`qwen2.5-3b`) | 2.0 GiB | `cpu`, `gpu`, `all` |
+| Phi-3.5-mini Instruct, Q4_K_M (`phi-3.5-mini`) | 2.2 GiB | `cpu`, `gpu`, `all` |
+| Mistral 7B Instruct v0.1, Q4_K_M (`mistral-7b`) | 4.1 GiB | `cpu`, `gpu`, `all` |
+| Qwen3-1.7B, Q4_K_M (`qwen3-1.7b`) | 1.0 GiB | `cpu`, `gpu`, `all` |
+| moondream2, Q5_K (`moondream2`) | 1.8 GiB | `cpu`, `gpu`, `all` (image to text) |
 
 Downloads go to `~/.cache/juno/models/kit` by default; change it with `--cache-dir <dir>`. If you already
 have some of these files, pass `--models-dir <dir>`. The kit uses a file there when its size and hash
-match, and never writes to that folder. The LoRA probes train their own small adapter during the run, so
+match, and never writes to that folder. The cache directory's `verified.json` lists every supported
+model with its repository, SHA-256 and download URL, and remembers the hash of each file it checked
+by path, size and modification time, so a file is hashed once. The
+[juno-cookbook](https://github.com/ml-cab/juno-cookbook) tests use the same directory and
+`verified.json`, so a model downloaded by either serves both. The LoRA probes train their own small adapter during the run, so
 no adapter is downloaded.
 
 ## Test images

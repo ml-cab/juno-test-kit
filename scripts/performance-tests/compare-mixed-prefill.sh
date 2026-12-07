@@ -22,7 +22,7 @@ source "${PERF_SCRIPTS}/perf-paths.sh"
 MODELS_DIR="${MODELS_DIR}"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT_ROOT="${KIT_ROOT}/target/perf-compare-mixed-prefill/${RUN_ID}"
-DOCS_PUBLISH_ROOT="${KIT_ROOT}/docs/perf-compare"
+DOCS_PUBLISH_ROOT="${PERF_COMPARE}"
 
 MODEL="tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
 N_PROMPT=256
@@ -59,7 +59,7 @@ Options:
   --api-port N            REST port (default: ${API_PORT})
   --cpu / --gpu           Backend (default: CPU)
   --out DIR               Output directory
-  --no-publish            Skip docs/perf-compare copy
+  --no-publish            Skip perf-compare copy
   -h, --help              This help
 EOF
 }

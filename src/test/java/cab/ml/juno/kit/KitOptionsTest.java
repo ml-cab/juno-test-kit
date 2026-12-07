@@ -66,7 +66,7 @@ class KitOptionsTest {
 		assertThat(o.runDir()).isEqualTo(Path.of("/z/r.zip"));
 		assertThat(o.reference()).isEqualTo(Path.of("/p/ref"));
 		assertThat(o.referenceRun()).isFalse();
-		assertThat(o.resultsRoot()).isEqualTo(root.resolve("docs").resolve("perf-compare"));
+		assertThat(o.resultsRoot()).isEqualTo(root.resolve("perf-compare"));
 		assertThat(KitOptions.parse(List.of("ingest", "/z/r.zip", "--reference-run", "--out", "/o"), root))
 				.satisfies(r -> assertThat(r.referenceRun()).isTrue())
 				.satisfies(r -> assertThat(r.resultsRoot()).isEqualTo(Path.of("/o")));

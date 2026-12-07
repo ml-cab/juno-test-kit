@@ -28,7 +28,8 @@
 #      a reference that really does meet it.
 #   4. Every ticked exit criterion ("- [x]", read with its indented notes) that
 #      states a threshold (it contains Threshold, perf gate, >=, <=, or their
-#      Unicode forms) cites a docs/perf-compare/<dir> or ../perf-compare/<dir>
+#      Unicode forms) cites a juno-test-kit/perf-compare/<dir> (or the older
+#      docs/perf-compare/<dir> or ../perf-compare/<dir>)
 #      that exists on disk, or carries an explicit **Evidence (not published):**
 #      marker naming the evidence it was scored on. Checks 1 to 3 prove a number
 #      was written down; this one proves something was scored against it.
@@ -39,7 +40,7 @@
 #      the executor of a tier does not read.
 #   6. No perf-compare/ path carrying a tier number (-tier04b-...) that does not
 #      exist on disk: that is a prescription for a new tier-numbered directory,
-#      and docs/perf-compare/ is linked from a shipped doc.
+#      and perf-compare/ is linked from a shipped doc.
 #   7. The program's end-of-plan target table (target.md) obeys check 3's rules: well formed,
 #      and no active target already met by its reference reading.
 #   8. No exit criterion of an open tier (read with its indented notes) lets a
@@ -62,20 +63,20 @@
 # Usage:
 #   scripts/performance-tests/check-plan-thresholds.sh              # check ../juno-planning/tiers
 #   scripts/performance-tests/check-plan-thresholds.sh --tiers DIR  # check another copy
-#   ... --perf-compare DIR   # resolve checks 4 and 6 here (default docs/perf-compare)
+#   ... --perf-compare DIR   # resolve checks 4 and 6 here (default perf-compare)
 # JUNO_PLANNING_ROOT names the planning checkout when it is not beside this one.
 
 set -euo pipefail
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/perf-paths.sh"
 TIERS_DIR="${PLANNING_ROOT}/tiers"
-PERF_DIR="${KIT_ROOT}/docs/perf-compare"
+PERF_DIR="${PERF_COMPARE}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --tiers|--plan) TIERS_DIR="$2"; shift 2 ;;
     --perf-compare) PERF_DIR="$2"; shift 2 ;;
-    -h|--help) sed -n '2,68p' "$0" | sed 's/^# \?//'; exit 0 ;;
+    -h|--help) sed -n '2,69p' "$0" | sed 's/^# \?//'; exit 0 ;;
     *) printf 'check-plan-thresholds: unknown option: %s\n' "$1" >&2; exit 2 ;;
   esac
 done
@@ -115,7 +116,7 @@ ticked_threshold_criteria() {
       if (crit !~ /Threshold|[Pp]erf gate|>=|<=|≥|≤/) return
       if (crit ~ /\*\*Evidence \(not published\):\*\*/) { printf "%d\tEVIDENCE\n", start; return }
       dirs = ""; rest = crit
-      while (match(rest, /(docs\/|\.\.\/)perf-compare\/[A-Za-z0-9._-]+/)) {
+      while (match(rest, /(test-kit\/|docs\/|\.\.\/)perf-compare\/[A-Za-z0-9._-]+/)) {
         d = substr(rest, RSTART, RLENGTH); sub(/.*perf-compare\//, "", d)
         dirs = dirs " " d
         rest = substr(rest, RSTART + RLENGTH)
@@ -220,10 +221,10 @@ while IFS= read -r dir; do
       [[ "$head" == EVIDENCE ]] && continue
       for d in $dirs; do
         [[ -d "${PERF_DIR}/${d}" ]] \
-          || fail "${name}:${line}: ticked threshold criterion cites docs/perf-compare/${d}, which does not exist"
+          || fail "${name}:${line}: ticked threshold criterion cites perf-compare/${d}, which does not exist"
       done
       if [[ -z "${dirs// /}" ]]; then
-        fail "${name}:${line}: ticked threshold criterion cites no docs/perf-compare/<dir> and has no **Evidence (not published):** marker: ${head}"
+        fail "${name}:${line}: ticked threshold criterion cites no perf-compare/<dir> and has no **Evidence (not published):** marker: ${head}"
       fi
     done < <(ticked_threshold_criteria "$f")
 

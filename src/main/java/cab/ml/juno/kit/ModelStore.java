@@ -19,49 +19,56 @@ package cab.ml.juno.kit;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.net.http.HttpClient;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HexFormat;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-
-import com.fasterxml.jackson.core.type.TypeReference;
+import java.util.function.Function;
 
 import cab.ml.juno.player.HfGgufFetcher;
 
 /**
- * Finds catalog models on disk, verifies them by SHA-256 and downloads what is missing. Files are looked up
- * in the tester's {@code --models-dir} (read only) and in the cache directory, where downloads go. A
- * verified hash is remembered per path, size and modification time, so a file is hashed once.
+ * Finds supported models on disk, verifies them by SHA-256 and downloads what is missing from the model's
+ * repository. Files are looked up in the tester's {@code --models-dir} (read only) and in the cache directory,
+ * where downloads go. The cache directory's {@code verified.json} ({@link VerifiedModels}) lists every
+ * supported model with its SHA-256 and checkout URL, and remembers each hashed file by path, size and
+ * modification time, so a file is hashed once. Only {@link #ensure} writes it.
  */
 final class ModelStore {
 
-	static final String VERIFIED_FILE = "verified.json";
-
-	record Verified(long size, long modifiedMillis, String sha256) {
-	}
+	static final String VERIFIED_FILE = VerifiedModels.FILE;
 
 	private final List<Path> lookupDirs;
 	private final Path cacheDir;
-	private final HfGgufFetcher fetcher;
-	private final Map<String, Verified> verified;
+	private final ModelCatalog catalog;
+	private final Function<ModelRepository, HfGgufFetcher> fetchers;
+	private VerifiedModels verified;
 
-	ModelStore(Path modelsDir, Path cacheDir, HfGgufFetcher fetcher) throws IOException {
+	ModelStore(Path modelsDir, Path cacheDir, ModelCatalog catalog, Function<ModelRepository, HfGgufFetcher> fetchers)
+			throws IOException {
 		this.lookupDirs = new ArrayList<>();
 		if (modelsDir != null)
 			lookupDirs.add(modelsDir);
 		lookupDirs.add(cacheDir);
 		this.cacheDir = cacheDir;
-		this.fetcher = fetcher;
-		Path v = cacheDir.resolve(VERIFIED_FILE);
-		this.verified = Files.isRegularFile(v)
-				? new LinkedHashMap<>(Json.MAPPER.readValue(v.toFile(), new TypeReference<Map<String, Verified>>() {
-				}))
-				: new LinkedHashMap<>();
+		this.catalog = catalog;
+		this.fetchers = fetchers;
+		this.verified = VerifiedModels.read(cacheDir);
+	}
+
+	/** The bundled catalog, downloading over HTTPS from each model's repository. */
+	ModelStore(Path modelsDir, Path cacheDir) throws IOException {
+		this(modelsDir, cacheDir, ModelCatalog.BUNDLED, hubFetchers(cacheDir));
+	}
+
+	/** A Hugging Face Hub client per repository, rooted at the repository's URL, following the CDN redirect. */
+	static Function<ModelRepository, HfGgufFetcher> hubFetchers(Path cacheDir) {
+		HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+		return r -> new HfGgufFetcher(http, r.url(), cacheDir);
 	}
 
 	/** The first file of the right name and size, or {@code null}; nothing is hashed or written. */
@@ -79,6 +86,11 @@ final class ModelStore {
 
 	/** A verified local copy of {@code m}, downloading it when absent or when the local copy's hash is wrong. */
 	Path ensure(CatalogModel m, PrintStream out) throws IOException, InterruptedException {
+		VerifiedModels listed = verified.withCatalog(catalog);
+		if (!listed.equals(verified)) {
+			verified = listed;
+			verified.write(cacheDir);
+		}
 		Path p = present(m);
 		if (p != null) {
 			if (hashMatches(p, m, out))
@@ -86,7 +98,8 @@ final class ModelStore {
 			out.println("  " + m.file() + " at " + p + " does not match the catalog's SHA-256; downloading a copy.");
 		}
 		Files.createDirectories(cacheDir);
-		out.println("  Downloading " + m.title() + " (" + (m.bytes() >> 20) + " MiB) from huggingface.co/" + m.repo());
+		String url = catalog.checkout(m);
+		out.println("  Downloading " + m.title() + " (" + (m.bytes() >> 20) + " MiB) from " + url);
 		Path part = cacheDir.resolve(m.file() + ".part");
 		Thread ticker = Thread.ofPlatform().daemon().start(() -> {
 			try {
@@ -100,7 +113,8 @@ final class ModelStore {
 		});
 		Path got;
 		try {
-			got = fetcher.downloadPinned(m.repo(), m.revision(), m.file(), cacheDir);
+			got = fetchers.apply(catalog.repository(m.repository())).downloadPinned(m.repo(), m.revision(), m.file(),
+					cacheDir);
 		} finally {
 			ticker.interrupt();
 		}
@@ -115,13 +129,12 @@ final class ModelStore {
 		String key = p.toAbsolutePath().normalize().toString();
 		long size = Files.size(p);
 		long mtime = Files.getLastModifiedTime(p).toMillis();
-		Verified v = verified.get(key);
+		VerifiedModels.Verified v = verified.files().get(key);
 		if (v == null || v.size() != size || v.modifiedMillis() != mtime) {
 			out.println("  Verifying " + m.file() + " (" + (size >> 20) + " MiB)");
-			v = new Verified(size, mtime, sha256(p));
-			verified.put(key, v);
-			Files.createDirectories(cacheDir);
-			Json.write(cacheDir.resolve(VERIFIED_FILE), verified);
+			v = new VerifiedModels.Verified(size, mtime, sha256(p));
+			verified.files().put(key, v);
+			verified.write(cacheDir);
 		}
 		return v.sha256().equals(m.sha256());
 	}

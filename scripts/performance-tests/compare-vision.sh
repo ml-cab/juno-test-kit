@@ -3,7 +3,7 @@
 #
 # Launches ./juno local --jfr, drives POST /v1/vision/chat (multipart image+JSON),
 # writes JSON under target/perf-compare-vision/, optionally compares baseline git
-# ref vs HEAD, and publishes to docs/perf-compare/<run-id>-vision/.
+# ref vs HEAD, and publishes to perf-compare/<run-id>-vision/.
 #
 # Usage:
 #   ./scripts/performance-tests/compare-vision.sh --gpu
@@ -29,7 +29,7 @@ source "${PERF_SCRIPTS}/perf-paths.sh"
 MODELS_DIR="${MODELS_DIR}"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT_ROOT="${KIT_ROOT}/target/perf-compare-vision/${RUN_ID}"
-DOCS_PUBLISH_ROOT="${KIT_ROOT}/docs/perf-compare"
+DOCS_PUBLISH_ROOT="${PERF_COMPARE}"
 
 MODEL="moondream2-q5_k.llamafile"
 MMPROJ_PATH=""
@@ -76,7 +76,7 @@ Options:
   --current REF         Git ref for current run (default: HEAD)
   --regression-ratio F  Fail when latency ratio > F or tps ratio < 1/F (default: ${REGRESSION_RATIO})
   --skip-build          Skip mvn package (use existing jar)
-  --no-publish          Skip docs/perf-compare copy
+  --no-publish          Skip perf-compare copy
   -n, --dry-run         Print planned steps only
   -h, --help            This help
 EOF
@@ -711,7 +711,7 @@ if [[ "$PUBLISH" -eq 1 && "$DRY_RUN" -eq 0 ]]; then
   dest="${DOCS_PUBLISH_ROOT}/${RUN_ID}-vision"
   mkdir -p "$dest"
   cp -a "$OUT_ROOT"/* "$dest/"
-  log "published → docs/perf-compare/${RUN_ID}-vision/"
+  log "published → perf-compare/${RUN_ID}-vision/"
 fi
 
 log "done: ${OUT_ROOT}"

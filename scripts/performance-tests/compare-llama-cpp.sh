@@ -5,9 +5,9 @@
 #   1) llama-bench  (prompt eval + token gen tokens/s)
 #   2) juno local API with --jfr (pp/tg from JFR ForwardPass + TokenProduced; API latency kept too)
 # and writes one result JSON per engine per model under target/perf-compare/<run-id>/.
-# On success, also publishes metrics into docs/perf-compare/<run-id>/.
+# On success, also publishes metrics into perf-compare/<run-id>/.
 #
-# Baselines: docs/perf-compare/README.md
+# Baselines: perf-compare/README.md
 #
 # Usage:
 #   ./scripts/performance-tests/compare-llama-cpp.sh --cpu --vector 0
@@ -32,7 +32,7 @@ source "${PERF_SCRIPTS}/perf-paths.sh"
 MODELS_DIR="${MODELS_DIR}"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT_ROOT="${KIT_ROOT}/target/perf-compare/${RUN_ID}"
-DOCS_PUBLISH_ROOT="${KIT_ROOT}/docs/perf-compare"
+DOCS_PUBLISH_ROOT="${PERF_COMPARE}"
 
 N_PROMPT=128
 N_GEN=64
@@ -216,8 +216,8 @@ Options:
   --vector 0|1     Pass jdk.incubator.vector to Juno (default: ${JUNO_USE_VECTOR})
   --jfr DURATION    Enable Juno JFR for DURATION (default: ${JFR_DURATION}; on by default)
   --no-jfr          Skip Juno --jfr (API latency only for Juno tg)
-  --publish         Copy metrics JSON+INDEX into docs/perf-compare/ (default)
-  --no-publish      Skip docs/perf-compare publish
+  --publish         Copy metrics JSON+INDEX into perf-compare/ (default)
+  --no-publish      Skip perf-compare publish
   --no-tuned-lane   Skip the extra per-model tuned lane (--mmq auto --gpu-attention auto
                     --gpu-layers auto) that GPU runs add automatically for every selected
                     model (default: on). The vanilla default-flags lane always runs
@@ -1131,7 +1131,7 @@ gpu_clock_json() {
 # GPU clock during the measured request, which gpu_clock_json (read before the run,
 # usually at idle) cannot show. A 2048-token prefill heats this host's card into
 # software thermal slowdown within seconds (1607 MHz against about 1845 MHz in a
-# 512-token window, docs/perf-compare/20261005T012348Z/gpu-clocks.md), and
+# 512-token window, perf-compare/20261005T012348Z/gpu-clocks.md), and
 # --pin-clocks cannot lock the clock on such a card, so a gate reading has to say
 # which clock it ran at. The sampler writes one nvidia-smi line every 100 ms while
 # the measured request is in flight.
