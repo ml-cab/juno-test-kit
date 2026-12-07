@@ -235,8 +235,8 @@ public final class KitBootstrap {
 		List<String> kit = new ArrayList<>(mvn);
 		kit.addAll(List.of("-B", "package", "-DskipTests", "-f", root.resolve("pom.xml").toString()));
 		try (PrintStream log = new PrintStream(Files.newOutputStream(buildLog), true, StandardCharsets.UTF_8)) {
-			int rc = mavenStep(root, juno, log, out);
-			return rc != 0 ? rc : mavenStep(root, kit, log, out);
+			int rc = mavenStep(root, juno, "Juno", log, out);
+			return rc != 0 ? rc : mavenStep(root, kit, "The kit", log, out);
 		} catch (IOException e) {
 			try {
 				Files.writeString(buildLog, "could not start Maven: " + e + "\n");
@@ -249,21 +249,99 @@ public final class KitBootstrap {
 		}
 	}
 
-	private static int mavenStep(Path root, List<String> cmd, PrintStream log, PrintStream out)
+	private static int mavenStep(Path root, List<String> cmd, String what, PrintStream log, PrintStream out)
 			throws IOException, InterruptedException {
+		long t0 = System.nanoTime();
+		List<String> errors = new ArrayList<>();
 		Process p = new ProcessBuilder(cmd).directory(root.toFile()).redirectErrorStream(true).start();
 		p.getOutputStream().close();
+		boolean live = System.console() != null;
+		int shown = 0;
 		try (BufferedReader in = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
 			log.println("$ " + String.join(" ", cmd));
 			String line;
 			while ((line = in.readLine()) != null) {
 				log.println(line);
-				if (line.matches("\\[INFO\\] Building .*\\[\\d+/\\d+\\]") || line.startsWith("[ERROR]")
-						|| line.contains("BUILD SUCCESS") || line.contains("BUILD FAILURE"))
-					out.println("  " + line);
+				String module = moduleLine(line);
+				if (module != null) {
+					if (live) {
+						out.print("\r" + module + " ".repeat(Math.max(0, shown - module.length())));
+						out.flush();
+						shown = module.length();
+					} else {
+						out.println(module);
+					}
+				} else if (line.startsWith("[ERROR]")) {
+					errors.add(line);
+				}
 			}
 		}
-		return p.waitFor();
+		int rc = p.waitFor();
+		long seconds = (System.nanoTime() - t0) / 1_000_000_000L;
+		if (rc == 0) {
+			String done = String.format(Locale.ROOT, "  %s built in %d:%02d", what, seconds / 60, seconds % 60);
+			// On a console the module line is replaced; elsewhere the module lines stay as printed.
+			out.println(shown > 0 ? "\r" + done + " ".repeat(Math.max(0, shown - done.length())) : done);
+			return rc;
+		}
+		if (shown > 0)
+			out.println();
+		out.println("  " + what + " did not build:");
+		for (String e : buildErrors(errors, 8))
+			out.println("    " + e);
+		String hint = buildHint(errors);
+		if (hint != null)
+			out.println(hint);
+		return rc;
+	}
+
+	/** Maven's own help text in a failed build's {@code [ERROR]} lines, which says nothing about this build. */
+	private static final Pattern MAVEN_BOILERPLATE = Pattern.compile("^(?:-> \\[Help \\d|\\[Help \\d|To see the full stack"
+			+ " trace|Re-run Maven using|For more information about the errors|After correcting the problems|mvn <args>"
+			+ " -rf|COMPILATION ERROR\\s*:?$)");
+
+	/**
+	 * The {@code [ERROR]} lines of a failed build worth reading: Maven's boilerplate and repeats left out (it reports
+	 * every compile error twice), each cut to 160 characters, at most {@code max}, then how many more the log holds.
+	 */
+	static List<String> buildErrors(List<String> errorLines, int max) {
+		Set<String> distinct = new LinkedHashSet<>();
+		for (String l : errorLines) {
+			String t = l.replaceFirst("^\\[ERROR\\]\\s?", "").strip();
+			if (!t.isEmpty() && !MAVEN_BOILERPLATE.matcher(t).find())
+				distinct.add(t.length() > 160 ? t.substring(0, 157) + "..." : t);
+		}
+		List<String> out = new ArrayList<>();
+		for (String t : distinct) {
+			if (out.size() == max)
+				break;
+			out.add(t);
+		}
+		if (distinct.size() > max)
+			out.add("... " + (distinct.size() - max) + " more in the build log");
+		return out;
+	}
+
+	/**
+	 * Why the build failed, when the errors show a known cause; {@code null} otherwise. Generated sources that could
+	 * not be read mid-compile were emptied by another build of the same tree: an IDE with Juno's Maven projects open
+	 * reruns the code generators on every change.
+	 */
+	static String buildHint(List<String> errorLines) {
+		for (String l : errorLines)
+			if (l.contains("error reading") && l.contains("generated-sources"))
+				return "  Another build of Juno rewrote its generated sources while the kit compiled them; an IDE with"
+						+ " Juno's\n  Maven projects open does this. Let it finish building, or close it, and run the kit"
+						+ " again.";
+		return null;
+	}
+
+	private static final Pattern MODULE = Pattern.compile("\\[INFO\\] Building (.+?)\\s+\\S+\\s+\\[(\\d+)/(\\d+)\\]");
+
+	/** {@code [INFO] Building api 0.1.2 [3/16]} as {@code   module 3 of 16: api}; {@code null} for other lines. */
+	static String moduleLine(String mavenLine) {
+		Matcher m = MODULE.matcher(mavenLine);
+		return m.matches() ? "  module " + m.group(2) + " of " + m.group(3) + ": " + m.group(1) : null;
 	}
 
 	private static int launch(Path root, Path jar, List<String> args, Path buildLog) {
@@ -322,11 +400,72 @@ public final class KitBootstrap {
 		}
 	}
 
-	/** {@code juno-kit-results-<os>-<arch>-<utc>.zip}. */
+	/** {@code juno-kit-results-<host label>-<utc>.zip}; {@link #hostLabel} names the hardware, never the person. */
+	static String zipName(String utc, String hostLabel) {
+		return "juno-kit-results-" + hostLabel + "-" + utc + ".zip";
+	}
+
+	/** The zip of a build failure: this JVM's OS and architecture only, as no CPU or GPU is detected that early. */
 	static String zipName(String utc) {
-		String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
-		String family = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : os.replace(' ', '-');
-		return "juno-kit-results-" + family + "-" + System.getProperty("os.arch") + "-" + utc + ".zip";
+		return zipName(utc, hostLabel(System.getProperty("os.name"), System.getProperty("os.arch"), null, null));
+	}
+
+	/**
+	 * The instruction set under the name testers know: {@code x86_64} for every 64-bit x86 CPU, where the JVM says
+	 * {@code amd64} on Intel CPUs too, and {@code arm64} where it says {@code aarch64}.
+	 */
+	static String archName(String osArch) {
+		if (osArch == null || osArch.isBlank())
+			return "unknown";
+		String a = osArch.trim().toLowerCase(Locale.ROOT);
+		return switch (a) {
+		case "amd64", "x86_64", "x64", "em64t" -> "x86_64";
+		case "aarch64", "arm64" -> "arm64";
+		case "x86", "i386", "i486", "i586", "i686" -> "x86";
+		default -> a;
+		};
+	}
+
+	/** {@code windows}, {@code macos}, or the first word of the OS name, lower case. */
+	static String osFamily(String osName) {
+		String os = osName == null ? "unknown" : osName.trim().toLowerCase(Locale.ROOT);
+		return os.startsWith("win") ? "windows" : os.startsWith("mac") ? "macos" : os.split("\\s+")[0];
+	}
+
+	/**
+	 * A CPU model as file-name words: vendor and model, without trademarks, clock, generation, core count or the
+	 * integrated GPU ({@code 12th Gen Intel(R) Core(TM) i5-1240P} is {@code intel-core-i5-1240p}).
+	 */
+	static String cpuWords(String model) {
+		if (model == null)
+			return "";
+		String m = model.toLowerCase(Locale.ROOT);
+		for (String cut : List.of("@", " w/ ", " with "))
+			if (m.contains(cut))
+				m = m.substring(0, m.indexOf(cut));
+		m = m.replaceAll("\\b\\d+(st|nd|rd|th) gen\\b", " ").replaceAll("\\b\\d+-core\\b", " ");
+		return words(m, Set.of("cpu", "processor"));
+	}
+
+	/** A GPU name as file-name words, without its vendor, which the product line names already. */
+	static String gpuWords(String name) {
+		return name == null ? "" : words(name.toLowerCase(Locale.ROOT), Set.of("nvidia", "amd", "intel", "graphics"));
+	}
+
+	/** OS family, architecture, CPU and first GPU, lower case and joined by hyphens. */
+	static String hostLabel(String osName, String osArch, String cpuModel, String gpuName) {
+		List<String> parts = new ArrayList<>(List.of(osFamily(osName), archName(osArch), cpuWords(cpuModel),
+				gpuWords(gpuName)));
+		parts.removeIf(String::isEmpty);
+		return String.join("-", parts);
+	}
+
+	private static String words(String lowerCase, Set<String> drop) {
+		List<String> out = new ArrayList<>();
+		for (String w : lowerCase.replace("(r)", " ").replace("(tm)", " ").split("[^a-z0-9]+"))
+			if (!w.isEmpty() && !drop.contains(w))
+				out.add(w);
+		return String.join("-", out);
 	}
 
 	private static String environment() {
@@ -505,6 +644,11 @@ public final class KitBootstrap {
 		 */
 		private static final Pattern IPV4 = Pattern
 				.compile("(?:(?<![\\w.:-])|(?<=addr:))(?:" + OCTET + "\\.){3}" + OCTET + "(?![\\w.])");
+		/**
+		 * The text just before a dotted quad that makes it a version, not an address: {@code "java.version" : "},
+		 * {@code Java version: }, {@code version "}, {@code java.version=}.
+		 */
+		private static final Pattern VERSION_BEFORE = Pattern.compile("(?i)version[\"']?\\s*[:=]?\\s*[\"']?$");
 		private static final Pattern IPV4_MAPPED = Pattern.compile(
 				"(?i)(?<![0-9A-Fa-f:\\w])(?:0{1,4}:){0,5}::?ffff:(?:" + OCTET + "\\.){3}" + OCTET + "(?![\\w.])");
 
@@ -564,9 +708,13 @@ public final class KitBootstrap {
 			s = IPV6_FULL.matcher(s).replaceAll("<ip>");
 			s = IPV6_SHORT.matcher(s).replaceAll(m -> m.group().equals("::") || m.group().equals("::1")
 					? Matcher.quoteReplacement(m.group()) : "<ip>");
-			s = IPV4.matcher(s).replaceAll(m -> m.group().startsWith("127.") || m.group().equals("0.0.0.0")
-					? m.group() : "<ip>");
-			return s;
+			String scrubbed = s;
+			return IPV4.matcher(scrubbed).replaceAll(m -> m.group().startsWith("127.") || m.group().equals("0.0.0.0")
+					|| isVersion(scrubbed, m.start()) ? m.group() : "<ip>");
+		}
+
+		private static boolean isVersion(String text, int start) {
+			return VERSION_BEFORE.matcher(text.substring(Math.max(0, start - 24), start)).find();
 		}
 	}
 }

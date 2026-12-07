@@ -116,8 +116,11 @@ Also:
   call on Windows, `caffeinate` on macOS, and `systemd-inhibit` on Linux where it is installed. When it cannot,
   it says so; then set your system not to sleep while the kit runs.
 
-The kit shows an overall progress bar, the current probe, and the elapsed and remaining time. A full log
-is always written to the run directory.
+While probes run, the bottom of the window shows the probe running, whether you may use the computer, and a
+progress bar for the whole run with the elapsed and remaining time. Each finished probe leaves one line:
+`PASS` or `FAIL` for a check, `DONE` or `NOISY` for a reading, `ERROR` or `TIMEOUT` when it did not finish.
+Colors are off when the output is not a terminal, when `NO_COLOR` is set, or with `--no-color`. The run
+directory always gets a plain log, `kit.log`, with the same lines.
 
 ## If it stops
 
@@ -141,11 +144,15 @@ machine. Please send that zip as well: a build failure on your system is a resul
 
 ## What to send back
 
-At the end the kit prints the path of one file:
+At the end the kit prints the verdict, anything that needs attention, and the path of one file:
 
 ```
-juno-kit-results/juno-kit-results-<os>-<arch>-<UTC time>.zip
+juno-kit-results/juno-kit-results-<os>-<architecture>-<cpu>[-<gpu>]-<UTC time>.zip
 ```
+
+for example `juno-kit-results-linux-x86_64-intel-core-i7-8550u-geforce-mx150-20261204T213228Z.zip`. The
+architecture is the instruction set: `x86_64` for every 64-bit Intel or AMD CPU (Java itself calls it
+`amd64`, whoever made the CPU), `arm64` for Arm.
 
 Send that file to the person who asked you to run the kit. It holds:
 
@@ -153,10 +160,12 @@ Send that file to the person who asked you to run the kit. It holds:
 - one result file and one log per probe, and the unit-test reports;
 - when a probe runs a local cluster, each node's error output, and the error file of any Java process
   that crashed, so a failure on your machine can be explained from the zip alone;
-- `SUMMARY.txt`, a plain-text summary, and `report.html`, the same results as a page you can open in a
-  browser.
+- `report.html`, a page you can open in any browser, and `SUMMARY.txt`, the same results as plain text.
+  Both start with the verdict and what needs attention (a failed check, a reading re-run for noise, a run
+  on battery, probes this machine could not run), then the machine, one line per probe, and the
+  measurements as tables.
 
-Read `SUMMARY.txt` or `report.html` first if you want to see what you are sending.
+Read `report.html` or `SUMMARY.txt` first if you want to see what you are sending.
 
 ## Privacy
 
@@ -225,6 +234,7 @@ juno-kit.sh pack <run dir>       pack a run, finished or not, into the results z
 --cache-dir <dir>                  where downloaded models go (default ~/.cache/juno/models/kit)
 --out <dir>                        where results go (default juno-kit-results/)
 --skip-build                       start the kit already built
+--no-color                         no colors in the console (also when NO_COLOR is set)
 -h, --help                         every option
 ```
 

@@ -17,6 +17,7 @@ package cab.ml.juno.kit;
 
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -38,6 +39,15 @@ record HostInfo(String os, String osVersion, String arch, String cpuModel, int c
 
 	/** One GPU as its vendor tool reports it. */
 	record Gpu(String vendor, String name, long memoryBytes, String driver) {
+
+		/** The name, with the vendor in front unless the vendor tool's name starts with it already. */
+		String displayName() {
+			if (name == null || name.isBlank())
+				return vendor == null ? "unknown GPU" : vendor;
+			return vendor == null || vendor.isBlank()
+					|| name.toLowerCase(Locale.ROOT).startsWith(vendor.toLowerCase(Locale.ROOT)) ? name
+							: vendor + " " + name;
+		}
 	}
 
 	/** {@code percent} is -1 when unknown or when there is no battery. */

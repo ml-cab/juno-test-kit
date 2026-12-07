@@ -45,6 +45,7 @@ import java.util.stream.Stream;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 
+import cab.ml.juno.player.AnsiSupport;
 
 /**
  * The kit itself, started by {@link KitBootstrap} once the build is done: detects the machine, lets the
@@ -56,7 +57,12 @@ public final class KitMain {
 	private KitMain() {
 	}
 
+	/** The console's encoding as the JVM saw it before {@link AnsiSupport} rewired the streams. */
+	private static String consoleEncoding = System.getProperty("stdout.encoding");
+
 	public static void main(String[] args) {
+		consoleEncoding = System.getProperty("stdout.encoding");
+		AnsiSupport.enable();
 		int rc;
 		try {
 			rc = run(List.of(args), System.out, System.in);
@@ -78,25 +84,26 @@ public final class KitMain {
 			return 0;
 		}
 		KitBootstrap.Privacy privacy = KitBootstrap.Privacy.fromSystem();
+		ConsoleStyle style = ConsoleStyle.detect(o.noColor(), consoleEncoding);
 		return switch (o.command()) {
-		case "pack" -> pack(o, root, console, privacy);
-		case "resume" -> resume(o, root, console, privacy);
+		case "pack" -> pack(o, root, console, privacy, style);
+		case "resume" -> resume(o, root, console, privacy, style);
 		case "ingest" -> ingest(o, console);
-		default -> fresh(o, root, console, stdin, privacy);
+		default -> fresh(o, root, console, stdin, privacy, style);
 		};
 	}
 
 	// ── a new run ────────────────────────────────────────────────────────────
 
 	private static int fresh(KitOptions o, Path root, PrintStream console, InputStream stdin,
-			KitBootstrap.Privacy privacy) throws Exception {
+			KitBootstrap.Privacy privacy, ConsoleStyle style) throws Exception {
 		String[] commit = KitBootstrap.junoCommit(KitBootstrap.junoRoot(root));
-		console.println("juno-kit " + KitBootstrap.kitVersion(root) + ", Juno " + commit[0]
-				+ (Boolean.parseBoolean(commit[1]) ? " (modified tree)" : ""));
+		console.println(style.bold("juno-kit " + KitBootstrap.kitVersion(root)) + "  "
+				+ style.dim("Juno " + commit[0] + (Boolean.parseBoolean(commit[1]) ? " (modified tree)" : "")));
 		console.println("Detecting this machine...");
 		HostInfo host = HostDetector.detect(existingAncestor(o.resultsRoot()));
 		JvmLauncher.useClockOf(host);
-		printHost(console, host);
+		printHost(console, host, style);
 
 		ModelStore store = new ModelStore(o.modelsDir(), o.cacheDir());
 		List<Probe> catalog = ProbeCatalog.all();
@@ -146,7 +153,8 @@ public final class KitMain {
 		Files.createDirectories(runDir.resolve(RunSession.PROBES_DIR));
 		try (PrintStream out = tee(console, runDir.resolve("kit.log"))) {
 			Json.write(runDir.resolve("host.json"), host);
-			out.println("Calibrating (about a minute). Leave the computer idle.");
+			out.println();
+			out.println("Calibrating, about a minute. " + style.warn("Leave the computer idle."));
 			ProbeOutcome calibration = new ProbeRunner(Map.of()).execute(ProbeCatalog.byId("calibration"), runDir);
 			double scale = scale(runDir);
 			Selection.Result sel = Selection.select(catalog, suite, probeIds, host, available, o.budget(), scale);
@@ -161,15 +169,15 @@ public final class KitMain {
 			List<Probe> left = new ArrayList<>(sel.selected());
 			left.removeIf(p -> p.id().equals("calibration"));
 			Estimator.Range est = Estimator.estimate(left, scale, downloadBytes, rate);
-			out.printf(Locale.ROOT, "Calibration: %s (this machine takes %.2fx the reference host's time).%n",
-					calibration.status(), scale);
-			out.println("Will run:");
-			for (Probe p : sel.selected())
-				out.printf(Locale.ROOT, "  %-30s %s%n", p.id(), p.title());
-			printSkipped(out, sel.skipped());
-			warnings(out, host, sel.selected(), downloadBytes);
-			out.printf(Locale.ROOT, "Estimated time: %s to %s.%n", Progress.minutes(est.low().toSeconds()),
-					Progress.minutes(est.high().toSeconds()));
+			out.println(ProgressLines.finished("Calibration", calibration.status(), calibration.wallMillis(),
+					style.dim(String.format(Locale.ROOT, "this machine takes %.2fx the reference host's time", scale)),
+					style));
+			out.println();
+			out.println(style.bold("Suite " + suite + ":") + " " + sel.selected().size()
+					+ (sel.selected().size() == 1 ? " probe" : " probes") + ", about "
+					+ Progress.minutes(est.low().toSeconds()) + " to " + Progress.minutes(est.high().toSeconds()));
+			printSkipGroups(out, sel.skipped(), style);
+			warnings(out, host, sel.selected(), downloadBytes, style);
 			if (!o.yes() && !confirm(out, in)) {
 				out.println("Nothing run. The calibration reading is in " + runDir);
 				return 0;
@@ -180,7 +188,8 @@ public final class KitMain {
 			Checkpoint cp = Checkpoint.start(suite, sel.selected().stream().map(Probe::id).toList(), o.raw(), utc)
 					.with(calibration);
 			cp.save(runDir);
-			return execute(runDir, sel.selected(), cp, host, store, scale, out, privacy, root, sel.skipped());
+			return execute(runDir, sel.selected(), cp, host, store, scale, out, console, style, privacy, root,
+					sel.skipped());
 		}
 	}
 
@@ -203,8 +212,8 @@ public final class KitMain {
 
 	// ── resume and pack ──────────────────────────────────────────────────────
 
-	private static int resume(KitOptions o, Path root, PrintStream console, KitBootstrap.Privacy privacy)
-			throws Exception {
+	private static int resume(KitOptions o, Path root, PrintStream console, KitBootstrap.Privacy privacy,
+			ConsoleStyle style) throws Exception {
 		Path runDir = o.runDir();
 		Checkpoint cp = Checkpoint.load(runDir);
 		HostInfo host = Json.read(runDir.resolve("host.json"), HostInfo.class);
@@ -215,22 +224,23 @@ public final class KitMain {
 		try (PrintStream out = tee(console, runDir.resolve("kit.log"))) {
 			out.println("Resuming " + runDir.getFileName() + ": " + cp.remaining().size() + " of " + selected.size()
 					+ " probes left.");
-			return execute(runDir, selected, cp, host, store, scale(runDir), out, privacy, root, readSkipped(runDir));
+			return execute(runDir, selected, cp, host, store, scale(runDir), out, console, style, privacy, root,
+					readSkipped(runDir));
 		}
 	}
 
-	private static int pack(KitOptions o, Path root, PrintStream console, KitBootstrap.Privacy privacy)
-			throws IOException {
+	private static int pack(KitOptions o, Path root, PrintStream console, KitBootstrap.Privacy privacy,
+			ConsoleStyle style) throws IOException {
 		Path runDir = o.runDir();
 		return finish(runDir, Checkpoint.load(runDir), Json.read(runDir.resolve("host.json"), HostInfo.class), console,
-				privacy, root, readSkipped(runDir));
+				style, privacy, root, readSkipped(runDir));
 	}
 
 	// ── shared ───────────────────────────────────────────────────────────────
 
 	private static int execute(Path runDir, List<Probe> selected, Checkpoint cp, HostInfo host, ModelStore store,
-			double scale, PrintStream out, KitBootstrap.Privacy privacy, Path root, List<Selection.Skip> skipped)
-			throws Exception {
+			double scale, PrintStream out, PrintStream console, ConsoleStyle style, KitBootstrap.Privacy privacy,
+			Path root, List<Selection.Skip> skipped) throws Exception {
 		try (KeepAwake awake = KeepAwake.start(out)) {
 			Map<String, Path> modelPaths = new LinkedHashMap<>();
 			Set<String> needed = new LinkedHashSet<>();
@@ -251,16 +261,16 @@ public final class KitMain {
 					cp.save(runDir);
 				}
 			}
-			out.println("Running " + cp.remaining().size() + " probes.");
+			out.println();
 			List<String> remaining = cp.remaining();
 			List<Probe> toRun = selected.stream().filter(p -> remaining.contains(p.id())).toList();
 			cp = new RunSession(runDir, selected, cp, new ProbeRunner(modelPaths),
-					new Progress(out, toRun, scale, System.console() != null)).run();
+					new Progress(out, console, style, toRun, scale, runDir.resolve(RunSession.PROBES_DIR))).run();
 		}
-		return finish(runDir, cp, host, out, privacy, root, skipped);
+		return finish(runDir, cp, host, out, style, privacy, root, skipped);
 	}
 
-	private static int finish(Path runDir, Checkpoint cp, HostInfo host, PrintStream out,
+	private static int finish(Path runDir, Checkpoint cp, HostInfo host, PrintStream out, ConsoleStyle style,
 			KitBootstrap.Privacy privacy, Path root, List<Selection.Skip> skipped) throws IOException {
 		String[] commit = KitBootstrap.junoCommit(KitBootstrap.junoRoot(root));
 		@SuppressWarnings("unchecked")
@@ -272,15 +282,33 @@ public final class KitMain {
 		String buildLog = System.getProperty("juno.kit.buildLog");
 		if (buildLog != null && Files.isRegularFile(Path.of(buildLog)) && !Files.exists(runDir.resolve("build.log")))
 			Files.copy(Path.of(buildLog), runDir.resolve("build.log"));
-		ReportWriter.write(runDir, m, host, cp, skipped);
-		Path zip = runDir.toAbsolutePath().getParent().resolve(KitBootstrap.zipName(cp.startedUtc()));
+		RunSummary summary = ReportWriter.write(runDir, m, host, cp, skipped);
+		String label = KitBootstrap.hostLabel(host.os(), host.arch(), host.cpuModel(),
+				host.gpus().isEmpty() ? null : host.gpus().get(0).name());
+		Path zip = runDir.toAbsolutePath().getParent().resolve(KitBootstrap.zipName(cp.startedUtc(), label));
 		ResultsPacker.pack(runDir, zip, privacy);
-		out.println();
-		out.print(Files.readString(runDir.resolve("SUMMARY.txt")));
-		out.println();
-		out.println("Results: " + zip);
-		out.println("Please send this file back. The kit uploaded nothing.");
+		printEnd(out, summary, runDir, zip, style);
 		return 0;
+	}
+
+	/** The verdict, what needs attention, and where the report and the zip are; the details are in the report. */
+	static void printEnd(PrintStream out, RunSummary s, Path runDir, Path zip, ConsoleStyle style) {
+		RunSummary.Counts c = s.counts();
+		boolean bad = c.failed() > 0 || c.errors() > 0;
+		out.println();
+		out.println(style.bold("Finished.") + " " + (bad ? style.bad(s.verdict()) : s.verdict()));
+		if (!s.attention().isEmpty()) {
+			out.println(style.warn("Needs attention:"));
+			for (String a : s.attention()) {
+				StringBuilder b = new StringBuilder();
+				SummaryText.wrap(b, a, "  - ", "    ");
+				out.print(b);
+			}
+		}
+		out.println("  " + style.dim("Report ") + "  " + runDir.resolve(ReportWriter.REPORT).toAbsolutePath());
+		out.println("  " + style.dim("Summary") + "  " + runDir.resolve(ReportWriter.SUMMARY).toAbsolutePath());
+		out.println("  " + style.dim("Send   ") + "  " + style.bold(zip.toString()));
+		out.println("Nothing was uploaded. Read the report first if you want to see what you are sending.");
 	}
 
 	private static double scale(Path runDir) throws IOException {
@@ -387,17 +415,39 @@ public final class KitMain {
 
 	// ── console ──────────────────────────────────────────────────────────────
 
-	private static void printHost(PrintStream out, HostInfo h) {
-		out.printf(Locale.ROOT, "  %s %s %s; %s, %d cores, %d threads, %d GiB RAM%n", h.os(), h.osVersion(), h.arch(),
-				h.cpuModel(), h.cores(), h.threads(), h.ramBytes() >> 30);
-		out.printf(Locale.ROOT, "  JVM vectors: integer %d-bit, float %d-bit; Juno CUDA: %s; Juno ROCm: %s%n",
-				h.intVectorBits(), h.floatVectorBits(), h.cuda() ? "yes" : "no", h.rocm() ? "yes" : "no");
-		for (HostInfo.Gpu g : h.gpus())
-			out.printf(Locale.ROOT, "  GPU: %s %s, %d MiB%n", g.vendor(), g.name(), g.memoryBytes() >> 20);
-		out.println("  " + JfrClockCheck.describe(h.clockSource(), JfrClockCheck.ratioOf(h.backend())));
-		if (h.power().hasBattery())
-			out.printf(Locale.ROOT, "  Battery: %s%s%n", h.power().onBattery() ? "discharging" : "on mains",
-					h.power().percent() >= 0 ? ", " + h.power().percent() + "%" : "");
+	private static void printHost(PrintStream out, HostInfo h, ConsoleStyle style) {
+		out.printf(Locale.ROOT, "  %s  %s, %d cores, %d threads, %d-bit vectors%n", style.dim("CPU  "), h.cpuModel(),
+				h.cores(), h.threads(), h.intVectorBits());
+		out.printf(Locale.ROOT, "  %s  %.1f GiB%n", style.dim("RAM  "), h.ramBytes() / (double) (1L << 30));
+		if (h.gpus().isEmpty())
+			out.printf(Locale.ROOT, "  %s  %s%n", style.dim("GPU  "), h.cuda() || h.rocm() ? "detected by Juno"
+					: "none Juno can use");
+		for (HostInfo.Gpu g : h.gpus()) {
+			boolean usable = "AMD".equalsIgnoreCase(g.vendor()) ? h.rocm() : h.cuda();
+			out.printf(Locale.ROOT, "  %s  %s, %d MiB, %s%n", style.dim("GPU  "), g.displayName(), g.memoryBytes() >> 20,
+					usable ? style.good("AMD".equalsIgnoreCase(g.vendor()) ? "ROCm ready" : "CUDA ready")
+							: style.warn("Juno cannot use it"));
+			if (!usable && h.backend().get("cudaUnavailableReason") instanceof String why
+					&& !"AMD".equalsIgnoreCase(g.vendor()))
+				out.println("         " + style.dim(why));
+		}
+		out.printf(Locale.ROOT, "  %s  %s %s, %s%n", style.dim("OS   "), h.os(), h.osVersion(),
+				KitBootstrap.archName(h.arch()));
+		if (h.power().hasBattery()) {
+			String p = (h.power().onBattery() ? "on battery" : "on mains")
+					+ (h.power().percent() >= 0 ? ", " + h.power().percent() + "%" : "");
+			out.printf(Locale.ROOT, "  %s  %s%n", style.dim("Power"), h.power().onBattery() ? style.warn(p) : p);
+		}
+	}
+
+	/** One line per reason a probe cannot run here, with how many it holds back. */
+	private static void printSkipGroups(PrintStream out, List<Selection.Skip> skipped, ConsoleStyle style) {
+		Map<String, Integer> byReason = new LinkedHashMap<>();
+		for (Selection.Skip s : skipped)
+			byReason.merge(s.reason(), 1, Integer::sum);
+		byReason.forEach((reason, n) -> out.println("  " + style.warn(n + " not run:") + " " + reason));
+		if (!byReason.isEmpty())
+			out.println("  " + style.dim("--plan lists every probe and why"));
 	}
 
 	private static void printList(PrintStream out, List<Probe> catalog, HostInfo host, Set<String> available,
@@ -449,11 +499,11 @@ public final class KitMain {
 			out.printf(Locale.ROOT, "  %-30s %s%n", s.probe().id(), s.reason());
 	}
 
-	static void warnings(PrintStream out, HostInfo host, List<Probe> probes, long downloadBytes) {
+	static void warnings(PrintStream out, HostInfo host, List<Probe> probes, long downloadBytes, ConsoleStyle style) {
 		if (host.power().onBattery())
-			out.println("  WARNING: the machine is on battery" + (host.power().percent() >= 0
-					? " (" + host.power().percent() + "%)" : "")
-					+ ". Plug it in: readings on battery are slower and noisier, and a long run can drain it.");
+			out.println("  " + style.warn("On battery" + (host.power().percent() >= 0
+					? " (" + host.power().percent() + "%)" : "") + ".")
+					+ " Plug it in: readings on battery are slower and noisier, and a long run can drain it.");
 		if (downloadBytes > 0)
 			out.printf(Locale.ROOT, "  Downloads: %d MiB%s. You may use the computer while they run.%n",
 					downloadBytes >> 20, "yes".equals(host.metered()) ? " over a METERED connection" : "");
@@ -517,9 +567,13 @@ public final class KitMain {
 		return line == null || line.isBlank() || line.trim().toLowerCase(Locale.ROOT).startsWith("y");
 	}
 
-	/** Console output also written to the run's {@code kit.log}; closing it leaves the console open. */
+	/**
+	 * Console output also written to the run's {@code kit.log}, without colors or cursor moves ({@link
+	 * PlainLogStream}); closing it leaves the console open.
+	 */
 	private static PrintStream tee(PrintStream console, Path log) throws IOException {
-		OutputStream file = Files.newOutputStream(log, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+		OutputStream file = new PlainLogStream(
+				Files.newOutputStream(log, StandardOpenOption.CREATE, StandardOpenOption.APPEND));
 		return new PrintStream(new OutputStream() {
 			@Override
 			public void write(int b) throws IOException {

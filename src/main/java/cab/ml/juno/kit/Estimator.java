@@ -31,8 +31,8 @@ final class Estimator {
 	/** A calibration reading outside these multiples of the reference host's is clamped. */
 	static final double MIN_SCALE = 0.25;
 	static final double MAX_SCALE = 8.0;
-	/** Reference seconds that must have run before the observed pace replaces the calibrated scale. */
-	static final double OBSERVED_AFTER_SECONDS = 60;
+	/** The weight of the calibrated scale against the observed pace, in reference seconds of finished probes. */
+	static final double PRIOR_SECONDS = 120;
 
 	record Range(Duration low, Duration point, Duration high) {
 
@@ -59,20 +59,39 @@ final class Estimator {
 		return Range.of(seconds);
 	}
 
+	/** A finished probe: how long it took over all its attempts. */
+	record Finished(Probe probe, Duration took, int attempts) {
+	}
+
 	/**
-	 * Time left for {@code left}: at the observed pace of the finished probes once they account for
-	 * {@link #OBSERVED_AFTER_SECONDS} of reference time, at the calibrated scale before that.
+	 * Time left for {@code left}: each probe's reference cost at the pace of its own class, CPU or GPU. A class's
+	 * pace starts at the calibrated scale and moves toward the pace its finished probes showed, in proportion to how
+	 * many reference seconds of them have run against the calibration's weight of {@link #PRIOR_SECONDS}. A
+	 * probe's time per attempt counts: a noise re-run says nothing about the probes after it.
 	 */
-	static Range remaining(List<Probe> done, List<Duration> actual, List<Probe> left, double calibratedScale) {
-		double ref = referenceSeconds(done);
-		double scale = calibratedScale;
-		if (ref >= OBSERVED_AFTER_SECONDS) {
-			double took = 0;
-			for (Duration d : actual)
-				took += d.toMillis() / 1000.0;
-			scale = took / ref;
-		}
-		return Range.of(referenceSeconds(left) * scale);
+	static Range remaining(List<Finished> finished, List<Probe> left, double calibratedScale) {
+		double seconds = 0;
+		for (Probe p : left)
+			seconds += p.refCostSeconds() * pace(p, finished, calibratedScale);
+		return Range.of(seconds);
+	}
+
+	/** How long {@code probe} should take, at the pace of its class so far. */
+	static Duration expected(Probe probe, List<Finished> finished, double calibratedScale) {
+		return Duration.ofSeconds(Math.round(probe.refCostSeconds() * pace(probe, finished, calibratedScale)));
+	}
+
+	private static double pace(Probe probe, List<Finished> finished, double calibratedScale) {
+		boolean gpu = probe.requirements().needsGpu();
+		double ref = 0;
+		double took = 0;
+		for (Finished f : finished)
+			if (f.probe().requirements().needsGpu() == gpu) {
+				ref += f.probe().refCostSeconds();
+				took += f.took().toMillis() / 1000.0 / Math.max(1, f.attempts());
+			}
+		double pace = (calibratedScale * PRIOR_SECONDS + took) / (PRIOR_SECONDS + ref);
+		return Math.max(MIN_SCALE, Math.min(MAX_SCALE, pace));
 	}
 
 	private static double referenceSeconds(List<Probe> probes) {

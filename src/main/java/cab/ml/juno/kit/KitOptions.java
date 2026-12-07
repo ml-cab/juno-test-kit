@@ -35,7 +35,7 @@ import cab.ml.juno.player.HfGgufFetcher;
  */
 record KitOptions(String command, Path runDir, String suite, List<String> probes, Duration budget, boolean yes,
 		boolean plan, boolean list, boolean help, Path modelsDir, Path cacheDir, Path resultsRoot, List<String> raw,
-		Path reference, boolean referenceRun) {
+		Path reference, boolean referenceRun, boolean noColor) {
 
 	static final String USAGE = """
 			Usage: juno-kit.sh [options]            run probes (asks what to run when a console is attached)
@@ -56,6 +56,7 @@ record KitOptions(String command, Path runDir, String suite, List<String> probes
 			  --cache-dir <dir>                  where downloaded models go (default ~/.cache/juno/models/kit)
 			  --out <dir>                        where results go (default juno-kit-results/)
 			  --skip-build                       start the kit already built (launcher only)
+			  --no-color                         no colors in the console (also when NO_COLOR is set)
 			  --reference <dir or zip>           ingest: compare with this reference run instead of the newest
 			                                     *-kit-reference entry at the zip's commit
 			  --reference-run                    ingest: the zip is the reference host's own run; draft it as
@@ -75,6 +76,7 @@ record KitOptions(String command, Path runDir, String suite, List<String> probes
 		Path out = null;
 		Path reference = null;
 		boolean referenceRun = false;
+		boolean noColor = false;
 		int i = 0;
 		if (!args.isEmpty() && (args.get(0).equals("resume") || args.get(0).equals("pack"))) {
 			command = args.get(0);
@@ -87,7 +89,7 @@ record KitOptions(String command, Path runDir, String suite, List<String> probes
 			command = "ingest";
 			if (args.size() < 2 || args.get(1).startsWith("--"))
 				throw new IllegalArgumentException("ingest needs the results zip, for example juno-kit.sh ingest "
-						+ "juno-kit-results-linux-amd64-20261030T220016Z.zip");
+						+ "juno-kit-results-linux-x86_64-intel-core-i7-8550u-20261030T220016Z.zip");
 			runDir = Path.of(args.get(1)).toAbsolutePath().normalize();
 			i = 2;
 		}
@@ -111,6 +113,7 @@ record KitOptions(String command, Path runDir, String suite, List<String> probes
 			}
 			case "--reference" -> reference = Path.of(value(args, ++i, a)).toAbsolutePath().normalize();
 			case "--reference-run" -> referenceRun = true;
+			case "--no-color" -> noColor = true;
 			case "-h", "--help" -> help = true;
 			default -> throw new IllegalArgumentException("unknown option " + a + "\n\n" + USAGE);
 			}
@@ -128,7 +131,7 @@ record KitOptions(String command, Path runDir, String suite, List<String> probes
 		if (suite != null && !Selection.SUITES.contains(suite))
 			throw new IllegalArgumentException("unknown suite '" + suite + "'; choose one of " + Selection.SUITES);
 		return new KitOptions(command, runDir, suite, List.copyOf(probes), budget, yes, plan, list, help, modelsDir,
-				cacheDir, out, List.copyOf(args), reference, referenceRun);
+				cacheDir, out, List.copyOf(args), reference, referenceRun, noColor);
 	}
 
 	private static String value(List<String> args, int i, String flag) {

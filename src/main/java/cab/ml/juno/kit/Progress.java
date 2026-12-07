@@ -16,54 +16,91 @@
 package cab.ml.juno.kit;
 
 
+import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * What the tester sees while probes run: which probe, whether to leave the machine idle, and elapsed and
- * remaining time, re-estimated from the observed pace after every probe. On a terminal a one-line ticker
- * updates every second; otherwise output is plain lines.
+ * What the tester sees while probes run. On a live terminal ({@link ConsoleStyle#live()}) a two-line block at the
+ * bottom redraws every second: the probe running with its time and whether to leave the machine idle, then the whole
+ * run's bar, position, elapsed time and time left. A finished probe replaces the block with one line ({@link
+ * ProgressLines#finished}). Elsewhere each probe prints a line as it starts and one as it ends.
+ *
+ * <p>
+ * Finished lines go to {@code out}, which also writes {@code kit.log}; the redraws go to {@code console} only, so the
+ * log holds one line per probe.
  */
 final class Progress implements RunSession.Listener {
 
+	/** Move to the start of the live block's first line. */
+	private static final String UP = "\r\033[1A";
+	/** Erase from the cursor to the end of the line. */
+	private static final String ERASE = "\033[K";
+
 	private final PrintStream out;
+	private final PrintStream console;
+	private final ConsoleStyle style;
 	private final List<Probe> all;
 	private final double scale;
-	private final boolean live;
+	private final Path probesDir;
 	private final long start = System.nanoTime();
-	private final List<Probe> done = new ArrayList<>();
-	private final List<Duration> took = new ArrayList<>();
-	private volatile Thread ticker;
-	private volatile long probeStart;
+	private final List<Estimator.Finished> finished = new ArrayList<>();
+	private final Object lock = new Object();
+	private Thread ticker;
+	private Probe current;
+	private long probeStart;
+	private int index;
+	private int total;
+	private boolean blockShown;
 
-	Progress(PrintStream out, List<Probe> all, double scale, boolean live) {
+	/**
+	 * @param all       the probes this session runs, in order
+	 * @param probesDir where the probes' reports are, for the check counts of finished lines
+	 */
+	Progress(PrintStream out, PrintStream console, ConsoleStyle style, List<Probe> all, double scale, Path probesDir) {
 		this.out = out;
+		this.console = console;
+		this.style = style;
 		this.all = List.copyOf(all);
 		this.scale = scale;
-		this.live = live;
+		this.probesDir = probesDir;
 	}
 
 	@Override
 	public void started(Probe probe, int index, int total) {
-		probeStart = System.nanoTime();
-		out.printf(Locale.ROOT, "[%d/%d] %s: %s%n      expected about %s. %s%n", index, total, probe.id(),
-				probe.title(), minutes(probe.refCostSeconds() * scale), advice(probe));
-		if (live) {
-			ticker = Thread.ofPlatform().daemon().start(() -> {
-				try {
-					while (true) {
-						Thread.sleep(1000);
-						out.printf(Locale.ROOT, "\r      running %s, total elapsed %s ",
-								clock((System.nanoTime() - probeStart) / 1e9), clock((System.nanoTime() - start) / 1e9));
-						out.flush();
-					}
-				} catch (InterruptedException ignored) {
-				}
-			});
+		synchronized (lock) {
+			this.current = probe;
+			this.probeStart = System.nanoTime();
+			this.index = index;
+			this.total = total;
+			if (!style.live()) {
+				out.println(ProgressLines.startedPlain(probe, index, total,
+						Estimator.expected(probe, finished, scale).toSeconds()));
+				return;
+			}
+			console.print(block() + ERASE);
+			console.flush();
+			blockShown = true;
 		}
+		ticker = Thread.ofPlatform().daemon().name("kit-progress").start(() -> {
+			try {
+				while (true) {
+					Thread.sleep(1000);
+					synchronized (lock) {
+						if (!blockShown)
+							return;
+						console.print(UP + block() + ERASE);
+						console.flush();
+					}
+				}
+			} catch (InterruptedException ignored) {
+			}
+		});
 	}
 
 	@Override
@@ -71,23 +108,63 @@ final class Progress implements RunSession.Listener {
 		Thread t = ticker;
 		if (t != null) {
 			t.interrupt();
-			out.print("\r");
+			try {
+				t.join(2000);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
 		}
-		done.add(probe);
-		took.add(Duration.ofMillis(outcome.wallMillis()));
-		List<Probe> left = new ArrayList<>(all);
-		left.removeIf(p -> done.stream().anyMatch(d -> d.id().equals(p.id())));
-		Estimator.Range r = Estimator.remaining(done, took, left, scale);
-		out.printf(Locale.ROOT, "      %s in %s%s%s; elapsed %s%s%n", outcome.status(),
-				clock(outcome.wallMillis() / 1000.0), outcome.attempts() > 1 ? " (" + outcome.attempts() + " attempts)" : "",
-				outcome.note().isEmpty() ? "" : " - " + outcome.note(), clock((System.nanoTime() - start) / 1e9),
-				left.isEmpty() ? "" : ", about " + minutes(r.low().toSeconds()) + " to " + minutes(r.high().toSeconds())
-						+ " left");
+		synchronized (lock) {
+			finished.add(new Estimator.Finished(probe, Duration.ofMillis(outcome.wallMillis()), outcome.attempts()));
+			String line = ProgressLines.finished(probe.title(), outcome.status(), outcome.wallMillis(),
+					ProgressLines.detail(outcome, report(probe), style), style);
+			if (blockShown) {
+				console.print("\r" + ERASE + "\033[1A\r" + ERASE);
+				console.flush();
+				blockShown = false;
+				out.println(line);
+			} else {
+				List<Probe> left = left();
+				out.println(line + (left.isEmpty() ? ""
+						: style.dim("  (" + clock(elapsed()) + " elapsed, "
+								+ ProgressLines.left(Estimator.remaining(finished, left, scale).point().toSeconds())
+								+ ")")));
+			}
+			current = null;
+		}
 	}
 
-	static String advice(Probe probe) {
-		return probe.kind() == ProbeKind.READING ? "Leave the computer idle: this is a measurement."
-				: "Light use of the computer is fine: this checks results, it does not time them.";
+	/** The live block: the running line, a line break, the status line. Caller holds {@link #lock}. */
+	private String block() {
+		double probeSeconds = (System.nanoTime() - probeStart) / 1e9;
+		double expected = Estimator.expected(current, finished, scale).toSeconds();
+		List<Probe> after = left();
+		after.remove(current);
+		double left = Estimator.remaining(finished, after, scale).point().toSeconds()
+				+ Math.max(expected - probeSeconds, 5);
+		double elapsed = elapsed();
+		double fraction = Math.min(0.99, elapsed / Math.max(1, elapsed + left));
+		return ProgressLines.running(current, probeSeconds, style) + ERASE + "\n"
+				+ ProgressLines.status(fraction, index, total, elapsed, left, style);
+	}
+
+	private List<Probe> left() {
+		List<Probe> left = new ArrayList<>(all);
+		left.removeIf(p -> finished.stream().anyMatch(f -> f.probe().id().equals(p.id())));
+		return left;
+	}
+
+	private double elapsed() {
+		return (System.nanoTime() - start) / 1e9;
+	}
+
+	private ProbeReport report(Probe probe) {
+		Path f = probesDir.resolve(probe.id() + ".json");
+		try {
+			return Files.isRegularFile(f) ? Json.read(f, ProbeReport.class) : null;
+		} catch (IOException e) {
+			return null;
+		}
 	}
 
 	static String minutes(double seconds) {
