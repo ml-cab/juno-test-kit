@@ -16,6 +16,7 @@
 package cab.ml.juno.kit;
 
 
+import cab.ml.juno.player.models.SupportedModel;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -92,7 +93,7 @@ final class ProbeCatalog {
 	}
 
 	private static List<Probe> entries() {
-		CatalogModel tiny = CatalogModel.byId("tinyllama-1.1b");
+		SupportedModel tiny = KitModels.byId("tinyllama-1.1b");
 		return List.of(
 				new Probe("env", "Environment: JVM vector widths, Juno's CUDA and ROCm probes", ProbeKind.READING,
 						QUICK_CPU_GPU, Requirements.cpu(0), List.of(), 5, 0, "EnvProbe", Map.of(), 300, "512m"),
@@ -238,19 +239,22 @@ final class ProbeCatalog {
 						List.of(tiny.id()), 70, 2, "LoraProbe", Map.of("gpu", "true", "serverHeap", "4g"), 3600, "4g"),
 				new Probe("vision.moondream2", VISION_TITLE + ", CPU at two thread counts", ProbeKind.CHECK, CPU,
 						Requirements.cpu(10L << 30), List.of("moondream2"), 1080, 2, "VisionProbe",
-						Map.of("serverHeap", CatalogModel.byId("moondream2").heap()), 5400, "512m"),
+						Map.of("serverHeap", KitModels.byId("moondream2").heap()), 5400, "512m"),
 				new Probe("vision.content.moondream2",
 						"Image to text, moondream2: the family-breakfast photo's child and fruit named in the caption, "
 								+ "prefill in 32-token windows and in one window",
 						ProbeKind.CHECK, CPU, Requirements.cpu(10L << 30), List.of("moondream2"), 240, 1,
-						"VisionContentProbe", Map.of("serverHeap", CatalogModel.byId("moondream2").heap()), 3600,
+						"VisionContentProbe", Map.of("serverHeap", KitModels.byId("moondream2").heap()), 3600,
 						"512m"),
 				new Probe("gpu.vision.moondream2", VISION_TITLE + ", GPU", ProbeKind.CHECK, GPU, Requirements.gpu(10L << 30),
 						List.of("moondream2"), 430, 2, "VisionProbe",
-						Map.of("gpu", "true", "serverHeap", CatalogModel.byId("moondream2").heap()), 3600, "512m"),
+						Map.of("gpu", "true", "serverHeap", KitModels.byId("moondream2").heap()), 3600, "512m"),
 				new Probe("launcher.tinyllama", "The juno launcher: local mode with --api-port answers and exits cleanly; "
 						+ "the LoRA grammar warning", ProbeKind.CHECK, QUICK_CPU, Requirements.cpu(6L << 30),
 						List.of(tiny.id()), 15, 1, "LauncherProbe", Map.of("serverHeap", "4g"), 1800, "512m"),
+				new Probe("store.tinyllama", "Juno's model store over REST: lists Juno's models and sees the default "
+						+ "model the kit verified in the shared model directory", ProbeKind.CHECK, QUICK_CPU,
+						Requirements.cpu(1L << 30), List.of(tiny.id()), 3, 1, "StoreProbe", Map.of(), 300, "512m"),
 				new Probe("cpu.unit-tests", "Unit tests outside the GPU groups, the unit-test modules", ProbeKind.CHECK,
 						CPU, Requirements.cpu(8L << 30), List.of(), 2200, 1, "UnitTestsProbe",
 						Map.of("excludedGroups", "gpu,rocm", "modules", UNIT_TEST_MODULES), 6600, "512m"),
@@ -279,13 +283,13 @@ final class ProbeCatalog {
 	/** The CPU hot-path smoke on one model, at 4 threads and at every processor; heaps as the smoke sets them. */
 	private static Probe hotPath(String modelId, Set<String> suites, String heap, int ramGiB, int cost, int priority) {
 		return new Probe("cpu.hot-path." + modelId, "CPU decode and a 512-token prompt at two thread counts, "
-				+ CatalogModel.byId(modelId).title(), ProbeKind.CHECK, suites, Requirements.cpu((long) ramGiB << 30),
+				+ KitModels.byId(modelId).title(), ProbeKind.CHECK, suites, Requirements.cpu((long) ramGiB << 30),
 				List.of(modelId), cost, priority, "CpuHotPathProbe", Map.of("serverHeap", heap), 3600, "512m");
 	}
 
 	/** Mean NLL over the quality text on one model, integer and float-activation kernels, CPU. */
 	private static Probe quality(String modelId, Set<String> suites, int cost, int priority) {
-		CatalogModel m = CatalogModel.byId(modelId);
+		SupportedModel m = KitModels.byId(modelId);
 		return new Probe("quality." + modelId, "Mean NLL over 2048 tokens, integer and float-activation kernels, "
 				+ m.title(), ProbeKind.CHECK, suites, Requirements.cpu(8L << 30), List.of(modelId), cost, priority,
 				"QualityProbe", Map.of("childHeap", m.heap()), Math.max(7200, 3 * cost), "512m");
@@ -293,7 +297,7 @@ final class ProbeCatalog {
 
 	/** Mean NLL over the quality text on one model, q8_0 keys with q4_0 values against an f16 host KV, CPU. */
 	private static Probe kvQuality(String modelId, Set<String> suites, int cost, int priority) {
-		CatalogModel m = CatalogModel.byId(modelId);
+		SupportedModel m = KitModels.byId(modelId);
 		return new Probe("kv-quality." + modelId, "Mean NLL over 2048 tokens, q8_0 K and q4_0 V host KV against f16 host KV, "
 				+ m.title(), ProbeKind.CHECK, suites, Requirements.cpu(8L << 30), List.of(modelId), cost, priority,
 				"KvQualityProbe", Map.of("childHeap", m.heap()), Math.max(7200, 3 * cost), "512m");
@@ -304,7 +308,7 @@ final class ProbeCatalog {
 	 * {@code q4_0} values against an {@code f16} KV, so GPU attention reads each device KV format.
 	 */
 	private static Probe gpuKvQuality(String modelId, int cost, int priority) {
-		CatalogModel m = CatalogModel.byId(modelId);
+		SupportedModel m = KitModels.byId(modelId);
 		return new Probe("gpu.kv-quality." + modelId,
 				"Mean NLL over 2048 tokens, q8_0 and q8_0 K / q4_0 V device KV against f16 device KV, " + m.title(),
 				ProbeKind.CHECK, GPU, Requirements.gpu(8L << 30), List.of(modelId), cost, priority, "GpuKvQualityProbe",
@@ -316,7 +320,7 @@ final class ProbeCatalog {
 	 * one window and in 128-token windows: the quantized device KV's prefill bar, as a reading.
 	 */
 	private static Probe gpuKvPrefill(String modelId, int cost, int priority) {
-		CatalogModel m = CatalogModel.byId(modelId);
+		SupportedModel m = KitModels.byId(modelId);
 		return new Probe("gpu.kv-prefill." + modelId,
 				"Prefill time of 2048 tokens, q8_0 device KV against f16, one window and 128-token windows, "
 						+ m.title(),
@@ -329,7 +333,7 @@ final class ProbeCatalog {
 	 * session gives, served from the restored KV, at {@code f16} and {@code q8_0} host KV: a check, CPU or CUDA.
 	 */
 	private static Probe sessionSaveRestore(String modelId, Set<String> suites, int cost, int priority) {
-		CatalogModel m = CatalogModel.byId(modelId);
+		SupportedModel m = KitModels.byId(modelId);
 		boolean gpu = suites == GPU;
 		return new Probe((gpu ? "gpu." : "") + "session.save-restore." + modelId,
 				"A session saved after its first turn and restored in a new JVM gives the uninterrupted second turn, f16"
@@ -344,7 +348,7 @@ final class ProbeCatalog {
 	 * the live heap after load and with the request held, in a 12 GiB maximum heap: a reading.
 	 */
 	private static Probe gpuKvFootprint(String modelId, int cost, int priority) {
-		CatalogModel m = CatalogModel.byId(modelId);
+		SupportedModel m = KitModels.byId(modelId);
 		return new Probe("gpu.kv-footprint." + modelId,
 				"Host KV and live heap of one 2048-token request with 64 generated tokens, f16 KV, " + m.title(),
 				ProbeKind.READING, GPU, Requirements.gpu(16L << 30), List.of(modelId), cost, priority,
@@ -354,13 +358,13 @@ final class ProbeCatalog {
 	/** The throughput harness's two lanes, prefill at {@code nPrompt} and generation, on one model and backend. */
 	private static Probe throughput(String modelId, int nPrompt, boolean gpu, Set<String> suites, int ramGiB, int cost,
 			int priority) {
-		return throughput(modelId, nPrompt, gpu, suites, ramGiB, cost, priority, CatalogModel.byId(modelId).heap());
+		return throughput(modelId, nPrompt, gpu, suites, ramGiB, cost, priority, KitModels.byId(modelId).heap());
 	}
 
 	/** With a heap other than the model's, where the prompt's KV outgrows it. */
 	private static Probe throughput(String modelId, int nPrompt, boolean gpu, Set<String> suites, int ramGiB, int cost,
 			int priority, String heap) {
-		CatalogModel m = CatalogModel.byId(modelId);
+		SupportedModel m = KitModels.byId(modelId);
 		return new Probe((gpu ? "gpu" : "cpu") + ".throughput." + modelId + "." + nPrompt,
 				(gpu ? "GPU" : "CPU") + " throughput, " + m.title() + ", " + nPrompt + "-token prompt", ProbeKind.READING,
 				suites, gpu ? Requirements.gpu((long) ramGiB << 30) : Requirements.cpu((long) ramGiB << 30),
