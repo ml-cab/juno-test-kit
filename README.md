@@ -181,8 +181,9 @@ The kit's only network use is the Maven build and the model downloads. It upload
 
 ## Models
 
-The kit runs on its supported models, listed with their pins in
-[`models.json`](src/main/resources/cab/ml/juno/kit/models.json). Each supported model is one file in
+The kit runs on its six models, listed with their pins in
+[`models.json`](src/main/resources/cab/ml/juno/kit/models.json) and fetched by Juno's model store
+([Model Store](https://ml.cab/juno-documentation/model-store/)). Each supported model is one file in
 a model repository; the default repository, `HF`, is the Hugging Face Hub (`https://huggingface.co`),
 and every model is ungated and checked out of it at `<url>/<repo>/resolve/<commit>/<file>`. Each
 download comes from that fixed commit, resumes if interrupted, and is checked against a pinned
@@ -198,7 +199,8 @@ every model with its repository and download URL and marks the default.
 | Qwen3-1.7B, Q4_K_M (`qwen3-1.7b`) | 1.0 GiB | `cpu`, `gpu`, `all` |
 | moondream2, Q5_K (`moondream2`) | 1.8 GiB | `cpu`, `gpu`, `all` (image to text) |
 
-Downloads go to `~/.cache/juno/models/kit` by default; change it with `--cache-dir <dir>`. If you already
+Downloads go to Juno's model directory, `~/.cache/juno/models`, by default; change it with
+`--cache-dir <dir>` or `JUNO_MODELS_DIR`. If you already
 have some of these files, pass `--models-dir <dir>`. The kit uses a file there when its size and hash
 match, and never writes to that folder. The cache directory's `verified.json` lists every supported
 model with its repository, SHA-256 and download URL, and remembers the hash of each file it checked
@@ -206,6 +208,11 @@ by path, size and modification time, so a file is hashed once. The
 [juno-cookbook](https://github.com/ml-cab/juno-cookbook) tests use the same directory and
 `verified.json`, so a model downloaded by either serves both. The LoRA probes train their own small adapter during the run, so
 no adapter is downloaded.
+
+[`assets/complete-models.json`](assets/complete-models.json) lists every model the kit has ever
+passed on, with each host and backend (CPU or GPU): a run in this checkout that passes on a model,
+and `./juno-kit.sh ingest` of a run sent back, add the model and the host. A model passes on a
+backend when every probe of that backend that used it ended PASS or DONE.
 
 ## Test images
 
@@ -231,7 +238,8 @@ juno-kit.sh pack <run dir>       pack a run, finished or not, into the results z
                                    and stop; writes, downloads and builds nothing
 --list                             list the probes and models, with what this machine can run
 --models-dir <dir>                 look for model files here first (never written)
---cache-dir <dir>                  where downloaded models go (default ~/.cache/juno/models/kit)
+--cache-dir <dir>                  where downloaded models go (default ~/.cache/juno/models,
+                                   or JUNO_MODELS_DIR)
 --out <dir>                        where results go (default juno-kit-results/)
 --skip-build                       start the kit already built
 --no-color                         no colors in the console (also when NO_COLOR is set)

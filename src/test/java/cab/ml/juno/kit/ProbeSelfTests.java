@@ -458,6 +458,22 @@ class ProbeSelfTests {
 		assertThat(r.facts()).containsKey("launcher");
 	}
 
+	/** A sparse file of the default model's name and size stands in for it: the store sees it, unhashed. */
+	@Test
+	void storeProbeListsJunosModelsAndSeesTheDefaultModelInItsDirectory(@TempDir Path dir) throws Exception {
+		cab.ml.juno.player.models.SupportedModel tiny = cab.ml.juno.player.models.ModelCatalog.bundled()
+				.defaultModelEntry();
+		Path model = dir.resolve(tiny.file());
+		try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(model.toFile(), "rw")) {
+			f.setLength(tiny.bytes());
+		}
+		ProbeReport r = new StoreProbe().run("store.synthetic", Map.of("model", model.toString()));
+		assertThat(r.checks()).extracting(ProbeReport.Check::name).containsExactly("list",
+				"default model in the shared directory", "unknown id refused");
+		assertThat(r.checks()).allSatisfy(c -> assertThat(c.passed()).as(c.name() + ": " + c.detail()).isTrue());
+		assertThat(r.checks().get(1).detail()).startsWith("state present");
+	}
+
 	@Test
 	void qualityProbeScoresTheTextTeacherForcedWithBothKernelSettings(@TempDir Path dir) throws Exception {
 		Path model = SyntheticGguf.write(dir);

@@ -522,7 +522,7 @@ record RunSummary(String heading, String hostTitle, String when, String juno, Co
 		if (p == null || p.models().isEmpty())
 			return "the probe's model";
 		try {
-			return CatalogModel.byId(p.models().get(0)).title();
+			return KitModels.byId(p.models().get(0)).title();
 		} catch (IllegalArgumentException e) {
 			return p.models().get(0);
 		}

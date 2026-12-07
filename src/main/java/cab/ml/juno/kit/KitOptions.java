@@ -53,7 +53,8 @@ record KitOptions(String command, Path runDir, String suite, List<String> probes
 			                                     needed, and stop; writes, downloads and builds nothing
 			  --list                             list the probes and models, with what this machine can run
 			  --models-dir <dir>                 look for model files here first (never written)
-			  --cache-dir <dir>                  where downloaded models go (default ~/.cache/juno/models/kit)
+			  --cache-dir <dir>                  where downloaded models go (default ~/.cache/juno/models,
+			                                     or JUNO_MODELS_DIR)
 			  --out <dir>                        where results go (default juno-kit-results/)
 			  --skip-build                       start the kit already built (launcher only)
 			  --no-color                         no colors in the console (also when NO_COLOR is set)
@@ -72,7 +73,7 @@ record KitOptions(String command, Path runDir, String suite, List<String> probes
 		Duration budget = null;
 		boolean yes = false, plan = false, list = false, help = false;
 		Path modelsDir = null;
-		Path cacheDir = HfGgufFetcher.defaultCacheDir().resolve("kit");
+		Path cacheDir = HfGgufFetcher.defaultCacheDir();
 		Path out = null;
 		Path reference = null;
 		boolean referenceRun = false;

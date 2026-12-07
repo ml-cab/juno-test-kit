@@ -16,6 +16,8 @@
 package cab.ml.juno.kit;
 
 
+import cab.ml.juno.player.models.SupportedModel;
+import cab.ml.juno.player.models.ModelStore;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -88,7 +90,7 @@ public final class KitMain {
 		return switch (o.command()) {
 		case "pack" -> pack(o, root, console, privacy, style);
 		case "resume" -> resume(o, root, console, privacy, style);
-		case "ingest" -> ingest(o, console);
+		case "ingest" -> ingest(o, console, root);
 		default -> fresh(o, root, console, stdin, privacy, style);
 		};
 	}
@@ -105,13 +107,13 @@ public final class KitMain {
 		JvmLauncher.useClockOf(host);
 		printHost(console, host, style);
 
-		ModelStore store = new ModelStore(o.modelsDir(), o.cacheDir());
+		ModelStore store = KitModels.store(o.modelsDir(), o.cacheDir());
 		List<Probe> catalog = ProbeCatalog.all();
 		Map<String, Path> present = new LinkedHashMap<>();
 		Set<String> missing = new LinkedHashSet<>();
 		for (Probe p : catalog)
 			for (String id : p.models()) {
-				Path f = store.present(CatalogModel.byId(id));
+				Path f = store.present(KitModels.byId(id));
 				if (f != null)
 					present.put(id, f);
 				else
@@ -121,8 +123,8 @@ public final class KitMain {
 		Map<String, Boolean> reachableRepos = new LinkedHashMap<>();
 		Set<String> available = new LinkedHashSet<>(present.keySet());
 		for (String id : missing) {
-			String repo = CatalogModel.byId(id).repository();
-			if (reachableRepos.computeIfAbsent(repo, r -> reachable(ModelCatalog.BUNDLED.repository(r).url() + "/")))
+			String repo = KitModels.byId(id).repository();
+			if (reachableRepos.computeIfAbsent(repo, r -> reachable(KitModels.CATALOG.repository(r).url() + "/")))
 				available.add(id);
 		}
 
@@ -195,11 +197,12 @@ public final class KitMain {
 
 	// ── ingest ───────────────────────────────────────────────────────────────
 
-	private static int ingest(KitOptions o, PrintStream console) throws IOException {
+	private static int ingest(KitOptions o, PrintStream console, Path root) throws IOException {
 		Path scratch = Files.createTempDirectory("juno-kit-ingest");
 		try {
 			Path draft = Ingest.run(o.runDir(), o.reference(), o.resultsRoot(), nowUtc(), scratch, o.referenceRun());
 			console.println("Draft written: " + draft);
+			recordTested(draft, root, console);
 			console.println("Review its INDEX.md, then add README-row.md to the perf-compare README.");
 			return 0;
 		} finally {
@@ -220,7 +223,7 @@ public final class KitMain {
 		JvmLauncher.useClockOf(host);
 		KitOptions started = KitOptions.parse(cp.args(), root);
 		List<Probe> selected = cp.selected().stream().map(ProbeCatalog::byId).toList();
-		ModelStore store = new ModelStore(started.modelsDir(), started.cacheDir());
+		ModelStore store = KitModels.store(started.modelsDir(), started.cacheDir());
 		try (PrintStream out = tee(console, runDir.resolve("kit.log"))) {
 			out.println("Resuming " + runDir.getFileName() + ": " + cp.remaining().size() + " of " + selected.size()
 					+ " probes left.");
@@ -251,7 +254,7 @@ public final class KitMain {
 				out.println("Checking and downloading models. You may use the computer meanwhile.");
 			for (String id : needed) {
 				try {
-					modelPaths.put(id, store.ensure(CatalogModel.byId(id), out));
+					modelPaths.put(id, store.ensure(KitModels.byId(id), out));
 				} catch (IOException e) {
 					out.println("  " + id + ": " + e.getMessage());
 					for (Probe p : selected)
@@ -288,7 +291,20 @@ public final class KitMain {
 		Path zip = runDir.toAbsolutePath().getParent().resolve(KitBootstrap.zipName(cp.startedUtc(), label));
 		ResultsPacker.pack(runDir, zip, privacy);
 		printEnd(out, summary, runDir, zip, style);
+		recordTested(runDir, root, out);
 		return 0;
+	}
+
+	/**
+	 * Adds the models the run in {@code runDir} passed to the kit checkout's {@code assets/complete-models.json}; a
+	 * kit started outside a checkout (no {@code assets/}) records nothing.
+	 */
+	private static void recordTested(Path runDir, Path root, PrintStream out) throws IOException {
+		if (!Files.isDirectory(root.resolve("assets")))
+			return;
+		List<String> recorded = CompleteModels.record(runDir, CompleteModels.file(root));
+		if (!recorded.isEmpty())
+			out.println("Tested models recorded in assets/" + CompleteModels.FILE + ": " + String.join(", ", recorded));
 	}
 
 	/** The verdict, what needs attention, and where the report and the zip are; the details are in the report. */
@@ -329,7 +345,7 @@ public final class KitMain {
 					ids.add(id);
 		long b = 0;
 		for (String id : ids)
-			b += CatalogModel.byId(id).bytes();
+			b += KitModels.byId(id).bytes();
 		return b;
 	}
 
@@ -339,13 +355,13 @@ public final class KitMain {
 			for (String id : p.models()) {
 				if (present.containsKey(id))
 					continue;
-				CatalogModel m = CatalogModel.byId(id);
+				SupportedModel m = KitModels.byId(id);
 				try {
 					HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
 							.connectTimeout(Duration.ofSeconds(10)).build();
 					long t0 = System.nanoTime();
 					HttpResponse<byte[]> r = http.send(HttpRequest
-							.newBuilder(URI.create(ModelCatalog.BUNDLED.checkout(m)))
+							.newBuilder(URI.create(KitModels.CATALOG.checkout(m)))
 							.header("Range", "bytes=0-8388607").timeout(Duration.ofSeconds(60)).build(),
 							HttpResponse.BodyHandlers.ofByteArray());
 					double s = (System.nanoTime() - t0) / 1e9;
@@ -462,11 +478,11 @@ public final class KitMain {
 					why == null ? "runnable" : "not runnable: " + why);
 		}
 		out.println("Models:");
-		for (CatalogModel m : CatalogModel.all())
+		for (SupportedModel m : KitModels.all())
 			out.printf(Locale.ROOT, "  %-15s %6d MiB  %-3s %s%s%n", m.id(), m.bytes() >> 20, m.repository(),
 					present.containsKey(m.id()) ? "present: " + present.get(m.id())
-							: "downloads from " + ModelCatalog.BUNDLED.checkout(m),
-					m.id().equals(CatalogModel.defaultModel().id()) ? "  (default)" : "");
+							: "downloads from " + KitModels.CATALOG.checkout(m),
+					m.id().equals(KitModels.defaultModel().id()) ? "  (default)" : "");
 	}
 
 	private static void printPlan(PrintStream out, String suite, Selection.Result plan, Map<String, Path> present,
@@ -482,7 +498,7 @@ public final class KitMain {
 			models.addAll(p.models());
 		for (String id : models)
 			out.printf(Locale.ROOT, "  model %-15s %s%n", id, present.containsKey(id) ? "present: " + present.get(id)
-					: "download " + (CatalogModel.byId(id).bytes() >> 20) + " MiB");
+					: "download " + (KitModels.byId(id).bytes() >> 20) + " MiB");
 		out.printf(Locale.ROOT, "Downloads: %d MiB into %s (%d MiB free).%n", bytes >> 20, o.cacheDir(),
 				Files.getFileStore(existingAncestor(o.cacheDir())).getUsableSpace() >> 20);
 		Estimator.Range r = Estimator.estimate(plan.selected(), 1.0, 0, 0);
