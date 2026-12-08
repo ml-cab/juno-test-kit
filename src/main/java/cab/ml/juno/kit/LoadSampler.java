@@ -18,17 +18,25 @@ package cab.ml.juno.kit;
 
 import java.lang.management.ManagementFactory;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.Set;
 
 /**
  * Samples, once a second while a probe runs, how much of the machine's CPU other processes use: system CPU
  * time minus the probe's process tree and the kit's own, each process's CPU time read at both ends of the
  * second. A second in which one of those processes exited is left out: the CPU it used after its last sample
  * is in the system's load and in no sample of it, so it would count as another program's. A probe that starts
- * many short child JVMs (the kernel width probe starts 24 per attempt) read several points high before this. Where {@code nvidia-smi} runs it also samples,
- * every other second, the device memory the probe's processes hold and the other compute processes.
+ * many short child JVMs (the kernel width probe starts 24 per attempt) read several points high before this.
+ * Every other second it also samples the RAM other programs hold where {@link HostMemory} reads it, and where
+ * {@code nvidia-smi} runs, the device memory the probe's processes hold, the device memory others hold, the GPU's
+ * utilization while the probe holds none, and whether other compute processes are on the device. It keeps amounts
+ * only, never which programs used them.
  */
 final class LoadSampler implements AutoCloseable {
 
@@ -38,15 +46,26 @@ final class LoadSampler implements AutoCloseable {
 	private final ProcessHandle probe;
 	private final Thread thread;
 	private final boolean gpu;
+	private final boolean ram = HostMemory.readable();
 	private volatile boolean stop;
 	private double otherCpuSeconds;
 	private double wallSeconds;
 	private long ownGpuPeakMiB;
-	private final java.util.Set<String> otherGpuProcesses = new java.util.LinkedHashSet<>();
+	private boolean otherComputeProcess;
+	private final List<Integer> gpuPercentOffProbe = new ArrayList<>();
+	private final List<Long> otherGpuMiB = new ArrayList<>();
+	private final List<Long> otherRamMiB = new ArrayList<>();
 
-	LoadSampler(ProcessHandle probe, boolean gpu) {
+	/**
+	 * @param gpuPercentBefore the GPU's utilization sampled just before the probe started, when none of its
+	 *                         processes was on the device yet; -1 entries are no reading
+	 */
+	LoadSampler(ProcessHandle probe, boolean gpu, List<Integer> gpuPercentBefore) {
 		this.probe = probe;
 		this.gpu = gpu;
+		for (int p : gpuPercentBefore)
+			if (p >= 0)
+				gpuPercentOffProbe.add(p);
 		this.thread = Thread.ofPlatform().daemon().name("juno-kit-load").start(this::loop);
 	}
 
@@ -69,30 +88,74 @@ final class LoadSampler implements AutoCloseable {
 				otherCpuSeconds(load, cpus, dt, ownBefore, ownNow).ifPresent(other -> add(other, dt));
 			ownBefore = ownNow;
 			t0 = t1;
-			if (gpu && tick++ % 2 == 0)
-				sampleGpu();
+			if (tick++ % 2 == 0) {
+				if (gpu)
+					sampleGpu();
+				if (ram)
+					sampleRam();
+			}
 		}
 	}
 
+	/**
+	 * The device first, then the processes, so memory the probe takes between the two calls is not counted as
+	 * others'; memory it frees between them (at exit) reads high once, which the median leaves out.
+	 */
 	private void sampleGpu() {
-		java.util.Set<Long> pids = new java.util.HashSet<>();
+		GpuLoad.Device d = GpuLoad.device(GpuLoad.query(GpuLoad.DEVICE));
+		GpuLoad.Sample s = GpuLoad.computeApps(GpuLoad.query(GpuLoad.COMPUTE_APPS), ownPids());
+		synchronized (this) {
+			ownGpuPeakMiB = Math.max(ownGpuPeakMiB, s.ownMiB());
+			otherComputeProcess |= s.otherProcesses() > 0;
+			if (!s.ownKnown())
+				return;
+			if (d.usedMiB() >= 0)
+				otherGpuMiB.add(Math.max(0, d.usedMiB() - s.ownMiB()));
+			if (s.ownMiB() == 0 && d.utilizationPercent() >= 0)
+				gpuPercentOffProbe.add(d.utilizationPercent());
+		}
+	}
+
+	private void sampleRam() {
+		long bytes = HostMemory.otherBytes(ownPids());
+		if (bytes >= 0)
+			synchronized (this) {
+				otherRamMiB.add(bytes >> 20);
+			}
+	}
+
+	/** This JVM, the probe and the probe's live descendants. */
+	private Set<Long> ownPids() {
+		Set<Long> pids = new HashSet<>();
 		pids.add(ProcessHandle.current().pid());
 		pids.add(probe.pid());
 		probe.descendants().forEach(h -> pids.add(h.pid()));
-		GpuLoad.Sample s = GpuLoad.computeApps(GpuLoad.query(GpuLoad.COMPUTE_APPS), pids);
-		synchronized (this) {
-			ownGpuPeakMiB = Math.max(ownGpuPeakMiB, s.ownMiB());
-			otherGpuProcesses.addAll(s.others());
-		}
+		return pids;
 	}
 
 	synchronized long ownGpuPeakMiB() {
 		return ownGpuPeakMiB;
 	}
 
-	/** Other compute processes seen on the GPU while the probe ran, as {@code "<pid> <process>"}. */
-	synchronized java.util.List<String> otherGpuProcesses() {
-		return java.util.List.copyOf(otherGpuProcesses);
+	/** Whether another compute process was on the GPU in any sample while the probe ran. */
+	synchronized boolean sawOtherComputeProcess() {
+		return otherComputeProcess;
+	}
+
+	/** What other programs used of the GPU and of memory over the probe so far. */
+	synchronized OtherLoad otherLoad() {
+		return new OtherLoad(gpuPercentOffProbe.isEmpty() ? -1
+				: (int) Math.round(gpuPercentOffProbe.stream().mapToInt(Integer::intValue).average().orElse(0)),
+				median(otherGpuMiB), median(otherRamMiB));
+	}
+
+	/** The middle sample (the upper one of an even count), or -1 without samples. */
+	static long median(List<Long> samples) {
+		if (samples.isEmpty())
+			return -1;
+		List<Long> s = new ArrayList<>(samples);
+		Collections.sort(s);
+		return s.get(s.size() / 2);
 	}
 
 	private synchronized void add(double other, double dt) {

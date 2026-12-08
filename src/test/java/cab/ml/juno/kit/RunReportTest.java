@@ -76,7 +76,8 @@ class RunReportTest {
 						"attempt 1 re-run: generation t/s spread 18% > 15%.", 0, 0, false))
 				.with(new ProbeOutcome("grammar.tinyllama", ProbeOutcome.FAIL, 48_000, 1,
 						"failed: unsupported keyword is HTTP 400", 0, 0, false))
-				.with(new ProbeOutcome("launcher.tinyllama", ProbeOutcome.PASS, 16_000, 1, "", 0, 0, false));
+				.with(new ProbeOutcome("launcher.tinyllama", ProbeOutcome.PASS, 16_000, 1, "", 0.123, 0, true,
+						new OtherLoad(4, 616, 14848)));
 		HostInfo h = HostFixtures.cuda256();
 		HostInfo onBattery = new HostInfo(h.os(), h.osVersion(), h.arch(), "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
 				4, 8, 8_229_421_056L, h.freeDiskBytes(), h.cpuFlags(), 256, 256, "2", true, false,
@@ -165,6 +166,34 @@ class RunReportTest {
 		int grammar = html.indexOf("<span class=\"no\">FAIL");
 		assertThat(html.lastIndexOf("<details open>", grammar)).isGreaterThan(html.lastIndexOf("<details>", grammar));
 		assertThat(html).contains("HTTP 200: 1. Red 2. Blue");
+	}
+
+	/** How much other programs used is said for the run, for each probe, and beside a busy GPU; never which ones. */
+	@Test
+	void otherProgramsLoadIsAHostLineAProbeNoteAndTheBusyGpusAmounts() {
+		assertThat(summary.host()).contains(new RunSummary.HostLine("Other load", "other programs used 12.3% of the CPU"
+				+ " and 4% of the GPU, and held up to 616 MiB of GPU memory and 14.5 GiB of RAM, while the probes ran"));
+		assertThat(summary.attention()).anySatisfy(a -> assertThat(a).endsWith(
+				": another program used the GPU while it ran (other programs: 4% of the GPU, 616 MiB of GPU memory)."));
+		assertThat(HtmlReport.render(summary)).contains("Other programs used 12.3% of the CPU and 4% of the GPU, and"
+				+ " held 616 MiB of GPU memory and 14.5 GiB of RAM.");
+		assertThat(SummaryText.render(summary)).contains("  Other load other programs used 12.3% of the CPU");
+	}
+
+	/** A reading kept noisy by a busy GPU is one attention line, with the GPU amounts beside its cause. */
+	@Test
+	void aBusyGpuThatKeptAReadingNoisyIsOneAttentionLine() throws Exception {
+		Checkpoint cp = Checkpoint.start("quick", List.of("cpu.throughput.tinyllama.128"), List.of(), "20261204T213228Z")
+				.with(new ProbeOutcome("cpu.throughput.tinyllama.128", ProbeOutcome.NOISY, 31_000, 3,
+						"attempt 1 re-run: another program used the GPU. attempt 2 re-run: another program used the GPU."
+								+ " still: other processes used 5.9% of the CPU; another program used the GPU",
+						0.059, 0, true, new OtherLoad(0, 545, 15872)));
+		Manifest m = new Manifest(1, "run", "0.1.2", COMMIT, false, "sha", "quick", cp.selected(), "20261204T213228Z",
+				"20261204T214818Z", Map.of());
+		RunSummary s = RunSummary.of(m, HostFixtures.cuda256(), cp, List.of(), run.resolve(RunSession.PROBES_DIR));
+		assertThat(s.attention()).filteredOn(a -> a.contains("GPU")).singleElement().satisfies(a -> assertThat(a)
+				.endsWith(" stayed noisy after its re-runs: other processes used 5.9% of the CPU; another program used"
+						+ " the GPU (other programs: 0% of the GPU, 545 MiB of GPU memory)"));
 	}
 
 	/** Re-runs for the same cause are said once, their numbers in order. */

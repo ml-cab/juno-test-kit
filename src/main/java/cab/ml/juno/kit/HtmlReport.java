@@ -16,7 +16,6 @@
 package cab.ml.juno.kit;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * {@code report.html}: a {@link RunSummary} as one self-contained page. Inline CSS, no script, nothing loaded from
@@ -215,8 +214,8 @@ final class HtmlReport {
 			n.append(o.note()).append(' ');
 		if (o.ownGpuPeakMiB() > 0)
 			n.append("GPU memory peak ").append(o.ownGpuPeakMiB()).append(" MiB. ");
-		if (o.otherCpuShare() > 0.05)
-			n.append(String.format(Locale.ROOT, "Other programs used %.0f%% of the CPU. ", o.otherCpuShare() * 100));
+		if (o.otherCpuShare() > 0 || !o.otherLoad().equals(OtherLoad.NONE))
+			n.append("Other programs ").append(OtherLoad.amounts(o.otherCpuShare(), o.otherLoad(), false)).append(". ");
 		return n.toString().trim();
 	}
 

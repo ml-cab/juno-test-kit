@@ -86,17 +86,16 @@ final class ProgressLines {
 			parts.add(failed == null ? s.dim(count)
 					: s.bad(count + ", failed: " + SummaryText.fit(RunSummary.oneLine(failed.name()), 70)));
 		}
-		switch (o.status()) {
-		case ProbeOutcome.ERROR, ProbeOutcome.TIMEOUT -> parts.add(s.bad(o.note()));
-		case ProbeOutcome.NOISY -> parts.add(s.warn("still noisy: " + o.note().replaceFirst("^.*still: ", "")));
-		default -> {
-			if (o.attempts() > 1)
-				parts.add(s.warn("re-run " + RunSummary.times(o.attempts() - 1) + ": "
-						+ RunSummary.reRunReasons(o.note())));
-		}
-		}
-		if (o.gpuBusy())
-			parts.add(s.warn("another program used the GPU"));
+		boolean unfinished = o.status().equals(ProbeOutcome.ERROR) || o.status().equals(ProbeOutcome.TIMEOUT);
+		String why = unfinished ? o.note()
+				: o.status().equals(ProbeOutcome.NOISY) ? "still noisy: " + o.note().replaceFirst("^.*still: ", "")
+				: o.attempts() > 1
+						? "re-run " + RunSummary.times(o.attempts() - 1) + ": " + RunSummary.reRunReasons(o.note())
+						: "";
+		if (!why.isEmpty())
+			parts.add(unfinished ? s.bad(why) : s.warn(why));
+		if (o.gpuBusy() && !why.contains(NoiseRule.GPU_CAUSE))
+			parts.add(s.warn(NoiseRule.GPU_CAUSE));
 		return String.join(s.dim("; "), parts);
 	}
 

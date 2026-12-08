@@ -67,7 +67,9 @@ final class ProbeRunner implements RunSession.Executor {
 		Path nodeLogs = nodeLogDir(dir, probe.id());
 		for (int attempt = 1;; attempt++) {
 			Files.deleteIfExists(report);
-			boolean busyBefore = probe.requirements().needsGpu() && nvidiaSmi && gpuBusyBeforeStart();
+			List<Integer> gpuBefore = probe.requirements().needsGpu() && nvidiaSmi ? gpuPercentBeforeStart()
+					: List.of();
+			boolean busyBefore = GpuLoad.busy(gpuBefore);
 			List<String> args = probeArgs(probe, report, modelPaths, dir);
 			List<String> cmd = JvmLauncher.command(probe.heap(), probe.kind() == ProbeKind.READING, props,
 					ProbeMain.class.getName(), args);
@@ -79,12 +81,14 @@ final class ProbeRunner implements RunSession.Executor {
 			boolean finished;
 			double share;
 			long gpuMiB;
-			List<String> otherGpu;
-			try (LoadSampler load = new LoadSampler(p.toHandle(), nvidiaSmi)) {
+			boolean otherCompute;
+			OtherLoad others;
+			try (LoadSampler load = new LoadSampler(p.toHandle(), nvidiaSmi, gpuBefore)) {
 				finished = p.waitFor(probe.timeoutSeconds(), TimeUnit.SECONDS);
 				share = load.otherCpuShare();
 				gpuMiB = load.ownGpuPeakMiB();
-				otherGpu = load.otherGpuProcesses();
+				otherCompute = load.sawOtherComputeProcess();
+				others = load.otherLoad();
 			} catch (InterruptedException e) {
 				kill(p);
 				throw e;
@@ -92,17 +96,16 @@ final class ProbeRunner implements RunSession.Executor {
 				running = null;
 			}
 			long wall = (System.nanoTime() - t0) / 1_000_000;
-			boolean gpuBusy = busyBefore || (probe.requirements().needsGpu() && !otherGpu.isEmpty());
-			String gpuNote = otherGpu.isEmpty() ? "" : "other GPU processes: " + String.join(", ", otherGpu) + ". ";
+			boolean gpuBusy = busyBefore || (probe.requirements().needsGpu() && otherCompute);
 			String logRef = "see " + RunSession.PROBES_DIR + "/" + log.getFileName();
 			if (!finished) {
 				kill(p);
 				return new ProbeOutcome(probe.id(), ProbeOutcome.TIMEOUT, wall, attempt,
-						"no result after " + probe.timeoutSeconds() + " s; " + logRef, share, gpuMiB, gpuBusy);
+						"no result after " + probe.timeoutSeconds() + " s; " + logRef, share, gpuMiB, gpuBusy, others);
 			}
 			if (p.exitValue() != 0 || !Files.isRegularFile(report))
 				return new ProbeOutcome(probe.id(), ProbeOutcome.ERROR, wall, attempt,
-						"exit code " + p.exitValue() + "; " + logRef, share, gpuMiB, gpuBusy);
+						"exit code " + p.exitValue() + "; " + logRef, share, gpuMiB, gpuBusy, others);
 			ProbeReport r = Json.read(report, ProbeReport.class);
 			NoiseRule.Verdict v = NoiseRule.verdict(r, share, gpuBusy, attempt);
 			if (v == NoiseRule.Verdict.RERUN) {
@@ -115,13 +118,13 @@ final class ProbeRunner implements RunSession.Executor {
 			if (r.kind() == ProbeKind.CHECK) {
 				boolean pass = Boolean.TRUE.equals(r.passed());
 				return new ProbeOutcome(probe.id(), pass ? ProbeOutcome.PASS : ProbeOutcome.FAIL, wall, attempt,
-						(gpuNote + (pass ? "" : failed(r))).trim(), share, gpuMiB, gpuBusy);
+						pass ? "" : failed(r), share, gpuMiB, gpuBusy, others);
 			}
 			return new ProbeOutcome(probe.id(), v == NoiseRule.Verdict.NOISY ? ProbeOutcome.NOISY : ProbeOutcome.DONE,
 					wall, attempt,
-					(reruns + gpuNote + (v == NoiseRule.Verdict.NOISY ? "still: " + NoiseRule.reason(r, share, gpuBusy)
-							: "")).trim(),
-					share, gpuMiB, gpuBusy);
+					(reruns + (v == NoiseRule.Verdict.NOISY ? "still: " + NoiseRule.reason(r, share, gpuBusy) : ""))
+							.trim(),
+					share, gpuMiB, gpuBusy, others);
 		}
 	}
 
@@ -165,15 +168,18 @@ final class ProbeRunner implements RunSession.Executor {
 		return args;
 	}
 
-	/** Three utilization samples a second apart before a GPU probe starts; busy if even the quietest is high. */
-	private static boolean gpuBusyBeforeStart() throws InterruptedException {
+	/**
+	 * Three utilization samples a second apart before a GPU probe starts: busy if even the quietest is high, and
+	 * all three are other programs' use of the GPU.
+	 */
+	private static List<Integer> gpuPercentBeforeStart() throws InterruptedException {
 		List<Integer> samples = new ArrayList<>();
 		for (int i = 0; i < 3; i++) {
 			if (i > 0)
 				Thread.sleep(1000);
 			samples.add(GpuLoad.utilizationPercent(GpuLoad.query(GpuLoad.UTILIZATION)));
 		}
-		return GpuLoad.busy(samples);
+		return samples;
 	}
 
 	private static String failed(ProbeReport r) {
