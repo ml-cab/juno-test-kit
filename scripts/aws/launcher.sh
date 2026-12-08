@@ -12,12 +12,12 @@ export AWS_DEFAULT_REGION="us-east-1"  #"eu-north-1" #"us-east-1"
 
 # Validate argument
 if [[ -z "$1" ]]; then
-  echo "❌ Usage: ./launcher.sh <script.sh> [args...]"
+  echo "- Usage: ./launcher.sh <script.sh> [args...]"
   exit 1
 fi
 
 if [[ ! -f "$1" ]]; then
-  echo "❌ File not found: $1"
+  echo "- File not found: $1"
   exit 1
 fi
 
@@ -25,9 +25,9 @@ TARGET_SCRIPT="$1"
 shift  # remaining args get passed to the target script
 
 # Confirm identity before running
-echo "🤖 Running as: $(aws sts get-caller-identity --query Arn --output text)"
-echo "📄 Script    : $TARGET_SCRIPT"
-echo "🌍 Region    : $AWS_DEFAULT_REGION"
+echo "- Running as: $(aws sts get-caller-identity --query Arn --output text)"
+echo "- Script    : $TARGET_SCRIPT"
+echo "- Region    : $AWS_DEFAULT_REGION"
 echo ""
 
 chmod +x "$TARGET_SCRIPT"

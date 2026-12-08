@@ -109,6 +109,11 @@
     "bytes" : 668788096,
     "sha256" : "9fecc3b3cd76bba89d504f29b616eedf7da85b96540e490ca5824d3f7d2776a0",
     "tested" : [ {
+      "host" : "linux-x86_64-intel-core-i5-1240p",
+      "backend" : "cpu",
+      "junoCommit" : "c4da96a0bbfe2eb64b5c52465a190b034490ebdc",
+      "run" : "20261208T093137Z"
+    }, {
       "host" : "linux-x86_64-intel-core-i7-8550u-geforce-mx150",
       "backend" : "cpu",
       "junoCommit" : "9dda5f7d9248da634effb83d4a14bdcccb8bd89f",

@@ -28,6 +28,13 @@ class ProbeCatalogTest {
 	private static final Map<String, Probe> BY_ID = ProbeCatalog.all().stream()
 			.collect(Collectors.toMap(Probe::id, Function.identity()));
 
+	/** A probe runs in its own JVM through ProbeMain: a class missing there fails the run, not a test. */
+	@Test
+	void everyProbeClassOfTheCatalogResolvesInProbeMain() {
+		assertThat(ProbeCatalog.all()).allSatisfy(p -> assertThat(ProbeMain.probe(p.mainClass()))
+				.as("%s: %s", p.id(), p.mainClass()).isNotNull());
+	}
+
 	/** Timeouts are fixed seconds; the reference host is slow, but a tester's may be slower still. */
 	@Test
 	void everyTimeoutIsAtLeastThreeTimesTheProbesReferenceCost() {
