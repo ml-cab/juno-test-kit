@@ -87,6 +87,7 @@ public final class ProbeMain {
 		case "VisionProbe" -> new VisionProbe();
 		case "VisionContentProbe" -> new VisionContentProbe();
 		case "LauncherProbe" -> new LauncherProbe();
+		case "StoreProbe" -> new StoreProbe();
 		default -> throw new IllegalArgumentException("unknown probe class " + name);
 		};
 	}
