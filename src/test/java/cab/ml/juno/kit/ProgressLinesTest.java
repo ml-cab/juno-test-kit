@@ -102,6 +102,18 @@ class ProgressLinesTest {
 		assertThat(ProgressLines.detail(crash, null, PLAIN)).isEqualTo("exit code 1; see probes/x.log");
 	}
 
+	/** A noisy reading whose cause is the busy GPU says so once. */
+	@Test
+	void aBusyGpuThatKeptAReadingNoisyIsSaidOnce() {
+		ProbeOutcome noisy = new ProbeOutcome("x", ProbeOutcome.NOISY, 31_000, 3,
+				"attempt 1 re-run: other processes used 5.4% of the CPU; another program used the GPU. attempt 2"
+						+ " re-run: other processes used 5.5% of the CPU; another program used the GPU. still: other"
+						+ " processes used 5.9% of the CPU; another program used the GPU",
+				0.059, 0, true);
+		assertThat(ProgressLines.detail(noisy, null, PLAIN))
+				.isEqualTo("still noisy: other processes used 5.9% of the CPU; another program used the GPU");
+	}
+
 	@Test
 	void theLogKeepsTheTextAndDropsColorsCursorMovesAndCarriageReturns() {
 		ByteArrayOutputStream file = new ByteArrayOutputStream();

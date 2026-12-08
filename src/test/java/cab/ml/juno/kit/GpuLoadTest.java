@@ -27,20 +27,37 @@ class GpuLoadTest {
 	private static final String APPS = """
 			58879, /usr/lib/jvm/java-25-openjdk-amd64/bin/java, 916
 			58918, /usr/lib/jvm/java-25-openjdk-amd64/bin/java, 914
-			60001, /usr/bin/blender, 2048
+			60001, /app/chat/Chat --type=renderer --user-data-dir=/home/someone/.config/chat --lang=uk,en, 141
 			""";
 
 	@Test
-	void ownProcessesMemoryAndOtherComputeProcessesAreSeparated() {
+	void ownProcessesMemoryIsSummedAndOtherComputeProcessesAreOnlyCounted() {
 		GpuLoad.Sample s = GpuLoad.computeApps(APPS, Set.of(58879L, 58918L));
-		assertThat(s.ownMiB()).isEqualTo(1830);
-		assertThat(s.others()).containsExactly("60001 /usr/bin/blender");
+		assertThat(s).isEqualTo(new GpuLoad.Sample(1830, 1, true));
+		assertThat(s.toString()).doesNotContain("someone").doesNotContain("Chat").doesNotContain("60001");
 	}
 
 	@Test
 	void noToolOrNoProcessesIsAnEmptySample() {
-		assertThat(GpuLoad.computeApps("", Set.of(1L))).isEqualTo(new GpuLoad.Sample(0, java.util.List.of()));
-		assertThat(GpuLoad.computeApps("No running processes found\n", Set.of(1L)).others()).isEmpty();
+		assertThat(GpuLoad.computeApps("", Set.of(1L))).isEqualTo(new GpuLoad.Sample(0, 0, true));
+		assertThat(GpuLoad.computeApps("No running processes found\n", Set.of(1L)).otherProcesses()).isZero();
+	}
+
+	/** Windows reports no per-process memory: the probe's own figure is unknown, and others are not counted. */
+	@Test
+	void aLineOfTheProbesWithoutAMemoryFigureLeavesItsOwnMemoryUnknown() {
+		String windows = "4242, C:\\Program Files\\Java\\bin\\java.exe, [N/A]\n5151, C:\\Chat\\chat.exe, [N/A]\n";
+		assertThat(GpuLoad.computeApps(windows, Set.of(4242L))).isEqualTo(new GpuLoad.Sample(0, 0, false));
+		assertThat(GpuLoad.computeApps("5151, C:\\Chat\\chat.exe, [N/A]\n", Set.of(4242L)))
+				.isEqualTo(new GpuLoad.Sample(0, 0, true));
+	}
+
+	@Test
+	void deviceMemoryIsSummedOverDevicesAndUtilizationIsTheBusiest() {
+		assertThat(GpuLoad.device("616, 4\n")).isEqualTo(new GpuLoad.Device(616, 4));
+		assertThat(GpuLoad.device("1000, 3\n2000, 47\n")).isEqualTo(new GpuLoad.Device(3000, 47));
+		assertThat(GpuLoad.device("[N/A], 5\n")).isEqualTo(new GpuLoad.Device(-1, 5));
+		assertThat(GpuLoad.device("")).isEqualTo(new GpuLoad.Device(-1, -1));
 	}
 
 	@Test

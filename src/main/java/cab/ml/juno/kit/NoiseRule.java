@@ -33,6 +33,8 @@ final class NoiseRule {
 	static final double MAX_OTHER_CPU_SHARE = 0.05;
 	/** The first attempt plus two re-runs. */
 	static final int MAX_ATTEMPTS = 3;
+	/** The cause {@link #reason} gives for a busy GPU; the reports name it once per probe. */
+	static final String GPU_CAUSE = "another program used the GPU";
 
 	enum Verdict {
 		OK, RERUN, NOISY
@@ -84,7 +86,7 @@ final class NoiseRule {
 			causes.add(String.format(java.util.Locale.ROOT, "other processes used %.1f%% of the CPU",
 					otherCpuShare * 100));
 		if (gpuBusy)
-			causes.add("another program used the GPU");
+			causes.add(GPU_CAUSE);
 		return String.join("; ", causes);
 	}
 }

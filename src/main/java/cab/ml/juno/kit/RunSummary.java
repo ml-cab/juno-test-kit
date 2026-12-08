@@ -167,7 +167,8 @@ record RunSummary(String heading, String hostTitle, String when, String juno, Co
 		return new RunSummary("Juno hardware validation kit " + m.kitVersion() + ", suite " + m.suite(),
 				hostTitle(host), when(m.startedUtc(), m.finishedUtc()),
 				shortCommit(m.junoCommit()) + (m.junoTreeDirty() ? " (modified tree)" : ""), counts,
-				attention(m, host, checks, readings, groups), hostLines(host), checks, readings, tables(loaded), groups);
+				attention(m, host, checks, readings, groups), hostLines(host, cp.done()), checks, readings, tables(loaded),
+				groups);
 	}
 
 	private static Probe catalogProbe(String id) {
@@ -218,6 +219,9 @@ record RunSummary(String heading, String hostTitle, String when, String juno, Co
 				notRun++;
 				continue;
 			}
+			String amounts = OtherLoad.gpuAmounts(o.otherLoad());
+			String gpuAmounts = amounts.isEmpty() ? "" : " (other programs: " + amounts + ")";
+			boolean gpuSaid = false;
 			switch (o.status()) {
 			case ProbeOutcome.FAIL -> {
 				CheckLine first = e.checks().stream().filter(c -> !c.passed()).findFirst().orElse(null);
@@ -226,15 +230,19 @@ record RunSummary(String heading, String hostTitle, String when, String juno, Co
 			}
 			case ProbeOutcome.ERROR, ProbeOutcome.TIMEOUT -> out.add(e.title() + " did not finish ("
 					+ o.status().toLowerCase(Locale.ROOT) + "): " + o.note());
-			case ProbeOutcome.NOISY -> out.add(e.title() + " stayed noisy after its re-runs: "
-					+ o.note().replaceFirst("^.*still: ", ""));
+			case ProbeOutcome.NOISY -> {
+				String why = o.note().replaceFirst("^.*still: ", "");
+				gpuSaid = o.gpuBusy() && why.contains(NoiseRule.GPU_CAUSE);
+				out.add(e.title() + " stayed noisy after its re-runs: "
+						+ (gpuSaid ? why.replace(NoiseRule.GPU_CAUSE, NoiseRule.GPU_CAUSE + gpuAmounts) : why));
+			}
 			default -> {
 				if (o.attempts() > 1)
 					out.add(e.title() + " was re-run " + times(o.attempts() - 1) + ": " + reRunReasons(o.note()));
 			}
 			}
-			if (o.gpuBusy())
-				out.add(e.title() + ": another program used the GPU while it ran.");
+			if (o.gpuBusy() && !gpuSaid)
+				out.add(e.title() + ": " + NoiseRule.GPU_CAUSE + " while it ran" + gpuAmounts + ".");
 		}
 		if (notRun > 0)
 			out.add(notRun + plural(notRun, " selected probe", " selected probes")
@@ -308,7 +316,7 @@ record RunSummary(String heading, String hostTitle, String when, String juno, Co
 		return h.gpus().isEmpty() ? cpu : cpu + ", " + h.gpus().get(0).displayName();
 	}
 
-	private static List<HostLine> hostLines(HostInfo h) {
+	private static List<HostLine> hostLines(HostInfo h, List<ProbeOutcome> done) {
 		List<HostLine> out = new ArrayList<>();
 		out.add(new HostLine("CPU", h.cpuModel() + ", " + h.cores() + " cores, " + h.threads() + " threads"));
 		out.add(new HostLine("Vectors", h.intVectorBits() + "-bit integer, " + h.floatVectorBits() + "-bit float"
@@ -332,7 +340,36 @@ record RunSummary(String heading, String hostTitle, String when, String juno, Co
 				: (p.onBattery() ? "on battery" : "on mains") + (p.percent() >= 0 ? ", " + p.percent() + "%" : "")));
 		out.add(new HostLine("JFR clock", JfrClockCheck.describe(h.clockSource(), JfrClockCheck.ratioOf(h.backend()))
 				.replaceFirst("^JFR clock: ", "")));
+		String others = otherLoad(done);
+		if (!others.isEmpty())
+			out.add(new HostLine("Other load", others));
 		return out;
+	}
+
+	/**
+	 * What other programs used while the probes ran: CPU and GPU as means weighted by each probe's time, memory as
+	 * the largest of the probes' medians. Empty when no probe was sampled.
+	 */
+	static String otherLoad(List<ProbeOutcome> done) {
+		double cpu = 0, cpuMillis = 0, gpu = 0, gpuMillis = 0;
+		long gpuMiB = -1, ramMiB = -1;
+		for (ProbeOutcome o : done) {
+			OtherLoad l = o.otherLoad();
+			if (o.wallMillis() <= 0 || (l.equals(OtherLoad.NONE) && o.otherCpuShare() == 0))
+				continue;
+			cpu += o.otherCpuShare() * o.wallMillis();
+			cpuMillis += o.wallMillis();
+			if (l.gpuPercent() >= 0) {
+				gpu += l.gpuPercent() * (double) o.wallMillis();
+				gpuMillis += o.wallMillis();
+			}
+			gpuMiB = Math.max(gpuMiB, l.gpuMiB());
+			ramMiB = Math.max(ramMiB, l.ramMiB());
+		}
+		if (cpuMillis == 0)
+			return "";
+		OtherLoad run = new OtherLoad(gpuMillis == 0 ? -1 : (int) Math.round(gpu / gpuMillis), gpuMiB, ramMiB);
+		return "other programs " + OtherLoad.amounts(cpu / cpuMillis, run, true) + ", while the probes ran";
 	}
 
 	private static String when(String startedUtc, String finishedUtc) {

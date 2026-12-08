@@ -16,13 +16,36 @@
 package cab.ml.juno.kit;
 
 
+import java.util.regex.Pattern;
+
 /**
  * The runner's record of one probe: its status, how long it took, how many attempts the noise rule asked
  * for, the share of CPU other processes used while it ran, the most device memory its own processes held,
- * and whether another program used the GPU during or just before it.
+ * whether another program used the GPU during or just before it, and how much of the GPU and of memory other
+ * programs used. It says how much other programs used, never which programs they were.
  */
 record ProbeOutcome(String id, String status, long wallMillis, int attempts, String note, double otherCpuShare,
-		long ownGpuPeakMiB, boolean gpuBusy) {
+		long ownGpuPeakMiB, boolean gpuBusy, OtherLoad otherLoad) {
+
+	/**
+	 * The list of other GPU processes, with their process IDs and command lines, that kit 0.1.2 and earlier put in
+	 * the note: {@code other GPU processes: <pid> <command line>, ... .}, before {@code still: }, {@code failed: },
+	 * {@code no checks ran} or the end.
+	 */
+	private static final Pattern OLD_GPU_PROCESS_LIST = Pattern
+			.compile("(?s)other GPU processes: .*?\\.(?:\\s+(?=still: |failed: |no checks ran)|\\s*$)");
+
+	/** An older checkpoint's note loses its list of other GPU processes; a missing load reads as no reading. */
+	ProbeOutcome {
+		note = note == null ? "" : OLD_GPU_PROCESS_LIST.matcher(note).replaceAll("").trim();
+		otherLoad = otherLoad == null ? OtherLoad.NONE : otherLoad;
+	}
+
+	/** An outcome without load samples: the probe never started, or the runner failed around it. */
+	ProbeOutcome(String id, String status, long wallMillis, int attempts, String note, double otherCpuShare,
+			long ownGpuPeakMiB, boolean gpuBusy) {
+		this(id, status, wallMillis, attempts, note, otherCpuShare, ownGpuPeakMiB, gpuBusy, OtherLoad.NONE);
+	}
 
 	/** A check probe whose checks all passed. */
 	static final String PASS = "PASS";

@@ -56,14 +56,23 @@ final class IngestReport {
 		}
 		b.append("**Run.** Suite `").append(m.suite()).append("`, ").append(m.startedUtc()).append(" to ")
 				.append(m.finishedUtc()).append("; ").append(run.checkpoint().done().size()).append(" probes: ")
-				.append(statusCounts(run.checkpoint().done())).append(".\n\n");
+				.append(statusCounts(run.checkpoint().done())).append(".");
+		String others = RunSummary.otherLoad(run.checkpoint().done());
+		b.append(others.isEmpty() ? "" : " O" + others.substring(1) + ".").append("\n\n");
 
-		b.append("## Probes\n\n| Probe | Status | Time | Attempts | Other CPU | Note |\n|---|---|---|---|---|---|\n");
-		for (ProbeOutcome o : run.checkpoint().done())
+		b.append("## Probes\n\nOther programs' use while each probe ran: CPU share, GPU utilization, and the median"
+				+ " GPU memory and RAM they held; - is no reading.\n\n| Probe | Status | Time | Attempts | Other CPU"
+				+ " | Other GPU | Other GPU memory | Other RAM | Note |\n|---|---|---|---|---|---|---|---|---|\n");
+		for (ProbeOutcome o : run.checkpoint().done()) {
+			OtherLoad l = o.otherLoad();
 			b.append("| `").append(o.id()).append("` | ").append(o.status()).append(" | ")
 					.append(Progress.clock(o.wallMillis() / 1000.0)).append(" | ").append(o.attempts()).append(" | ")
-					.append(Math.round(o.otherCpuShare() * 100)).append("% | ").append(cell(o.note(), NOTE_CHARS))
-					.append(" |\n");
+					.append(Math.round(o.otherCpuShare() * 100)).append("% | ")
+					.append(l.gpuPercent() < 0 ? "-" : l.gpuPercent() + "%").append(" | ")
+					.append(l.gpuMiB() < 0 ? "-" : OtherLoad.size(l.gpuMiB())).append(" | ")
+					.append(l.ramMiB() < 0 ? "-" : OtherLoad.size(l.ramMiB())).append(" | ")
+					.append(cell(o.note(), NOTE_CHARS)).append(" |\n");
+		}
 
 		b.append("\n## Readings\n\nEach reading's repetitions on this host. They are not compared with the reference"
 				+ " host.\n\n| Probe | Reading | Unit | Median | Min | Max | n | Status |\n"
