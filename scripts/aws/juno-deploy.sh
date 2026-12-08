@@ -239,14 +239,14 @@ stop() {
 
   aws ec2 stop-instances --instance-ids "${running[@]}" \
     --region "$REGION" --output text &>/dev/null \
-    && log "  ✅ Stop initiated" || warn "  Could not stop instances"
+    && log "  - Stop initiated" || warn "  Could not stop instances"
 
   aws ec2 wait instance-stopped --instance-ids "${running[@]}" \
     --region "$REGION" 2>/dev/null \
-    && log "  ✅ All instances stopped" || warn "  Wait timed out"
+    && log "  - All instances stopped" || warn "  Wait timed out"
 
   log ""
-  log "  ✅  Cluster stopped. Run 'start' to resume."
+  log "  - Cluster stopped. Run 'start' to resume."
   log "═══════════════════════════════════════════"
 }
 
@@ -276,11 +276,11 @@ start() {
 
   aws ec2 start-instances --instance-ids "${stopped[@]}" \
     --region "$REGION" --output text &>/dev/null \
-    && log "  ✅ Start initiated" || die "  Could not start instances"
+    && log "  - Start initiated" || die "  Could not start instances"
 
   aws ec2 wait instance-running --instance-ids "${stopped[@]}" \
     --region "$REGION" \
-    && log "  ✅ All instances running" || die "  Instances did not reach 'running'"
+    && log "  - All instances running" || die "  Instances did not reach 'running'"
 
   _fetch_ips_and_monitor
 }
@@ -301,30 +301,30 @@ teardown() {
     log "Terminating ${#all_ids[@]} instances…"
     aws ec2 terminate-instances --instance-ids "${all_ids[@]}" \
       --region "$REGION" --output text &>/dev/null \
-      && log "  ✅ Termination initiated" || warn "  Could not terminate"
+      && log "  - Termination initiated" || warn "  Could not terminate"
     aws ec2 wait instance-terminated --instance-ids "${all_ids[@]}" \
       --region "$REGION" 2>/dev/null \
-      && log "  ✅ Terminated" || warn "  Wait timed out"
+      && log "  - Terminated" || warn "  Wait timed out"
   fi
 
   if [[ -n "${SG_ID:-}" ]]; then
     log "Deleting security group $SG_ID…"
     for i in 1 2 3 4 5; do
       aws ec2 delete-security-group --group-id "$SG_ID" \
-        --region "$REGION" &>/dev/null && { log "  ✅ SG deleted"; break; }
+        --region "$REGION" &>/dev/null && { log "  - SG deleted"; break; }
       warn "  Retry $i/5 — waiting 10s…"; sleep 10
     done
   fi
 
   aws ec2 delete-key-pair --key-name "$KEY_NAME" \
     --region "$REGION" &>/dev/null \
-    && log "  ✅ Key pair deleted" || warn "  Key pair already gone"
+    && log "  - Key pair deleted" || warn "  Key pair already gone"
 
-  [[ -f "$SSH_KEY_FILE" ]] && rm -f "$SSH_KEY_FILE" && log "  ✅ Local key removed"
+  [[ -f "$SSH_KEY_FILE" ]] && rm -f "$SSH_KEY_FILE" && log "  - Local key removed"
   rm -f "$STATE_FILE" "$DEPLOY_URL_FILE"
 
   log ""
-  log "  ✅  Cluster fully torn down. No lingering AWS costs."
+  log "  - Cluster fully torn down. No lingering AWS costs."
   log "═══════════════════════════════════════════"
 }
 
@@ -874,7 +874,7 @@ setup() {
   [[ -n "${JFR_DURATION:-}"   ]] && log "JFR    : duration=${JFR_DURATION}"
   if [[ -n "${LORA_PLAY_PATH:-}" ]]; then
     if [[ ! -f "$LORA_PLAY_PATH" ]]; then
-      die "✖ --lora-play file not found: '${LORA_PLAY_PATH}'\n  Pass an absolute path or run the command from the directory containing the file."
+      die "- --lora-play file not found: '${LORA_PLAY_PATH}'\n  Pass an absolute path or run the command from the directory containing the file."
     fi
     log "LoRA   : play-back=${LORA_PLAY_PATH}"
   fi
@@ -889,7 +889,7 @@ setup() {
   aws ec2 create-key-pair --key-name "$KEY_NAME" --region "$REGION" \
     --query "KeyMaterial" --output text > "$SSH_KEY_FILE"
   chmod 600 "$SSH_KEY_FILE"
-  log "  ✅ Key saved → $SSH_KEY_FILE"
+  log "  - Key saved → $SSH_KEY_FILE"
 
   # ── Resolve AMI: use golden AMI if available, bake one if not ──
   _resolve_ami
@@ -983,7 +983,7 @@ setup() {
   local all_ids=("${INSTANCE_IDS[@]}")
   [[ -n "${COORDINATOR_INSTANCE_ID:-}" ]] && all_ids+=("$COORDINATOR_INSTANCE_ID")
   aws ec2 wait instance-running --instance-ids "${all_ids[@]}" --region "$REGION"
-  log "  ✅ All instances running"
+  log "  - All instances running"
 
   _fetch_ips_and_monitor
 }
@@ -1091,7 +1091,7 @@ _launch_nodes() {
       log "  OK coordinator private IP: ${COORD_PRIV_IP}"
     fi
   done
-  log "  ✅ All nodes launched: ${INSTANCE_IDS[*]}"
+  log "  - All nodes launched: ${INSTANCE_IDS[*]}"
 }
 
 # ── LAUNCH SEPARATE COORDINATOR INSTANCE ──────────────────────
@@ -1136,7 +1136,7 @@ _launch_coordinator_if_separate() {
     --instance-ids "$COORDINATOR_INSTANCE_ID" --region "$REGION" \
     --query "Reservations[0].Instances[0].PrivateIpAddress" \
     --output text 2>/dev/null || echo "")
-  log "  ✅ Coordinator: $COORDINATOR_INSTANCE_ID  private-ip: ${COORDINATOR_PRIVATE_IP}"
+  log "  - Coordinator: $COORDINATOR_INSTANCE_ID  private-ip: ${COORDINATOR_PRIVATE_IP}"
 }
 
 # ── NODE BOOTSTRAP SCRIPT ──────────────────────────────────────
@@ -1621,14 +1621,14 @@ EOF
           /bin/sudo /bin/systemctl start --no-block juno-coordinator && \
           echo 'coordinator dispatched'" \
          <<< "${ENV_CONTENT}"; then
-      log "  ✅ cluster-nodes.env written and coordinator started (nodes: ${ADDRS})"
+      log "  - cluster-nodes.env written and coordinator started (nodes: ${ADDRS})"
       return 0
     fi
 
     warn "  SSH attempt ${ATTEMPT} failed — coordinator host: ${COORD_HOST}"
   done
 
-  warn "  ✖ Could not deliver cluster-nodes.env after ${MAX_ATTEMPTS} attempts."
+  warn "  - Could not deliver cluster-nodes.env after ${MAX_ATTEMPTS} attempts."
   warn "    SSH into ${COORD_HOST} and run:"
   warn "      /bin/sudo /bin/mkdir -p /etc/juno"
   warn "      /bin/sudo /usr/bin/tee /etc/juno/cluster-nodes.env <<'EOF'"
@@ -1649,7 +1649,7 @@ _scp_lora_to_nodes() {
   [[ -n "${LORA_PLAY_PATH:-}" ]] || return 0
 
   if [[ ! -f "$LORA_PLAY_PATH" ]]; then
-    warn "  ✖ --lora-play file not found: '${LORA_PLAY_PATH}'"
+    warn "  - --lora-play file not found: '${LORA_PLAY_PATH}'"
     warn "    (path is resolved at parse time relative to your working directory)"
     warn "    Skipping LoRA deployment — nodes will run the base model."
     return 0
@@ -1700,11 +1700,11 @@ _scp_lora_to_nodes() {
 
     # 4. Start juno-node (synchronous — returns once the service is active/failed)
     ssh $SSH_OPTS "ubuntu@${IP}" "/bin/sudo /bin/systemctl start juno-node" 2>/dev/null \
-      && log "  ✅ ${IP}: juno-node started with LoRA" \
+      && log "  - ${IP}: juno-node started with LoRA" \
       || warn "  ${IP}: juno-node start failed — check journalctl -u juno-node"
   done
 
-  log "  ✅ LoRA deployment complete — remote path: ${REMOTE_LORA_PATH}"
+  log "  - LoRA deployment complete — remote path: ${REMOTE_LORA_PATH}"
   log "  [TRACE] LORA_PLAY_PATH updated → ${REMOTE_LORA_PATH}"
 
   # Update global so _write_cluster_env_and_start_coordinator writes the remote path
@@ -1801,7 +1801,7 @@ _wait_for_ready_and_open() {
     done
 
     if $all_ready; then
-      log "  ✅ All instances bootstrapped"
+      log "  - All instances bootstrapped"
       break
     fi
     if [[ $(date +%s) -ge $DEADLINE ]]; then
@@ -1831,7 +1831,7 @@ _wait_for_ready_and_open() {
   local HEALTH_DEADLINE=$(( $(date +%s) + 180 ))
   while [[ $(date +%s) -lt $HEALTH_DEADLINE ]]; do
     if curl -sf "http://${COORD_IP}:${HTTP_PORT}/v1/cluster/health" &>/dev/null; then
-      log "  ✅ Coordinator is healthy"
+      log "  - Coordinator is healthy"
       break
     fi
     printf "  ."
