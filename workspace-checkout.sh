@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# workspace-checkout.sh -- bring every repository of the Juno dev workspace to one branch.
+# workspace-checkout.sh -- bring every repository of the Juno dev workspace to one branch
+# (workspace-checkout.bat on Windows; the two behave the same).
 #
 # Usage:
 #   ./workspace-checkout.sh [BRANCH]
@@ -16,10 +17,18 @@
 #
 # Workspace root: JUNO_WORKSPACE if set; otherwise the parent of this script's directory when the
 # script lives inside the juno-test-kit checkout; otherwise the current directory.
+#
+# Once juno-planning is in place, the workspace root is wired for Claude Code, which is started in
+# the workspace root and reads its guidance from juno-planning through three relative symlinks:
+#   CLAUDE.md      -> juno-planning/CLAUDE.md   (the one guidance file for all repositories)
+#   .claude/rules  -> ../juno-planning/areas    (area briefs, loaded by their paths: frontmatter)
+#   .claude/skills -> ../juno-planning/skills   (skills)
+# A missing link is created and a link pointing elsewhere is repointed. A real file or directory at
+# one of those paths is reported and left as it is, and the script exits 1.
 
 set -u
 
-REPOS=(juno juno-test-kit juno-planning cab-web)
+REPOS=(juno juno-test-kit juno-planning juno-cookbook cab-web)
 ORG_URL="${JUNO_GIT_BASE:-git@github.com:ml-cab}"
 BRANCH="${1:-}"
 
@@ -104,9 +113,44 @@ sync_repo() {
 	log "$name" "on $target at $(git -C "$dir" rev-parse --short HEAD)$dirty"
 }
 
+# link PATH TARGET: makes $ROOT/PATH a symlink to TARGET (relative to PATH's directory).
+link() {
+	local path="$ROOT/$1" target="$2"
+	if [[ ! -e "$(dirname "$path")/$target" ]]; then
+		log "links" "ERROR: $1 -> $target: target does not exist"
+		return 1
+	fi
+	if [[ -L "$path" ]]; then
+		[[ "$(readlink "$path")" == "$target" ]] && { log "links" "$1 -> $target"; return 0; }
+		rm -f "$path" || { log "links" "ERROR: cannot replace $1"; return 1; }
+	elif [[ -e "$path" ]]; then
+		log "links" "ERROR: $1 exists and is not a symlink; left as is"
+		return 1
+	fi
+	mkdir -p "$(dirname "$path")" && ln -s "$target" "$path" \
+		|| { log "links" "ERROR: cannot create $1 -> $target"; return 1; }
+	log "links" "$1 -> $target (created)"
+}
+
+# Wires the workspace root's Claude Code guidance to juno-planning (see the header).
+link_guidance() {
+	local rc=0
+	link "CLAUDE.md" "juno-planning/CLAUDE.md" || rc=1
+	link ".claude/rules" "../juno-planning/areas" || rc=1
+	link ".claude/skills" "../juno-planning/skills" || rc=1
+	return $rc
+}
+
 for repo in "${REPOS[@]}"; do
 	sync_repo "$repo" || failed+=("$repo")
 done
+
+if [[ -d "$ROOT/juno-planning/.git" ]]; then
+	link_guidance || failed+=("links")
+else
+	log "links" "ERROR: juno-planning is not checked out; guidance links not made"
+	failed+=("links")
+fi
 
 wanted="the default branch of each repository"
 [[ -n "$BRANCH" ]] && wanted="$BRANCH"

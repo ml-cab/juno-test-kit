@@ -53,7 +53,7 @@ final class VisionContentProbe implements KitProbe {
 		String heap = args.getOrDefault("serverHeap", "6g");
 		Path work = Path.of(args.getOrDefault("logDir", ".")).resolve(id);
 		Path image = Path.of(args.getOrDefault("image", Path.of(System.getProperty("juno.kit.root", "."))
-				.resolve("performance-tests/fixtures/family-breakfast.jpeg").toString()));
+				.resolve("scripts/performance-tests/fixtures/family-breakfast.jpeg").toString()));
 		List<String> batches = List.of(args.getOrDefault("prefillBatches", String.join(",", PREFILL_BATCHES))
 				.split(","));
 		List<ProbeReport.Check> checks = new ArrayList<>();

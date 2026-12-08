@@ -18,10 +18,8 @@ package cab.ml.juno.kit;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -42,8 +40,6 @@ final class Ingest {
 	private static final Set<String> DATA_FILES = Set.of(Manifest.FILE, Checkpoint.FILE, "SUMMARY.txt", "host.json",
 			"skipped.json", "estimate.json");
 	/** Words of a CPU or GPU name that say nothing about the part. */
-	private static final Set<String> NOISE_WORDS = Set.of("intel", "amd", "nvidia", "cpu", "processor", "graphics");
-
 	private Ingest() {
 	}
 
@@ -100,32 +96,16 @@ final class Ingest {
 	}
 
 	/**
-	 * The hardware as a folder-name label: OS, architecture, CPU and first GPU, lower case. It names parts, never the
-	 * person or the machine's name.
+	 * The hardware as a folder-name label: OS, architecture, CPU and first GPU, lower case
+	 * ({@link KitBootstrap#hostLabel}, which also names the results zip). It names parts, never the person or the
+	 * machine's name.
 	 */
 	static String hostLabel(Map<String, Object> host) {
-		List<String> parts = new ArrayList<>();
-		String os = String.valueOf(host.getOrDefault("os", "unknown")).toLowerCase(Locale.ROOT);
-		parts.add(os.startsWith("mac") ? "macos" : os.startsWith("windows") ? "windows" : os.split("\\s+")[0]);
-		parts.add(String.valueOf(host.getOrDefault("arch", "unknown")).toLowerCase(Locale.ROOT));
-		if (host.get("cpuModel") instanceof String cpu)
-			parts.add(part(cpu));
-		if (host.get("gpus") instanceof List<?> gpus && !gpus.isEmpty() && gpus.get(0) instanceof Map<?, ?> g
-				&& g.get("name") instanceof String gpu)
-			parts.add(part(gpu));
-		return String.join("-", parts.stream().filter(s -> !s.isEmpty()).toList());
-	}
-
-	private static String part(String name) {
-		String n = name.toLowerCase(Locale.ROOT).replace("(r)", "").replace("(tm)", "");
-		int at = n.indexOf('@');
-		if (at >= 0)
-			n = n.substring(0, at);
-		List<String> words = new ArrayList<>();
-		for (String w : n.split("[^a-z0-9]+"))
-			if (!w.isEmpty() && !NOISE_WORDS.contains(w))
-				words.add(w);
-		return String.join("-", words);
+		String gpu = host.get("gpus") instanceof List<?> gpus && !gpus.isEmpty() && gpus.get(0) instanceof Map<?, ?> g
+				&& g.get("name") instanceof String name ? name : null;
+		return KitBootstrap.hostLabel(String.valueOf(host.getOrDefault("os", "unknown")),
+				String.valueOf(host.getOrDefault("arch", "unknown")),
+				host.get("cpuModel") instanceof String cpu ? cpu : null, gpu);
 	}
 
 	private static void copyData(Path from, Path draft) throws IOException {

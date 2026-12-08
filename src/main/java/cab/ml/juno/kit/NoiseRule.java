@@ -57,10 +57,11 @@ final class NoiseRule {
 
 	/**
 	 * What to do with {@code report}, taken on attempt {@code attempt} (1-based); {@code gpuBusy} when another
-	 * program used the GPU during or just before it.
+	 * program used the GPU during or just before it. A reading probe without readings (facts only) times nothing,
+	 * so load cannot spoil it.
 	 */
 	static Verdict verdict(ProbeReport report, double otherCpuShare, boolean gpuBusy, int attempt) {
-		if (report.kind() != ProbeKind.READING)
+		if (report.kind() != ProbeKind.READING || report.readings().isEmpty())
 			return Verdict.OK;
 		boolean bad = otherCpuShare > MAX_OTHER_CPU_SHARE || gpuBusy;
 		for (ProbeReport.Reading r : report.readings())
@@ -80,7 +81,7 @@ final class NoiseRule {
 				causes.add(String.format(java.util.Locale.ROOT, "%s spread %.0f%% > 15%%", r.name(),
 						spread(r.values()) * 100));
 		if (otherCpuShare > MAX_OTHER_CPU_SHARE)
-			causes.add(String.format(java.util.Locale.ROOT, "other processes used %.0f%% of the CPU",
+			causes.add(String.format(java.util.Locale.ROOT, "other processes used %.1f%% of the CPU",
 					otherCpuShare * 100));
 		if (gpuBusy)
 			causes.add("another program used the GPU");

@@ -53,6 +53,13 @@ class NoiseRuleTest {
 		assertThat(NoiseRule.verdict(noisy, 0.0, false, 3)).isEqualTo(NoiseRule.Verdict.NOISY);
 	}
 
+	/** The environment probe reports facts and times nothing: load cannot spoil it. */
+	@Test
+	void aReadingProbeWithoutReadingsIsNeverReRunForLoad() {
+		ProbeReport facts = new ProbeReport("env", ProbeKind.READING, null, List.of(), List.of(), Map.of("cuda", true));
+		assertThat(NoiseRule.verdict(facts, 0.40, true, 1)).isEqualTo(NoiseRule.Verdict.OK);
+	}
+
 	@Test
 	void aCleanReadingTakenUnderLoadIsReRunToo() {
 		ProbeReport clean = reading(100, 101, 99);
@@ -73,9 +80,11 @@ class NoiseRuleTest {
 	@Test
 	void theReasonJoinsItsCausesWithNoTrailingSeparator() {
 		assertThat(NoiseRule.reason(reading(100, 130, 90), 0.06, true))
-				.isEqualTo("tg spread 40% > 15%; other processes used 6% of the CPU; another program used the GPU");
+				.isEqualTo("tg spread 40% > 15%; other processes used 6.0% of the CPU; another program used the GPU");
 		assertThat(NoiseRule.reason(reading(100, 101, 99), 0.06, false))
-				.isEqualTo("other processes used 6% of the CPU");
+				.isEqualTo("other processes used 6.0% of the CPU");
+		// One decimal: 5.4% is over the 5% limit and must not read as "5%".
+		assertThat(NoiseRule.reason(reading(100, 101, 99), 0.054, false)).isEqualTo("other processes used 5.4% of the CPU");
 		assertThat(NoiseRule.reason(reading(100, 101, 99), 0.0, false)).isEmpty();
 	}
 

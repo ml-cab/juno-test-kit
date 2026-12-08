@@ -181,8 +181,8 @@ class ProbeSelfTests {
 				"pipeline cluster refuses architecture qwen35, names it, leaves no node JVM",
 				"tensor cluster refuses architecture qwen35, names it, leaves no node JVM",
 				"local mode loads a supported model and exits cleanly",
-				"static batching, cpu: OpenAI round 1, prompt 0 equals its single-request output",
-				"static batching, cpu: native round 2, prompt 2 equals its single-request output",
+				"static batching, cpu: OpenAI round 1, request 1 of 4 (prompt 0) equals its single-request output",
+				"static batching, cpu: native round 2, request 4 of 4 (prompt 2) equals its single-request output",
 				"static batching, cpu: a session request after batched stateless traffic equals single-request output",
 				"static batching, cpu: no prefix-cache hit for stateless traffic",
 				"static batching, cpu: native streaming joins to the native blocking answer",
@@ -456,6 +456,22 @@ class ProbeSelfTests {
 				"the launcher prints no [DBG] lines");
 		assertThat(r.checks()).allSatisfy(c -> assertThat(c.passed()).as(c.name() + ": " + c.detail()).isTrue());
 		assertThat(r.facts()).containsKey("launcher");
+	}
+
+	/** A sparse file of the default model's name and size stands in for it: the store sees it, unhashed. */
+	@Test
+	void storeProbeListsJunosModelsAndSeesTheDefaultModelInItsDirectory(@TempDir Path dir) throws Exception {
+		cab.ml.juno.player.models.SupportedModel tiny = cab.ml.juno.player.models.ModelCatalog.bundled()
+				.defaultModelEntry();
+		Path model = dir.resolve(tiny.file());
+		try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(model.toFile(), "rw")) {
+			f.setLength(tiny.bytes());
+		}
+		ProbeReport r = new StoreProbe().run("store.synthetic", Map.of("model", model.toString()));
+		assertThat(r.checks()).extracting(ProbeReport.Check::name).containsExactly("list",
+				"default model in the shared directory", "unknown id refused");
+		assertThat(r.checks()).allSatisfy(c -> assertThat(c.passed()).as(c.name() + ": " + c.detail()).isTrue());
+		assertThat(r.checks().get(1).detail()).startsWith("state present");
 	}
 
 	@Test

@@ -75,6 +75,19 @@ class PrivacyTest {
 		assertThat(mac.scrub(in)).isEqualTo(in);
 	}
 
+	/** A JDK update release has a four-part version ({@code 25.0.5.1}) that reads like a dotted quad. */
+	@Test
+	void aFourPartVersionIsNotAnAddress() {
+		String in = """
+				{"java.version" : "25.0.5.1", "java.runtime.version":"25.0.5.1+1-LTS"}
+				Java version: 25.0.5.1, vendor: Amazon.com Inc., runtime: <home>/.jdks/corretto-25
+				openjdk version "25.0.5.1" 2025-10-21 LTS
+				java.version=25.0.5.1
+				""";
+		assertThat(linux.scrub(in)).isEqualTo(in);
+		assertThat(linux.scrub("server version 25.0.5.1 at 10.0.0.7")).isEqualTo("server version 25.0.5.1 at <ip>");
+	}
+
 	@Test
 	void anIpv4MappedIpv6AddressIsStillAnAddress() {
 		assertThat(linux.scrub("peer /[::ffff:192.168.1.5]:443 and ::FFFF:10.0.0.9")).isEqualTo("peer /[<ip>]:443 and <ip>");

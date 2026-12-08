@@ -111,6 +111,23 @@ class SelectionTest {
 		assertThat(Requirements.gpu(0).unmetBy(HostFixtures.cpuOnly128())).contains("GPU");
 	}
 
+	/** The OS reports less than the installed size: an 8 GB laptop shows about 7.7 GiB and still counts as 8. */
+	@Test
+	void hostMemoryCountsAsItsInstalledSizeAndASkipNamesWhatTheMachineReports() {
+		HostInfo eightGb = withRam(HostFixtures.cpuOnly128(), 8_229_421_056L);
+		assertThat(Requirements.cpu(8L << 30).unmetBy(eightGb)).isNull();
+		assertThat(Requirements.cpu(10L << 30).unmetBy(eightGb))
+				.isEqualTo("memory: needs 10 GiB, the machine reports 7.7 GiB");
+		assertThat(Requirements.cpu(8L << 30).unmetBy(withRam(HostFixtures.cpuOnly128(), 6L << 30)))
+				.isEqualTo("memory: needs 8 GiB, the machine reports 6.0 GiB");
+	}
+
+	private static HostInfo withRam(HostInfo h, long ramBytes) {
+		return new HostInfo(h.os(), h.osVersion(), h.arch(), h.cpuModel(), h.cores(), h.threads(), ramBytes,
+				h.freeDiskBytes(), h.cpuFlags(), h.intVectorBits(), h.floatVectorBits(), h.useAvx(), h.cuda(), h.rocm(),
+				h.gpus(), h.power(), h.metered(), h.clockSource(), h.backend());
+	}
+
 	@Test
 	void aProbeNeedingMoreDeviceMemoryThanTheLargestGpuIsSkippedNamingBothAndAnUnreadGpuDoesNotBlock() {
 		Requirements big = Requirements.cuda(0).withDeviceMemory(10L << 30);

@@ -16,6 +16,7 @@
 package cab.ml.juno.kit;
 
 
+import cab.ml.juno.player.models.SupportedModel;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.ByteArrayInputStream;
@@ -36,7 +37,7 @@ class PlanTest {
 	/** Every catalog model as a sparse file of the right size, so nothing is missing and nothing is fetched. */
 	private static Path models(Path dir) throws Exception {
 		Path m = Files.createDirectories(dir.resolve("models"));
-		for (CatalogModel c : CatalogModel.ALL)
+		for (SupportedModel c : KitModels.all())
 			try (RandomAccessFile f = new RandomAccessFile(m.resolve(c.file()).toFile(), "rw")) {
 				f.setLength(c.bytes());
 			}
@@ -75,7 +76,7 @@ class PlanTest {
 		assertThat(rc).isZero();
 		for (Probe p : ProbeCatalog.all())
 			assertThat(text).contains(p.id());
-		for (CatalogModel m : CatalogModel.ALL)
+		for (SupportedModel m : KitModels.all())
 			assertThat(text).contains(m.id());
 		assertThat(tmp.resolve("results")).doesNotExist();
 	}

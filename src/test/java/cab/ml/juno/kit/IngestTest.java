@@ -50,7 +50,7 @@ class IngestTest {
 		Path draft = Ingest.run(zip, null, out, UTC, tmp.resolve("scratch"));
 
 		assertThat(draft.getFileName().toString())
-				.isEqualTo(UTC + "-remote-linux-amd64-xeon-e5-1650-v2-geforce-gtx-1080");
+				.isEqualTo(UTC + "-remote-linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080");
 		String index = Files.readString(draft.resolve("INDEX.md"));
 		assertThat(index).contains("| `cpu.throughput.tinyllama.128` | DONE |", "| `grammar.tinyllama` | PASS |",
 				"| `cpu.throughput.tinyllama.128` | prefill t/s | t/s | 11 | 10 | 12 | 3 |", COMMIT,
@@ -184,7 +184,7 @@ class IngestTest {
 
 		Path draft = Ingest.run(zip(dir), null, out, UTC, tmp.resolve("scratch"));
 
-		assertThat(draft.getFileName().toString()).startsWith(UTC + "-remote-windows-amd64");
+		assertThat(draft.getFileName().toString()).startsWith(UTC + "-remote-windows-x86_64");
 		assertThat(Files.readString(draft.resolve("INDEX.md"))).contains("The build failed")
 				.contains("[ERROR] cannot find symbol Foo");
 		List<String> row = cells(Files.readString(draft.resolve("README-row.md")).strip());
@@ -198,11 +198,11 @@ class IngestTest {
 		assertThat(Ingest.hostLabel(Map.of("os", "Linux", "arch", "amd64", "cpuModel",
 				"Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz", "gpus",
 				List.of(Map.of("vendor", "NVIDIA", "name", "NVIDIA GeForce GTX 1080")))))
-				.isEqualTo("linux-amd64-xeon-e5-1650-v2-geforce-gtx-1080");
+				.isEqualTo("linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080");
 		assertThat(Ingest.hostLabel(Map.of("os", "Mac OS X", "arch", "aarch64", "cpuModel", "Apple M2", "gpus",
-				List.of()))).isEqualTo("macos-aarch64-apple-m2");
+				List.of()))).isEqualTo("macos-arm64-apple-m2");
 		assertThat(Ingest.hostLabel(Map.of("os", "Windows 11", "arch", "amd64", "cpuModel",
-				"AMD Ryzen 7 7840HS w/ Radeon 780M Graphics"))).isEqualTo("windows-amd64-ryzen-7-7840hs-w-radeon-780m");
+				"AMD Ryzen 7 7840HS w/ Radeon 780M Graphics"))).isEqualTo("windows-x86_64-amd-ryzen-7-7840hs");
 	}
 
 	// ── fixtures ─────────────────────────────────────────────────────────────

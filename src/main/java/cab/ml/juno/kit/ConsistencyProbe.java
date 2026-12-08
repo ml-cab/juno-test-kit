@@ -235,7 +235,8 @@ final class ConsistencyProbe implements KitProbe {
 		for (int k = 0; k < order.length; k++) {
 			String got = answers.get(k).join();
 			String want = baseline.get(order[k]);
-			checks.add(new ProbeReport.Check(label + ", prompt " + order[k] + " equals its single-request output",
+			checks.add(new ProbeReport.Check(label + ", request " + (k + 1) + " of " + order.length + " (prompt "
+					+ order[k] + ") equals its single-request output",
 					got.equals(want), got.equals(want) ? "'" + got + "'" : "single '" + want + "', batched '" + got + "'"));
 		}
 	}

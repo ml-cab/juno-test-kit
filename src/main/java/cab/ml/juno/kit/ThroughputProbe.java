@@ -204,7 +204,7 @@ final class ThroughputProbe implements KitProbe {
 		return sb.toString();
 	}
 
-	/** Juno's measurement settings, packaged from {@code performance-tests/juno-perf.jfc}. */
+	/** Juno's measurement settings, packaged from {@code scripts/performance-tests/juno-perf.jfc}. */
 	static Configuration jfrConfiguration() throws IOException, ParseException {
 		try (InputStream in = ThroughputProbe.class.getResourceAsStream("/juno-perf.jfc")) {
 			if (in == null)

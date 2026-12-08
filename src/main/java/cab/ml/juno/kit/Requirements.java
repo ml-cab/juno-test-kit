@@ -15,6 +15,8 @@
  */
 package cab.ml.juno.kit;
 
+import java.util.Locale;
+
 
 /**
  * What a probe needs from the host beyond a JVM.
@@ -26,6 +28,13 @@ package cab.ml.juno.kit;
  */
 record Requirements(boolean cuda, boolean rocm, boolean anyGpu, int minIntVectorBits, long minRamBytes,
 		long minDeviceBytes) {
+
+	/**
+	 * The share of an installed memory size the OS may report as total memory and still count as that size: firmware,
+	 * an integrated GPU and the kernel keep the rest (a laptop sold with 8 GB reports about 7.7 GiB).
+	 * {@code minRamBytes} is an installed size.
+	 */
+	static final double REPORTED_RAM_SHARE = 0.9;
 
 	static Requirements cpu(long minRamBytes) {
 		return new Requirements(false, false, false, 0, minRamBytes, 0);
@@ -65,9 +74,9 @@ record Requirements(boolean cuda, boolean rocm, boolean anyGpu, int minIntVector
 			return "GPU: Juno found no usable NVIDIA or AMD GPU";
 		if (minIntVectorBits > 0 && host.intVectorBits() < minIntVectorBits)
 			return minIntVectorBits + "-bit integer vectors: this JVM prefers " + host.intVectorBits() + "-bit";
-		if (minRamBytes > 0 && host.ramBytes() > 0 && host.ramBytes() < minRamBytes)
-			return "memory: needs " + (minRamBytes >> 30) + " GiB, the machine has " + (host.ramBytes() >> 30)
-					+ " GiB";
+		if (minRamBytes > 0 && host.ramBytes() > 0 && host.ramBytes() < minRamBytes * REPORTED_RAM_SHARE)
+			return String.format(Locale.ROOT, "memory: needs %d GiB, the machine reports %.1f GiB", minRamBytes >> 30,
+					host.ramBytes() / (double) (1L << 30));
 		long device = host.gpus().stream().mapToLong(HostInfo.Gpu::memoryBytes).max().orElse(0);
 		if (minDeviceBytes > 0 && device > 0 && device < minDeviceBytes)
 			return "device memory: needs " + (minDeviceBytes >> 30) + " GiB, the largest GPU has " + (device >> 30)

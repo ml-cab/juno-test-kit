@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/juno-logo-dark.svg">
+    <img src="assets/juno-logo-light.svg" alt="Juno logo" width="96" height="96">
+  </picture>
+</p>
+
 # Juno hardware validation kit
 
 The kit runs Juno's correctness checks and performance readings on your machine and packs the results into
@@ -109,8 +116,11 @@ Also:
   call on Windows, `caffeinate` on macOS, and `systemd-inhibit` on Linux where it is installed. When it cannot,
   it says so; then set your system not to sleep while the kit runs.
 
-The kit shows an overall progress bar, the current probe, and the elapsed and remaining time. A full log
-is always written to the run directory.
+While probes run, the bottom of the window shows the probe running, whether you may use the computer, and a
+progress bar for the whole run with the elapsed and remaining time. Each finished probe leaves one line:
+`PASS` or `FAIL` for a check, `DONE` or `NOISY` for a reading, `ERROR` or `TIMEOUT` when it did not finish.
+Colors are off when the output is not a terminal, when `NO_COLOR` is set, or with `--no-color`. The run
+directory always gets a plain log, `kit.log`, with the same lines.
 
 ## If it stops
 
@@ -134,11 +144,15 @@ machine. Please send that zip as well: a build failure on your system is a resul
 
 ## What to send back
 
-At the end the kit prints the path of one file:
+At the end the kit prints the verdict, anything that needs attention, and the path of one file:
 
 ```
-juno-kit-results/juno-kit-results-<os>-<arch>-<UTC time>.zip
+juno-kit-results/juno-kit-results-<os>-<architecture>-<cpu>[-<gpu>]-<UTC time>.zip
 ```
+
+for example `juno-kit-results-linux-x86_64-intel-core-i7-8550u-geforce-mx150-20261204T213228Z.zip`. The
+architecture is the instruction set: `x86_64` for every 64-bit Intel or AMD CPU (Java itself calls it
+`amd64`, whoever made the CPU), `arm64` for Arm.
 
 Send that file to the person who asked you to run the kit. It holds:
 
@@ -146,10 +160,12 @@ Send that file to the person who asked you to run the kit. It holds:
 - one result file and one log per probe, and the unit-test reports;
 - when a probe runs a local cluster, each node's error output, and the error file of any Java process
   that crashed, so a failure on your machine can be explained from the zip alone;
-- `SUMMARY.txt`, a plain-text summary, and `report.html`, the same results as a page you can open in a
-  browser.
+- `report.html`, a page you can open in any browser, and `SUMMARY.txt`, the same results as plain text.
+  Both start with the verdict and what needs attention (a failed check, a reading re-run for noise, a run
+  on battery, probes this machine could not run), then the machine, one line per probe, and the
+  measurements as tables.
 
-Read `SUMMARY.txt` or `report.html` first if you want to see what you are sending.
+Read `report.html` or `SUMMARY.txt` first if you want to see what you are sending.
 
 ## Privacy
 
@@ -165,26 +181,42 @@ The kit's only network use is the Maven build and the model downloads. It upload
 
 ## Models
 
-The kit downloads ungated models from Hugging Face. Each download comes from a fixed commit of its
-repository, resumes if interrupted, and is checked against a pinned SHA-256 before use.
+The kit runs on its six models, listed with their pins in
+[`models.json`](src/main/resources/cab/ml/juno/kit/models.json) and fetched by Juno's model store
+([Model Store](https://ml.cab/juno-documentation/model-store/)). Each supported model is one file in
+a model repository; the default repository, `HF`, is the Hugging Face Hub (`https://huggingface.co`),
+and every model is ungated and checked out of it at `<url>/<repo>/resolve/<commit>/<file>`. Each
+download comes from that fixed commit, resumes if interrupted, and is checked against a pinned
+SHA-256 before use. The default model is TinyLlama 1.1B Chat Q4_K_M. `./juno-kit.sh --list` shows
+every model with its repository and download URL and marks the default.
 
-| Model | Size | Used by |
+| Model (id) | Size | Used by |
 |---|---|---|
-| TinyLlama 1.1B Chat, Q4_K_M | 637 MiB | every suite |
-| Qwen2.5-3B Instruct, Q4_K_M | 2.0 GiB | `cpu`, `gpu`, `all` |
-| Phi-3.5-mini Instruct, Q4_K_M | 2.2 GiB | `cpu`, `gpu`, `all` |
-| Mistral 7B Instruct v0.1, Q4_K_M | 4.1 GiB | `cpu`, `gpu`, `all` |
-| Qwen3-1.7B, Q4_K_M | 1.0 GiB | `cpu`, `gpu`, `all` |
-| moondream2, Q5_K | 1.8 GiB | `cpu`, `gpu`, `all` (image to text) |
+| TinyLlama 1.1B Chat, Q4_K_M (`tinyllama-1.1b`, default) | 637 MiB | every suite |
+| Qwen2.5-3B Instruct, Q4_K_M (`qwen2.5-3b`) | 2.0 GiB | `cpu`, `gpu`, `all` |
+| Phi-3.5-mini Instruct, Q4_K_M (`phi-3.5-mini`) | 2.2 GiB | `cpu`, `gpu`, `all` |
+| Mistral 7B Instruct v0.1, Q4_K_M (`mistral-7b`) | 4.1 GiB | `cpu`, `gpu`, `all` |
+| Qwen3-1.7B, Q4_K_M (`qwen3-1.7b`) | 1.0 GiB | `cpu`, `gpu`, `all` |
+| moondream2, Q5_K (`moondream2`) | 1.8 GiB | `cpu`, `gpu`, `all` (image to text) |
 
-Downloads go to `~/.cache/juno/models/kit` by default; change it with `--cache-dir <dir>`. If you already
+Downloads go to Juno's model directory, `~/.cache/juno/models`, by default; change it with
+`--cache-dir <dir>` or `JUNO_MODELS_DIR`. If you already
 have some of these files, pass `--models-dir <dir>`. The kit uses a file there when its size and hash
-match, and never writes to that folder. The LoRA probes train their own small adapter during the run, so
+match, and never writes to that folder. The cache directory's `verified.json` lists every supported
+model with its repository, SHA-256 and download URL, and remembers the hash of each file it checked
+by path, size and modification time, so a file is hashed once. The
+[juno-cookbook](https://github.com/ml-cab/juno-cookbook) tests use the same directory and
+`verified.json`, so a model downloaded by either serves both. The LoRA probes train their own small adapter during the run, so
 no adapter is downloaded.
+
+[`assets/complete-models.json`](assets/complete-models.json) lists every model the kit has ever
+passed on, with each host and backend (CPU or GPU): a run in this checkout that passes on a model,
+and `./juno-kit.sh ingest` of a run sent back, add the model and the host. A model passes on a
+backend when every probe of that backend that used it ended PASS or DONE.
 
 ## Test images
 
-The image-to-text probes send pictures kept in `performance-tests/fixtures/`.
+The image-to-text probes send pictures kept in `scripts/performance-tests/fixtures/`.
 
 - `family-breakfast.jpeg` (the `vision.content.moondream2` probe; scaled to 1200 pixels wide):
   "[Family Breakfast](https://stocksnap.io/photo/family-breakfast-LMR0DZI8W8)" by
@@ -206,9 +238,11 @@ juno-kit.sh pack <run dir>       pack a run, finished or not, into the results z
                                    and stop; writes, downloads and builds nothing
 --list                             list the probes and models, with what this machine can run
 --models-dir <dir>                 look for model files here first (never written)
---cache-dir <dir>                  where downloaded models go (default ~/.cache/juno/models/kit)
+--cache-dir <dir>                  where downloaded models go (default ~/.cache/juno/models,
+                                   or JUNO_MODELS_DIR)
 --out <dir>                        where results go (default juno-kit-results/)
 --skip-build                       start the kit already built
+--no-color                         no colors in the console (also when NO_COLOR is set)
 -h, --help                         every option
 ```
 

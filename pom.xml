@@ -83,7 +83,7 @@
 			</resource>
 			<!-- the throughput probe's JFR settings, kept beside the scripts that use them too -->
 			<resource>
-				<directory>performance-tests</directory>
+				<directory>scripts/performance-tests</directory>
 				<includes>
 					<include>juno-perf.jfc</include>
 				</includes>
