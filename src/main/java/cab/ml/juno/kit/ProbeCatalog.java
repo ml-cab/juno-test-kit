@@ -158,6 +158,21 @@ final class ProbeCatalog {
 						ProbeKind.CHECK, CPU, Requirements.cpu(12L << 30),
 						List.of(ToolsProbe.CHATML_MODEL, ToolsProbe.REFUSING_MODEL), 600, 2, "ToolsProbe", Map.of(),
 						5400, tiny.heap()),
+				new Probe("embed.all-minilm-l6-v2",
+						"Embedding model all-MiniLM-L6-v2 (bert, mean pooling): vectors against the oracle, the REST "
+								+ "answers, the embed console and the CLI refusals, CPU",
+						ProbeKind.CHECK, QUICK_CPU, Requirements.cpu(4L << 30), List.of("all-minilm-l6-v2"), 60, 2,
+						"EmbeddingProbe", Map.of("modelId", "all-minilm-l6-v2", "refusals", "true"), 1200, "512m"),
+				new Probe("embed.bge-small-en-v1.5",
+						"Embedding model bge-small-en v1.5 (bert, CLS pooling): vectors against the oracle and the REST "
+								+ "answers, CPU",
+						ProbeKind.CHECK, CPU, Requirements.cpu(4L << 30), List.of("bge-small-en-v1.5"), 30, 2,
+						"EmbeddingProbe", Map.of("modelId", "bge-small-en-v1.5"), 900, "512m"),
+				new Probe("embed.nomic-embed-text-v1.5",
+						"Embedding model nomic-embed-text v1.5 (nomic-bert): vectors against the oracle, the REST answers "
+								+ "and dimensions, CPU",
+						ProbeKind.CHECK, CPU, Requirements.cpu(4L << 30), List.of("nomic-embed-text-v1.5"), 60, 2,
+						"EmbeddingProbe", Map.of("modelId", "nomic-embed-text-v1.5", "dimensions", "256"), 1200, "512m"),
 				new Probe("context-policy.phi-3.5-mini",
 						"Context shift opt-in, decode-time shift and the limit error, both schedules, CPU", ProbeKind.CHECK,
 						CPU, Requirements.cpu(20L << 30), List.of("phi-3.5-mini"), 11250, 3, "ContextPolicyProbe",

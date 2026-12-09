@@ -1,70 +1,134 @@
 {
-  "defaultRepository" : "HF",
-  "defaultModel" : "tinyllama-1.1b",
-  "repositories" : [ {
-    "id" : "HF",
-    "title" : "Hugging Face",
-    "url" : "https://huggingface.co"
-  } ],
-  "models" : [ {
-    "id" : "tinyllama-1.1b",
-    "title" : "TinyLlama 1.1B Chat Q4_K_M",
-    "repository" : "HF",
-    "repo" : "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",
-    "revision" : "52e7645ba7c309695bec7ac98f4f005b139cf465",
-    "file" : "tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
-    "bytes" : 668788096,
-    "sha256" : "9fecc3b3cd76bba89d504f29b616eedf7da85b96540e490ca5824d3f7d2776a0",
-    "heap" : "4g"
-  }, {
-    "id" : "qwen2.5-3b",
-    "title" : "Qwen2.5-3B Instruct Q4_K_M",
-    "repository" : "HF",
-    "repo" : "Qwen/Qwen2.5-3B-Instruct-GGUF",
-    "revision" : "7dabda4d13d513e3e842b20f0d435c732f172cbe",
-    "file" : "qwen2.5-3b-instruct-q4_k_m.gguf",
-    "bytes" : 2104932768,
-    "sha256" : "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
-    "heap" : "5g"
-  }, {
-    "id" : "phi-3.5-mini",
-    "title" : "Phi-3.5-mini Instruct Q4_K_M",
-    "repository" : "HF",
-    "repo" : "bartowski/Phi-3.5-mini-instruct-GGUF",
-    "revision" : "6d70da17e749a471ccb62ade694486011a75cda3",
-    "file" : "Phi-3.5-mini-instruct-Q4_K_M.gguf",
-    "bytes" : 2393232672,
-    "sha256" : "e4165e3a71af97f1b4820da61079826d8752a2088e313af0c7d346796c38eff5",
-    "heap" : "6g"
-  }, {
-    "id" : "mistral-7b",
-    "title" : "Mistral 7B Instruct v0.1 Q4_K_M",
-    "repository" : "HF",
-    "repo" : "itlwas/Mistral-7B-Instruct-v0.1-Q4_K_M-GGUF",
-    "revision" : "1a037a56dcd9c6ad39ff8459dec3f47f287dcaf4",
-    "file" : "mistral-7b-instruct-v0.1-q4_k_m.gguf",
-    "bytes" : 4368440864,
-    "sha256" : "1af6bf966c4113f0cb5de7af42f38572075c9798bc16e6c72faee051bd7d6d33",
-    "heap" : "9g"
-  }, {
-    "id" : "qwen3-1.7b",
-    "title" : "Qwen3-1.7B Q4_K_M",
-    "repository" : "HF",
-    "repo" : "unsloth/Qwen3-1.7B-GGUF",
-    "revision" : "d7f544eead698dbd1f15126ef60b45a1e1933222",
-    "file" : "Qwen3-1.7B-Q4_K_M.gguf",
-    "bytes" : 1107409472,
-    "sha256" : "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
-    "heap" : "4g"
-  }, {
-    "id" : "moondream2",
-    "title" : "moondream2 Q5_K (vision, llamafile)",
-    "repository" : "HF",
-    "repo" : "cjpais/moondream2-llamafile",
-    "revision" : "8abde7e79de0c3bbbfeb29827ef594f36bc5fe67",
-    "file" : "moondream2-q5_k.llamafile",
-    "bytes" : 1977619136,
-    "sha256" : "df6cf6bc9799946435704dafdf925c65295af5aa4e48740c1bcff57856607564",
-    "heap" : "4g"
-  } ]
+  "defaultRepository": "HF",
+  "defaultModel": "tinyllama-1.1b",
+  "repositories": [
+    {
+      "id": "HF",
+      "title": "Hugging Face",
+      "url": "https://huggingface.co"
+    }
+  ],
+  "models": [
+    {
+      "id": "tinyllama-1.1b",
+      "title": "TinyLlama 1.1B Chat Q4_K_M",
+      "repository": "HF",
+      "repo": "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",
+      "revision": "52e7645ba7c309695bec7ac98f4f005b139cf465",
+      "file": "tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
+      "bytes": 668788096,
+      "sha256": "9fecc3b3cd76bba89d504f29b616eedf7da85b96540e490ca5824d3f7d2776a0",
+      "heap": "4g",
+      "capability": "chat"
+    },
+    {
+      "id": "qwen2.5-3b",
+      "title": "Qwen2.5-3B Instruct Q4_K_M",
+      "repository": "HF",
+      "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+      "revision": "7dabda4d13d513e3e842b20f0d435c732f172cbe",
+      "file": "qwen2.5-3b-instruct-q4_k_m.gguf",
+      "bytes": 2104932768,
+      "sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
+      "heap": "5g",
+      "capability": "chat"
+    },
+    {
+      "id": "phi-3.5-mini",
+      "title": "Phi-3.5-mini Instruct Q4_K_M",
+      "repository": "HF",
+      "repo": "bartowski/Phi-3.5-mini-instruct-GGUF",
+      "revision": "6d70da17e749a471ccb62ade694486011a75cda3",
+      "file": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
+      "bytes": 2393232672,
+      "sha256": "e4165e3a71af97f1b4820da61079826d8752a2088e313af0c7d346796c38eff5",
+      "heap": "6g",
+      "capability": "chat"
+    },
+    {
+      "id": "mistral-7b",
+      "title": "Mistral 7B Instruct v0.1 Q4_K_M",
+      "repository": "HF",
+      "repo": "itlwas/Mistral-7B-Instruct-v0.1-Q4_K_M-GGUF",
+      "revision": "1a037a56dcd9c6ad39ff8459dec3f47f287dcaf4",
+      "file": "mistral-7b-instruct-v0.1-q4_k_m.gguf",
+      "bytes": 4368440864,
+      "sha256": "1af6bf966c4113f0cb5de7af42f38572075c9798bc16e6c72faee051bd7d6d33",
+      "heap": "9g",
+      "capability": "chat"
+    },
+    {
+      "id": "qwen3-1.7b",
+      "title": "Qwen3-1.7B Q4_K_M",
+      "repository": "HF",
+      "repo": "unsloth/Qwen3-1.7B-GGUF",
+      "revision": "d7f544eead698dbd1f15126ef60b45a1e1933222",
+      "file": "Qwen3-1.7B-Q4_K_M.gguf",
+      "bytes": 1107409472,
+      "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "heap": "4g",
+      "capability": "chat"
+    },
+    {
+      "id": "moondream2",
+      "title": "moondream2 Q5_K (vision, llamafile)",
+      "repository": "HF",
+      "repo": "cjpais/moondream2-llamafile",
+      "revision": "8abde7e79de0c3bbbfeb29827ef594f36bc5fe67",
+      "file": "moondream2-q5_k.llamafile",
+      "bytes": 1977619136,
+      "sha256": "df6cf6bc9799946435704dafdf925c65295af5aa4e48740c1bcff57856607564",
+      "heap": "4g",
+      "capability": "vision"
+    },
+    {
+      "id": "nomic-embed-text-v1.5",
+      "title": "nomic-embed-text v1.5 Q8_0 (embedding)",
+      "repository": "HF",
+      "repo": "nomic-ai/nomic-embed-text-v1.5-GGUF",
+      "revision": "0188c9bf409793f810680a5a431e7b899c46104c",
+      "file": "nomic-embed-text-v1.5.Q8_0.gguf",
+      "bytes": 146146432,
+      "sha256": "3e24342164b3d94991ba9692fdc0dd08e3fd7362e0aacc396a9a5c54a544c3b7",
+      "heap": "1g",
+      "capability": "embedding",
+      "pooling": "mean",
+      "dimensions": [
+        768,
+        512,
+        256,
+        128,
+        64
+      ],
+      "queryPrefix": "search_query: ",
+      "documentPrefix": "search_document: "
+    },
+    {
+      "id": "bge-small-en-v1.5",
+      "title": "bge-small-en v1.5 Q8_0 (embedding)",
+      "repository": "HF",
+      "repo": "CompendiumLabs/bge-small-en-v1.5-gguf",
+      "revision": "d32f8c040ea3b516330eeb75b72bcc2d3a780ab7",
+      "file": "bge-small-en-v1.5-q8_0.gguf",
+      "bytes": 36806944,
+      "sha256": "ec38e8da142596baa913124ae50550de284b6916bf59577ef2f0cb9660c2f514",
+      "heap": "1g",
+      "capability": "embedding",
+      "pooling": "cls",
+      "queryPrefix": "Represent this sentence for searching relevant passages: "
+    },
+    {
+      "id": "all-minilm-l6-v2",
+      "title": "all-MiniLM-L6-v2 Q8_0 (embedding)",
+      "repository": "HF",
+      "repo": "second-state/All-MiniLM-L6-v2-Embedding-GGUF",
+      "revision": "544f204f2eaa2d71361ffc74d6df7170285b286a",
+      "file": "all-MiniLM-L6-v2-Q8_0.gguf",
+      "bytes": 25008064,
+      "sha256": "263215c3cadd6e16740741a7624ab4cbb6c8e777688bd5331ecfbf5681c2f8ed",
+      "heap": "1g",
+      "capability": "embedding",
+      "pooling": "mean"
+    }
+  ]
 }

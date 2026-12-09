@@ -72,6 +72,7 @@ public final class ProbeMain {
 		case "ConsistencyProbe" -> new ConsistencyProbe();
 		case "GrammarProbe" -> new GrammarProbe();
 		case "ToolsProbe" -> new ToolsProbe();
+		case "EmbeddingProbe" -> new EmbeddingProbe();
 		case "ContextPolicyProbe" -> new ContextPolicyProbe();
 		case "LongPromptProbe" -> new LongPromptProbe();
 		case "CpuHotPathProbe" -> new CpuHotPathProbe();

@@ -1097,3 +1097,4 @@ Build CUDA llama-bench once:
 cmake -S ../llama.cpp -B ../llama.cpp/build-cuda -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=61 -DCMAKE_BUILD_TYPE=Release
 cmake --build ../llama.cpp/build-cuda --target llama-bench -j"$(nproc)"
 ```
+| [`20261209T114502Z-embedding-encoders`](20261209T114502Z-embedding-encoders/) | CPU embedding encoders (`/v1/embeddings`, MiniLM, bge, nomic; stacking 1 / 512 / 4096) | input t/s | [INDEX](20261209T114502Z-embedding-encoders/INDEX.md) |

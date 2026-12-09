@@ -109,6 +109,70 @@ final class SyntheticGguf {
 		return out;
 	}
 
+	/**
+	 * A tiny {@code bert} encoder (two layers, four heads, width 32, context 64, F32 random weights with biases, mean
+	 * pooling) with a small WordPiece vocabulary; words outside it read as {@code [UNK]}.
+	 */
+	static Path writeBert(Path dir) throws IOException {
+		int h = 32, heads = 4, ff = 64, layers = 2, ctx = 64;
+		List<String> tokens = new ArrayList<>(List.of("[PAD]", "[unused0]", "[UNK]", "[CLS]", "[SEP]"));
+		for (String w : List.of("hello", "world", "what", "is", "the", "capital", "of", "france", "paris", "word", ",",
+				"!", "?", ".", "and", "most", "populous", "city"))
+			tokens.add("\u2581" + w);
+		SyntheticGguf g = new SyntheticGguf();
+		g.string("general.architecture", "bert");
+		g.string("general.name", "bert synthetic");
+		g.u32("bert.block_count", layers);
+		g.u32("bert.context_length", ctx);
+		g.u32("bert.embedding_length", h);
+		g.u32("bert.feed_forward_length", ff);
+		g.u32("bert.attention.head_count", heads);
+		g.f32("bert.attention.layer_norm_epsilon", 1e-12f);
+		g.u32("bert.pooling_type", 1);
+		g.u32("tokenizer.ggml.token_type_count", 2);
+		g.string("tokenizer.ggml.model", "bert");
+		g.stringArray("tokenizer.ggml.tokens", tokens);
+		g.u32("tokenizer.ggml.padding_token_id", 0);
+		g.u32("tokenizer.ggml.unknown_token_id", 2);
+		g.u32("tokenizer.ggml.cls_token_id", 3);
+		g.u32("tokenizer.ggml.seperator_token_id", 4);
+		g.u32("tokenizer.ggml.bos_token_id", 3);
+		g.u32("tokenizer.ggml.eos_token_id", 4);
+		Random rnd = new Random(11);
+		g.tensor("token_embd.weight", rnd, h, tokens.size());
+		g.tensor("position_embd.weight", rnd, h, ctx);
+		g.tensor("token_types.weight", rnd, h, 2);
+		g.ones("token_embd_norm.weight", h);
+		g.vector("token_embd_norm.bias", rnd, h);
+		for (int l = 0; l < layers; l++) {
+			String p = "blk." + l + ".";
+			for (String w : List.of("attn_q", "attn_k", "attn_v", "attn_output")) {
+				g.tensor(p + w + ".weight", rnd, h, h);
+				g.vector(p + w + ".bias", rnd, h);
+			}
+			g.ones(p + "attn_output_norm.weight", h);
+			g.vector(p + "attn_output_norm.bias", rnd, h);
+			g.tensor(p + "ffn_up.weight", rnd, h, ff);
+			g.vector(p + "ffn_up.bias", rnd, ff);
+			g.tensor(p + "ffn_down.weight", rnd, ff, h);
+			g.vector(p + "ffn_down.bias", rnd, h);
+			g.ones(p + "layer_output_norm.weight", h);
+			g.vector(p + "layer_output_norm.bias", rnd, h);
+		}
+		Path out = dir.resolve("bert-synthetic.gguf");
+		Files.write(out, g.build());
+		return out;
+	}
+
+	private void vector(String name, Random rnd, int n) {
+		float[] v = new float[n];
+		for (int i = 0; i < n; i++)
+			v[i] = (float) (rnd.nextGaussian() * 0.05);
+		names.add(name);
+		dims.add(new long[] { n });
+		data.add(v);
+	}
+
 	private void tensor(String name, Random rnd, long cols, long rows) {
 		float[] v = new float[(int) (cols * rows)];
 		for (int i = 0; i < v.length; i++)
