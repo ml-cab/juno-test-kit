@@ -1,0 +1,53 @@
+Juno hardware validation kit 0.1.2, suite custom
+================================================
+Host     Intel Core i5-1240P
+Run      2026-12-09 16:53 to 17:05 UTC (12:03)
+Juno     4aa88ca4e642
+Verdict  4 measurements, all stable
+
+Host
+  CPU        12th Gen Intel(R) Core(TM) i5-1240P, 12 cores, 16 threads
+  Vectors    256-bit integer, 256-bit float, UseAVX 2
+  RAM        15.3 GiB
+  GPU        none reported
+  Backends   CUDA no, ROCm no
+  OS         Linux 7.0.0-44-generic, x86_64
+  Java       OpenJDK 64-Bit Server VM 25.0.5.1 (Amazon.com Inc.)
+  Power      on mains, 100%
+  JFR clock  the CPU counter, 1.0000x the operating system's
+  Other load other programs used 1.1% of the CPU, and held up to 2.1 GiB of RAM, while the probes
+             ran
+
+Measurements                                                    Result   Time
+  CPU throughput, TinyLlama, 128-token prompt                   DONE     0:58
+  CPU throughput, Qwen2.5-3B Instruct Q4_K_M, 128-token prompt  DONE     2:32
+  CPU throughput, Phi-3.5-mini Instruct Q4_K_M, 128-token       DONE     3:10
+    prompt
+  CPU throughput, Mistral 7B Instruct v0.1 Q4_K_M, 128-token    DONE     5:13
+    prompt
+
+Throughput, TinyLlama 1.1B Chat Q4_K_M
+  Backend, prompt  Prefill t/s  Generation t/s  Alloc/token  GC pause       Spread
+  CPU, 128 tokens         37.6            12.5      392 KiB      none  7.0% / 0.8%
+  Medians of 3 repetitions. Spread is prefill / generation, (max - min) / median; a reading over 15%
+  is re-run, up to twice.
+
+Throughput, Qwen2.5-3B Instruct Q4_K_M
+  Backend, prompt  Prefill t/s  Generation t/s  Alloc/token  GC pause       Spread
+  CPU, 128 tokens         13.6            4.54     1.30 MiB      none  2.2% / 1.4%
+  Medians of 3 repetitions. Spread is prefill / generation, (max - min) / median; a reading over 15%
+  is re-run, up to twice.
+
+Throughput, Phi-3.5-mini Instruct Q4_K_M
+  Backend, prompt  Prefill t/s  Generation t/s  Alloc/token  GC pause       Spread
+  CPU, 128 tokens         11.0            3.32      447 KiB      none  1.6% / 0.8%
+  Medians of 3 repetitions. Spread is prefill / generation, (max - min) / median; a reading over 15%
+  is re-run, up to twice.
+
+Throughput, Mistral 7B Instruct v0.1 Q4_K_M
+  Backend, prompt  Prefill t/s  Generation t/s  Alloc/token  GC pause       Spread
+  CPU, 128 tokens         5.89            2.21      482 KiB      none  0.8% / 0.8%
+  Medians of 3 repetitions. Spread is prefill / generation, (max - min) / median; a reading over 15%
+  is re-run, up to twice.
+
+Raw data: probes/<id>.json; logs: probes/<id>.log. Nothing was uploaded.

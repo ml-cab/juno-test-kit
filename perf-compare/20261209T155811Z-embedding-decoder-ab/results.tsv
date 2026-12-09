@@ -1,0 +1,121 @@
+side	round	run	model	metric	unit	rep1	rep2	rep3
+A	1	20261209T155811Z	tinyllama	prefill t/s	t/s	36.7893	37.4806	36.9911
+A	1	20261209T155811Z	tinyllama	generation t/s	t/s	12.5358	12.5643	12.6351
+A	1	20261209T155811Z	tinyllama	generation allocation per token in recording	B/token	452314.1250	416786.2500	397887.1250
+A	1	20261209T155811Z	tinyllama	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	1	20261209T155811Z	tinyllama	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+A	1	20261209T155811Z	qwen2.5-3b	prefill t/s	t/s	13.2987	13.6337	13.7655
+A	1	20261209T155811Z	qwen2.5-3b	generation t/s	t/s	4.5162	4.4795	4.5293
+A	1	20261209T155811Z	qwen2.5-3b	generation allocation per token in recording	B/token	1388823.3750	1365953.0000	1343687.6250
+A	1	20261209T155811Z	qwen2.5-3b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	1	20261209T155811Z	qwen2.5-3b	generation GC pause in token span	ms	0.0000	5.8122	0.0000
+A	1	20261209T155811Z	phi-3.5-mini	prefill t/s	t/s	11.0753	11.1590	11.1999
+A	1	20261209T155811Z	phi-3.5-mini	generation t/s	t/s	3.3091	3.3169	3.3183
+A	1	20261209T155811Z	phi-3.5-mini	generation allocation per token in recording	B/token	496520.5000	458218.0000	453960.2500
+A	1	20261209T155811Z	phi-3.5-mini	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	1	20261209T155811Z	phi-3.5-mini	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+A	1	20261209T155811Z	mistral-7b	prefill t/s	t/s	5.9894	5.8906	6.0009
+A	1	20261209T155811Z	mistral-7b	generation t/s	t/s	2.1938	2.1941	2.1918
+A	1	20261209T155811Z	mistral-7b	generation allocation per token in recording	B/token	537395.3750	492748.1250	492546.3750
+A	1	20261209T155811Z	mistral-7b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	1	20261209T155811Z	mistral-7b	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	1	20261209T161447Z	tinyllama	prefill t/s	t/s	36.3590	37.1668	37.9388
+B	1	20261209T161447Z	tinyllama	generation t/s	t/s	12.6593	12.5365	12.7327
+B	1	20261209T161447Z	tinyllama	generation allocation per token in recording	B/token	457687.8750	389627.5000	403975.8750
+B	1	20261209T161447Z	tinyllama	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	1	20261209T161447Z	tinyllama	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	1	20261209T161447Z	qwen2.5-3b	prefill t/s	t/s	13.5715	13.5280	13.6019
+B	1	20261209T161447Z	qwen2.5-3b	generation t/s	t/s	4.4339	4.5015	4.5046
+B	1	20261209T161447Z	qwen2.5-3b	generation allocation per token in recording	B/token	1369685.3750	1353300.7500	1368690.7500
+B	1	20261209T161447Z	qwen2.5-3b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	1	20261209T161447Z	qwen2.5-3b	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	1	20261209T161447Z	phi-3.5-mini	prefill t/s	t/s	10.8278	10.8246	11.0753
+B	1	20261209T161447Z	phi-3.5-mini	generation t/s	t/s	3.3256	3.3088	3.3103
+B	1	20261209T161447Z	phi-3.5-mini	generation allocation per token in recording	B/token	497455.3750	457702.6250	453605.7500
+B	1	20261209T161447Z	phi-3.5-mini	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	1	20261209T161447Z	phi-3.5-mini	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	1	20261209T161447Z	mistral-7b	prefill t/s	t/s	5.8753	6.0233	5.9940
+B	1	20261209T161447Z	mistral-7b	generation t/s	t/s	2.1786	2.1738	2.1712
+B	1	20261209T161447Z	mistral-7b	generation allocation per token in recording	B/token	540517.5000	489657.8750	493305.3750
+B	1	20261209T161447Z	mistral-7b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	1	20261209T161447Z	mistral-7b	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+A	2	20261209T162742Z	tinyllama	prefill t/s	t/s	35.1136	37.0216	37.0921
+A	2	20261209T162742Z	tinyllama	generation t/s	t/s	12.7776	12.5446	12.5422
+A	2	20261209T162742Z	tinyllama	generation allocation per token in recording	B/token	460666.7500	393749.8750	407386.3750
+A	2	20261209T162742Z	tinyllama	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	2	20261209T162742Z	tinyllama	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+A	2	20261209T162742Z	qwen2.5-3b	prefill t/s	t/s	13.5771	13.6470	13.7598
+A	2	20261209T162742Z	qwen2.5-3b	generation t/s	t/s	4.5090	4.5230	4.5321
+A	2	20261209T162742Z	qwen2.5-3b	generation allocation per token in recording	B/token	1390013.7500	1336831.3750	1390007.3750
+A	2	20261209T162742Z	qwen2.5-3b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	2	20261209T162742Z	qwen2.5-3b	generation GC pause in token span	ms	0.0000	0.0000	6.0107
+A	2	20261209T162742Z	phi-3.5-mini	prefill t/s	t/s	11.0859	11.0494	11.0538
+A	2	20261209T162742Z	phi-3.5-mini	generation t/s	t/s	3.2792	3.2817	3.2820
+A	2	20261209T162742Z	phi-3.5-mini	generation allocation per token in recording	B/token	496229.7500	459630.1250	452359.7500
+A	2	20261209T162742Z	phi-3.5-mini	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	2	20261209T162742Z	phi-3.5-mini	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+A	2	20261209T162742Z	mistral-7b	prefill t/s	t/s	5.8307	6.0609	6.0748
+A	2	20261209T162742Z	mistral-7b	generation t/s	t/s	2.2087	2.2016	2.2241
+A	2	20261209T162742Z	mistral-7b	generation allocation per token in recording	B/token	539932.5000	493850.7500	493693.6250
+A	2	20261209T162742Z	mistral-7b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	2	20261209T162742Z	mistral-7b	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	2	20261209T164029Z	tinyllama	prefill t/s	t/s	36.0531	37.9032	37.8640
+B	2	20261209T164029Z	tinyllama	generation t/s	t/s	12.6650	12.1762	12.6030
+B	2	20261209T164029Z	tinyllama	generation allocation per token in recording	B/token	457734.8750	410065.5000	392978.1250
+B	2	20261209T164029Z	tinyllama	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	2	20261209T164029Z	tinyllama	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	2	20261209T164029Z	qwen2.5-3b	prefill t/s	t/s	13.5216	13.5278	13.4542
+B	2	20261209T164029Z	qwen2.5-3b	generation t/s	t/s	4.3963	4.4845	4.4682
+B	2	20261209T164029Z	qwen2.5-3b	generation allocation per token in recording	B/token	1399270.6250	1333271.5000	1331529.5000
+B	2	20261209T164029Z	qwen2.5-3b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	2	20261209T164029Z	qwen2.5-3b	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	2	20261209T164029Z	phi-3.5-mini	prefill t/s	t/s	11.1444	10.9674	11.2199
+B	2	20261209T164029Z	phi-3.5-mini	generation t/s	t/s	3.3107	3.3219	3.3210
+B	2	20261209T164029Z	phi-3.5-mini	generation allocation per token in recording	B/token	496588.5000	458129.5000	453626.2500
+B	2	20261209T164029Z	phi-3.5-mini	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	2	20261209T164029Z	phi-3.5-mini	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	2	20261209T164029Z	mistral-7b	prefill t/s	t/s	5.8267	5.8517	5.3880
+B	2	20261209T164029Z	mistral-7b	generation t/s	t/s	2.1503	2.1714	2.1669
+B	2	20261209T164029Z	mistral-7b	generation allocation per token in recording	B/token	540719.3750	494896.7500	495035.5000
+B	2	20261209T164029Z	mistral-7b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	2	20261209T164029Z	mistral-7b	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+A	3	20261209T165330Z	tinyllama	prefill t/s	t/s	35.2124	37.5745	37.8601
+A	3	20261209T165330Z	tinyllama	generation t/s	t/s	12.5152	12.5127	12.6169
+A	3	20261209T165330Z	tinyllama	generation allocation per token in recording	B/token	452638.7500	389966.1250	401387.6250
+A	3	20261209T165330Z	tinyllama	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	3	20261209T165330Z	tinyllama	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+A	3	20261209T165330Z	qwen2.5-3b	prefill t/s	t/s	13.4797	13.6206	13.7774
+A	3	20261209T165330Z	qwen2.5-3b	generation t/s	t/s	4.5423	4.5369	4.4798
+A	3	20261209T165330Z	qwen2.5-3b	generation allocation per token in recording	B/token	1390448.2500	1355159.6250	1358028.7500
+A	3	20261209T165330Z	qwen2.5-3b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	3	20261209T165330Z	qwen2.5-3b	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+A	3	20261209T165330Z	phi-3.5-mini	prefill t/s	t/s	10.9013	11.0835	11.0433
+A	3	20261209T165330Z	phi-3.5-mini	generation t/s	t/s	3.3258	3.3227	3.2983
+A	3	20261209T165330Z	phi-3.5-mini	generation allocation per token in recording	B/token	490417.1250	457648.8750	452691.2500
+A	3	20261209T165330Z	phi-3.5-mini	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	3	20261209T165330Z	phi-3.5-mini	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+A	3	20261209T165330Z	mistral-7b	prefill t/s	t/s	5.8929	5.9215	5.8717
+A	3	20261209T165330Z	mistral-7b	generation t/s	t/s	2.1943	2.2106	2.2130
+A	3	20261209T165330Z	mistral-7b	generation allocation per token in recording	B/token	540460.1250	493322.6250	493024.6250
+A	3	20261209T165330Z	mistral-7b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+A	3	20261209T165330Z	mistral-7b	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	3	20261209T170623Z	tinyllama	prefill t/s	t/s	36.1761	38.2305	38.2393
+B	3	20261209T170623Z	tinyllama	generation t/s	t/s	12.3694	12.1891	12.4814
+B	3	20261209T170623Z	tinyllama	generation allocation per token in recording	B/token	452494.2500	406576.1250	415089.6250
+B	3	20261209T170623Z	tinyllama	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	3	20261209T170623Z	tinyllama	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	3	20261209T170623Z	qwen2.5-3b	prefill t/s	t/s	13.3873	13.5832	13.6220
+B	3	20261209T170623Z	qwen2.5-3b	generation t/s	t/s	4.4742	4.4890	4.5246
+B	3	20261209T170623Z	qwen2.5-3b	generation allocation per token in recording	B/token	1380185.0000	1359086.7500	1335894.6250
+B	3	20261209T170623Z	qwen2.5-3b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	3	20261209T170623Z	qwen2.5-3b	generation GC pause in token span	ms	4.7375	0.0000	0.0000
+B	3	20261209T170623Z	phi-3.5-mini	prefill t/s	t/s	10.9508	11.2426	11.2246
+B	3	20261209T170623Z	phi-3.5-mini	generation t/s	t/s	3.2479	3.2385	3.2561
+B	3	20261209T170623Z	phi-3.5-mini	generation allocation per token in recording	B/token	490529.7500	457474.1250	458343.2500
+B	3	20261209T170623Z	phi-3.5-mini	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	3	20261209T170623Z	phi-3.5-mini	generation GC pause in token span	ms	0.0000	0.0000	0.0000
+B	3	20261209T170623Z	mistral-7b	prefill t/s	t/s	5.8927	5.8844	5.9976
+B	3	20261209T170623Z	mistral-7b	generation t/s	t/s	2.2020	2.2088	2.2140
+B	3	20261209T170623Z	mistral-7b	generation allocation per token in recording	B/token	540509.3750	493304.1250	493056.1250
+B	3	20261209T170623Z	mistral-7b	prefill GC pause in token span	ms	0.0000	0.0000	0.0000
+B	3	20261209T170623Z	mistral-7b	generation GC pause in token span	ms	0.0000	0.0000	0.0000
