@@ -1,0 +1,16 @@
+Hello, world!
+The quick brown fox jumps over the lazy dog.
+What is the capital of France?
+Paris is the capital and most populous city of France.
+UPPER CASE and Mixed Case Words Should Lowercase.
+Café, naïve, résumé, façade, Ångström, über, São Paulo.
+Punctuation!!! Does it... split? (Yes) [always] {braces} "quotes" 'single' -- dashes; colons: semi;
+Numbers 3.14159, 2026-12-08, 1,000,000 and v0.1.2 are tokens too.
+東京は日本の首都です。北京是中国的首都。
+Ελληνικά, русский текст и العربية mixed with English.
+email@example.com https://ml.cab/juno-documentation/flags/ path/to/file.txt
+Supercalifragilisticexpialidocious antidisestablishmentarianism pneumonoultramicroscopicsilicovolcanoconiosis.
+#hashtag @mention $price %percent ^caret &amp *star +plus =equals ~tilde `backtick | pipe \ backslash
+search_query: how do transformers compute attention?
+search_document: Attention weighs every token against every other token in the sequence.
+Represent this sentence for searching relevant passages: distributed inference on the JVM

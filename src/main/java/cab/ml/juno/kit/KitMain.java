@@ -479,7 +479,7 @@ public final class KitMain {
 		}
 		out.println("Models:");
 		for (SupportedModel m : KitModels.all())
-			out.printf(Locale.ROOT, "  %-15s %6d MiB  %-3s %s%s%n", m.id(), m.bytes() >> 20, m.repository(),
+			out.printf(Locale.ROOT, "  %-22s %6d MiB  %-3s %s%s%n", m.id(), m.bytes() >> 20, m.repository(),
 					present.containsKey(m.id()) ? "present: " + present.get(m.id())
 							: "downloads from " + KitModels.CATALOG.checkout(m),
 					m.id().equals(KitModels.defaultModel().id()) ? "  (default)" : "");

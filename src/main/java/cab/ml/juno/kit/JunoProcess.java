@@ -101,6 +101,24 @@ final class JunoProcess implements AutoCloseable {
 	}
 
 	/** A REST server ({@code --api-port} is added), returned once {@code /v1/cluster/health} answers. */
+	/** {@link #runOnce} for another main class of the Juno jar (for example the merge tool), with no input. */
+	static Result runOnceMain(Path dir, String heap, String mainClass, List<String> args, Duration timeout)
+			throws IOException, InterruptedException {
+		Files.createDirectories(dir);
+		List<String> cmd = JvmLauncher.command(heap, false, List.of("-Djuno.byteOrder=BE"), mainClass, args);
+		Path log = dir.resolve(LOG);
+		Files.writeString(log, String.join(" ", cmd) + "\n");
+		Process p = new ProcessBuilder(cmd).directory(dir.toFile()).redirectErrorStream(true)
+				.redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile())).redirectInput(ProcessBuilder.Redirect.from(
+						new java.io.File(System.getProperty("os.name").startsWith("Windows") ? "NUL" : "/dev/null")))
+				.start();
+		if (!p.waitFor(timeout.toSeconds(), TimeUnit.SECONDS)) {
+			kill(p);
+			return new Result(-1, KitBootstrap.readText(log) + "\n[no exit after " + timeout.toSeconds() + " s]");
+		}
+		return new Result(p.exitValue(), KitBootstrap.readText(log));
+	}
+
 	static JunoProcess serve(Path dir, String heap, List<String> args, Duration timeout)
 			throws IOException, InterruptedException {
 		return serve(dir, heap, List.of(), args, timeout);
@@ -141,7 +159,8 @@ final class JunoProcess implements AutoCloseable {
 				throw new IOException("the launcher exited with code " + s.process.exitValue()
 						+ " before its API answered; last lines: " + tail(dir.resolve(LOG), 15));
 			try {
-				if (s.get("/v1/cluster/health").status() == 200)
+				// An embedding model's server has no cluster routes; its model list answers once it is ready.
+				if (s.get("/v1/cluster/health").status() == 200 || s.get("/v1/models").status() == 200)
 					return s;
 			} catch (IOException notYet) {
 				// not listening yet

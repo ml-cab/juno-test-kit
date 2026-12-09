@@ -25,9 +25,10 @@ import cab.ml.juno.player.models.SupportedModel;
 class KitModelsTest {
 
 	@Test
-	void theKitListIsTheSixModelsOfSuiteAllWithTinyLlamaAsDefault() {
+	void theKitListIsTheSixModelsOfSuiteAllAndTheThreeEmbeddingModelsWithTinyLlamaAsDefault() {
 		assertThat(KitModels.all()).extracting(SupportedModel::id).containsExactly("tinyllama-1.1b", "qwen2.5-3b",
-				"phi-3.5-mini", "mistral-7b", "qwen3-1.7b", "moondream2");
+				"phi-3.5-mini", "mistral-7b", "qwen3-1.7b", "moondream2", "nomic-embed-text-v1.5", "bge-small-en-v1.5",
+				"all-minilm-l6-v2");
 		assertThat(KitModels.defaultModel().id()).isEqualTo("tinyllama-1.1b");
 	}
 
@@ -40,7 +41,7 @@ class KitModelsTest {
 		}
 	}
 
-	/** Juno's own list is the kit's default model and its vision model, pinned identically. */
+	/** Juno's own list (default, vision and embedding models) is in the kit's list, pinned identically. */
 	@Test
 	void junosOwnListIsASubsetOfTheKitListWithTheSamePins() {
 		for (SupportedModel j : ModelCatalog.bundled().models())

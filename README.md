@@ -18,7 +18,7 @@ send the zip.
 - **JDK 25 or later.** Check with `java -version`. Any vendor's build works; `JAVA_HOME` is used when set.
 - **Maven 3.8 or later**, as `mvn` on `PATH` (`mvn.cmd` on Windows), or `MAVEN_HOME` set.
 - **Network access** to Maven Central (for the build) and huggingface.co (for the models).
-- **Disk:** 2 GiB free for the build, plus the models: 637 MiB for the `quick` suite and about 12 GiB for
+- **Disk:** 2 GiB free for the build, plus the models: 661 MiB for the `quick` suite and about 12 GiB for
   the others.
 - **Memory:** most `quick` probes need 8 GiB of RAM, and one needs 10 GiB. The larger models' probes need
   12 to 20 GiB. A probe that does not fit is listed as not runnable, with the reason, and the others still run.
@@ -84,9 +84,9 @@ confirmation prompt.
 
 | Suite | What it runs | Downloads | Time on the reference machine |
 |---|---|---|---|
-| `quick` | TinyLlama 1.1B only: CPU checks and readings, plus the GPU ones where a GPU is usable | 637 MiB | 32 to 45 min |
-| `cpu` | every CPU probe on the six models | about 12 GiB | 10.5 to 15 h |
-| `gpu` | every GPU probe on the six models | about 12 GiB | 1 to 1.5 h |
+| `quick` | TinyLlama 1.1B: CPU checks and readings, plus the GPU ones where a GPU is usable; the all-MiniLM-L6-v2 embedding probe | 661 MiB | 32 to 45 min |
+| `cpu` | every CPU probe on the kit's models, the three embedding models included | about 12 GiB | 10.5 to 15 h |
+| `gpu` | every GPU probe on the six text-generation models | about 12 GiB | 1 to 1.5 h |
 | `all` | `cpu` and `gpu` together | about 12 GiB | 11.5 to 16.5 h |
 | `custom` | the probes you name with `--probes` | the models they need | depends |
 
@@ -182,7 +182,7 @@ The kit's only network use is the Maven build and the model downloads. It upload
 
 ## Models
 
-The kit runs on its six models, listed with their pins in
+The kit runs on its nine models (six text-generation models and three embedding models), listed with their pins in
 [`models.json`](src/main/resources/cab/ml/juno/kit/models.json) and fetched by Juno's model store
 ([Model Store](https://ml.cab/juno-documentation/model-store/)). Each supported model is one file in
 a model repository; the default repository, `HF`, is the Hugging Face Hub (`https://huggingface.co`),

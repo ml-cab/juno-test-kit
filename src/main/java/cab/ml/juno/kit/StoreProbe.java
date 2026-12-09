@@ -53,7 +53,7 @@ final class StoreProbe implements KitProbe {
 
 			HttpResponse<String> list = get(http, base);
 			JsonNode data = Json.MAPPER.readTree(list.body()).path("data");
-			checks.add(new ProbeReport.Check("list", list.statusCode() == 200 && data.size() == 2
+			checks.add(new ProbeReport.Check("list", list.statusCode() == 200 && data.size() == ModelCatalog.bundled().models().size()
 					&& ModelCatalog.bundled().defaultModel().equals(Json.MAPPER.readTree(list.body()).path("default_model").asText()),
 					"HTTP " + list.statusCode() + ", " + data.size() + " models"));
 

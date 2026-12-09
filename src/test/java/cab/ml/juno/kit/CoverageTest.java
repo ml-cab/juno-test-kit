@@ -47,7 +47,7 @@ class CoverageTest {
 					.collect(Collectors.toSet());
 		}
 		assertThat(scripts).isNotEmpty();
-		assertThat(Coverage.load().problems(probes, scripts, ForwardPassHandlerLoader.supportedArchitectures()))
+		assertThat(Coverage.load().problems(probes, scripts, architectures()))
 				.isEmpty();
 	}
 
@@ -98,5 +98,12 @@ class CoverageTest {
 	private static List<String> problems(List<String> lines, Set<String> probes) {
 		List<String> all = Stream.concat(SURFACES.stream(), lines.stream()).toList();
 		return Coverage.parse(all).problems(probes, Set.of(), Set.of());
+	}
+
+	/** Every architecture Juno loads: the text-generation handlers and the embedding encoders. */
+	private static java.util.Set<String> architectures() {
+		java.util.Set<String> all = new java.util.TreeSet<>(ForwardPassHandlerLoader.supportedArchitectures());
+		all.addAll(cab.ml.juno.node.TextEncoders.supportedArchitectures());
+		return all;
 	}
 }

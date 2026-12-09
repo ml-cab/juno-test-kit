@@ -25,7 +25,7 @@ import cab.ml.juno.player.models.SupportedModel;
 
 /**
  * The kit's list of supported models, {@code models.json} beside this class: the six models the probes of
- * {@code --suite all} run on, each with the probe JVM's heap. The hashes are those of the reference host's files,
+ * {@code --suite all} run on and the three embedding models of the embedding probes, each with the probe JVM's heap. The hashes are those of the reference host's files,
  * matched against the repository's published LFS hashes, so a tester's download is byte-identical to the file the
  * reference run used. Reading the list, the model directory and downloads are Juno's ({@link ModelStore}).
  */

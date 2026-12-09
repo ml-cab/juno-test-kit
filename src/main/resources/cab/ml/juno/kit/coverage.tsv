@@ -4,20 +4,20 @@
 # script, architecture or row that does not exist, or when a catalog probe, a smoke or compare script, a
 # supported architecture or a cross-surface row has no line. A change that adds one of these adds its line here.
 
-surface:1	CPU inference	cpu.live.*, cpu.throughput.*, cpu.hot-path.*, quality.*, cpu.kernel-width, cpu.unit-tests	the integer kernels by default; the width comparison only on 256-bit integer hosts
+surface:1	CPU inference	cpu.live.*, cpu.throughput.*, cpu.hot-path.*, quality.*, cpu.kernel-width, cpu.unit-tests, embed.*	the integer kernels by default; the width comparison only on 256-bit integer hosts
 surface:2	CUDA GPU inference	gpu.live.*, gpu.throughput.*, gpu.residency.tinyllama, gpu.packed-kquant.*, gpu.kernel-timing, gpu.unit-tests
 surface:3	ROCm GPU inference	rocm.unit-tests, gpu.throughput.*, gpu.consistency.tinyllama, gpu.long-prompt.*, gpu.lora.tinyllama	the live, residency, packed K-quant and CUDA unit-test probes need CUDA; the other GPU probes run on the backend that loads
-surface:4	Static schedule	consistency.tinyllama, gpu.consistency.tinyllama, parallel.tinyllama, gpu.parallel.tinyllama, schedule.tinyllama, gpu.schedule.tinyllama, gpu.packed-kquant.tinyllama.static	the default of every other probe
-surface:5	Continuous schedule	schedule.tinyllama, gpu.schedule.tinyllama, mixed-prefill.tinyllama, gpu.mixed-prefill.tinyllama, long-prompt.*, gpu.long-prompt.*, context-policy.*, gpu.context-policy.*, gpu.packed-kquant.tinyllama.continuous
-surface:6	Single-node local mode	launcher.tinyllama, grammar.tinyllama, cpu.live.*	the default of every probe but the cluster live checks
-surface:7	Pipeline-parallel cluster	cpu.live.*, gpu.live.*	live checks 1 to 6, local forked JVMs
-surface:8	Tensor-parallel cluster	cpu.live.*, gpu.live.*	live checks 7 and 8
-surface:9	LoRA training	lora.tinyllama, gpu.lora.tinyllama	trains to the REPL's loss target
+surface:4	Static schedule	consistency.tinyllama, gpu.consistency.tinyllama, parallel.tinyllama, gpu.parallel.tinyllama, schedule.tinyllama, gpu.schedule.tinyllama, gpu.packed-kquant.tinyllama.static, embed.*	the default of every other probe
+surface:5	Continuous schedule	schedule.tinyllama, gpu.schedule.tinyllama, mixed-prefill.tinyllama, gpu.mixed-prefill.tinyllama, long-prompt.*, gpu.long-prompt.*, context-policy.*, gpu.context-policy.*, gpu.packed-kquant.tinyllama.continuous, embed.all-minilm-l6-v2
+surface:6	Single-node local mode	launcher.tinyllama, grammar.tinyllama, cpu.live.*, embed.*	the default of every probe but the cluster live checks
+surface:7	Pipeline-parallel cluster	cpu.live.*, gpu.live.*, embed.all-minilm-l6-v2	live checks 1 to 6, local forked JVMs
+surface:8	Tensor-parallel cluster	cpu.live.*, gpu.live.*, embed.all-minilm-l6-v2	live checks 7 and 8
+surface:9	LoRA training	lora.tinyllama, gpu.lora.tinyllama, embed.all-minilm-l6-v2	trains to the REPL's loss target
 surface:10	LoRA playback	lora.tinyllama, gpu.lora.tinyllama, grammar.tinyllama	the trained reply with --lora-play and from the merged GGUF; grammar with an adapter overlay
 surface:11	Vision	vision.moondream2, vision.content.moondream2, gpu.vision.moondream2	phi2 has no device path: the GPU entry checks captions and gives no readings
-surface:12	OpenAI-compatible REST surface	grammar.tinyllama, tools.qwen2.5-3b, launcher.tinyllama, context-policy.*, gpu.context-policy.*, long-prompt.*, gpu.long-prompt.*, schedule.tinyllama, gpu.schedule.tinyllama	streaming in the long-prompt and schedule probes
-surface:13	Native REST surface	consistency.tinyllama, gpu.consistency.tinyllama, store.tinyllama	POST /v1/inference under static batching; /v1/inference/stream joined and compared with the blocking answer; /v1/store/models (Juno's model store)
-surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama	juno or juno.bat local mode, juno lora --help; the kit's own CLI
+surface:12	OpenAI-compatible REST surface	grammar.tinyllama, tools.qwen2.5-3b, launcher.tinyllama, context-policy.*, gpu.context-policy.*, long-prompt.*, gpu.long-prompt.*, schedule.tinyllama, gpu.schedule.tinyllama, embed.*	streaming in the long-prompt and schedule probes
+surface:13	Native REST surface	consistency.tinyllama, gpu.consistency.tinyllama, store.tinyllama, embed.*	POST /v1/inference under static batching; /v1/inference/stream joined and compared with the blocking answer; /v1/store/models (Juno's model store)
+surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama, embed.all-minilm-l6-v2	juno or juno.bat local mode, juno lora --help; the kit's own CLI
 surface:15	JVM embedding facade	cpu.throughput.*, gpu.throughput.*, lora.tinyllama, gpu.lora.tinyllama, consistency.tinyllama, schedule.tinyllama, long-prompt.*	JunoPlayer (throughput), LoraTrainer (LoRA), JunoHttpClient (consistency, schedule, long prompt)
 
 family:llama	Llama family	cpu.live.tinyllama, gpu.live.tinyllama, cpu.live.mistral-7b, gpu.live.mistral-7b, quality.tinyllama-1.1b, quality.mistral-7b	TinyLlama 1.1B and Mistral 7B declare llama
@@ -29,6 +29,8 @@ family:phi2	Phi-2	vision.moondream2, vision.content.moondream2, gpu.vision.moond
 family:phi3	Phi-3	cpu.live.phi-3.5-mini, gpu.live.phi-3.5-mini, context-policy.*, gpu.context-policy.*, quality.phi-3.5-mini
 family:qwen3	Qwen3	cpu.live.qwen3-1.7b, gpu.live.qwen3-1.7b
 family:qwen3moe	Qwen3 mixture of experts	cpu.unit-tests, gpu.unit-tests	the handler's synthetic-model unit tests only; the one real qwen3moe file is 18.6 GB, beyond the kit's downloads
+family:bert	BERT encoders (embedding models)	embed.all-minilm-l6-v2, embed.bge-small-en-v1.5	mean and CLS pooling from the file; CPU only
+family:nomic-bert	nomic-bert encoder (embedding model)	embed.nomic-embed-text-v1.5	rotary positions, SiLU-gated feed-forward; CPU only
 
 script:compare-llama-cpp.sh	Throughput, Juno lanes	cpu.throughput.*, gpu.throughput.*	prefill at 128, 512 and 2048 prompt tokens, generation, JFR allocation and GC
 script:compare-lora.sh	LoRA training and playback	lora.tinyllama, gpu.lora.tinyllama
@@ -78,3 +80,6 @@ feature:local-cluster-lifecycle	A local cluster's forked nodes listen on loopbac
 feature:windows-launcher-parity	juno.bat and scripts/run.bat take every subcommand, flag and environment override run.sh takes and pass the same options on	cpu.unit-tests, launcher.tinyllama	the unit tests read both scripts and compare them, and hold the batch files to cmd.exe's block rule; the launcher probe runs juno.bat local mode on Windows with no [DBG] output and no registry write
 feature:session-save-restore	A session saved after its first turn over the session directory and restored in a new JVM gives the uninterrupted second turn, served from the restored KV, at f16 and q8_0 host KV	session.save-restore.*, gpu.session.save-restore.*	CPU and CUDA, TinyLlama, through the local server facade; a check (token count read back, a prefix hit on the second turn, the second turn equal token for token)
 feature:model-store	Juno's model store: Juno's own list, the shared model directory and verified.json, the /v1/store/models routes	store.tinyllama	list, the default model the kit verified seen as the same file, an unknown id refused; downloads are covered by juno-player's ModelStoreRoutesTest
+feature:embedding-models	Dedicated embedding models: /v1/embeddings against a float64 oracle, the model's own pooling, refusals of every surface that generates text	embed.*	the parity gates against the reference engine are the live tests in juno, not the kit
+feature:embedding-normalize	Unit-length /v1/embeddings vectors by default, x_juno_normalize false for the raw vector	embed.*
+feature:embedding-dimensions	dimensions on a model that publishes truncation sizes, HTTP 400 on any other size	embed.nomic-embed-text-v1.5, embed.all-minilm-l6-v2, embed.bge-small-en-v1.5

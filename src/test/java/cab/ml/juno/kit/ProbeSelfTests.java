@@ -556,4 +556,32 @@ class ProbeSelfTests {
 	private static ProbeReport.Reading reading(ProbeReport r, String name) {
 		return r.readings().stream().filter(x -> x.name().equals(name)).findFirst().orElseThrow();
 	}
+
+	@Test
+	void embeddingProbeServesAnEncoderAndRefusesItEverywhereElse(@TempDir Path dir) throws Exception {
+		Path bert = SyntheticGguf.writeBert(dir);
+		ProbeReport r = new EmbeddingProbe().run("embed.synthetic", Map.of("model", bert.toString(), "modelId",
+				"bert-synthetic", "refusals", "true", "serverHeap", "1g", "logDir", dir.toString()));
+		assertThat(r.checks()).extracting(ProbeReport.Check::name).contains(
+				"/v1/models names the model an embedding model",
+				"/v1/embeddings: one unit-length vector of the model's width per input",
+				"x_juno_normalize false returns the raw vector", "an input over the context is HTTP 400 naming the limit",
+				"a size the model does not publish is HTTP 400 naming dimensions",
+				"chat completions and /v1/inference are HTTP 400 naming the model",
+				"the embed console answers with token count and dimensions",
+				"cluster refuses the file in one ERROR: line, exit status 1",
+				"lora refuses the file in one ERROR: line, exit status 1",
+				"merge refuses the file in one ERROR: line, exit status 1");
+		// A synthetic model has no oracle: that check alone fails, closed, and names why.
+		assertThat(r.checks()).filteredOn(c -> !c.name().startsWith("vectors match")).allSatisfy(
+				c -> assertThat(c.passed()).as(c.name() + ": " + c.detail()).isTrue());
+		assertThat(r.checks()).filteredOn(c -> c.name().startsWith("vectors match")).singleElement()
+				.satisfies(c -> assertThat(c.detail()).contains("no oracle"));
+	}
+
+	@Test
+	void embeddingProbeOraclesCoverTheKitsThreeEmbeddingModels() throws Exception {
+		for (String id : List.of("nomic-embed-text-v1.5", "bge-small-en-v1.5", "all-minilm-l6-v2"))
+			assertThat(EmbeddingProbe.oracle(id)).as(id).containsKeys("c01", "c03", "c04", "c09");
+	}
 }
