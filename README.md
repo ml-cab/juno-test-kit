@@ -84,10 +84,10 @@ confirmation prompt.
 
 | Suite | What it runs | Downloads | Time on the reference machine |
 |---|---|---|---|
-| `quick` | TinyLlama 1.1B: CPU checks and readings, plus the GPU ones where a GPU is usable; the all-MiniLM-L6-v2 embedding probe | 661 MiB | 32 to 45 min |
-| `cpu` | every CPU probe on the kit's models, the three embedding models included | about 12 GiB | 10.5 to 15 h |
-| `gpu` | every GPU probe on the six text-generation models | about 12 GiB | 1 to 1.5 h |
-| `all` | `cpu` and `gpu` together | about 12 GiB | 11.5 to 16.5 h |
+| `quick` | TinyLlama 1.1B: CPU checks and readings, plus the GPU ones where a GPU is usable; the all-MiniLM-L6-v2 embedding probe | 661 MiB | 34 to 47 min |
+| `cpu` | every CPU probe on the kit's models, the three embedding models, the four Llama-3.2-1B block-format files and the nine Llama-3.2-1B IQ files (live checks) included | about 20 GiB | 14.5 to 21 h |
+| `gpu` | every GPU probe on the text-generation models, the four Llama-3.2-1B block-format files and the Llama-3.2-1B IQ4_XS and IQ4_NL files included | about 16.5 GiB | 2.5 to 3.5 h |
+| `all` | `cpu` and `gpu` together | about 20 GiB | 17 to 24 h |
 | `custom` | the probes you name with `--probes` | the models they need | depends |
 
 The reference machine is a 6-core, 12-thread workstation CPU from 2013 (no AVX2) with an 8 GiB NVIDIA GPU. Your times
@@ -182,7 +182,8 @@ The kit's only network use is the Maven build and the model downloads. It upload
 
 ## Models
 
-The kit runs on its nine models (six text-generation models and three embedding models), listed with their pins in
+The kit runs on its 22 models (five text-generation models, Llama-3.2-1B in the four 32-weight block formats and the
+nine IQ formats, the moondream2 vision model and three embedding models), listed with their pins in
 [`models.json`](src/main/resources/cab/ml/juno/kit/models.json) and fetched by Juno's model store
 ([Model Store](https://ml.cab/juno-documentation/model-store/)). Each supported model is one file in
 a model repository; the default repository, `HF`, is the Hugging Face Hub (`https://huggingface.co`),

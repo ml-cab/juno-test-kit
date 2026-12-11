@@ -25,10 +25,12 @@ import cab.ml.juno.player.models.SupportedModel;
 class KitModelsTest {
 
 	@Test
-	void theKitListIsTheSixModelsOfSuiteAllAndTheThreeEmbeddingModelsWithTinyLlamaAsDefault() {
+	void theKitListIsTheSixModelsOfSuiteAllTheBlockAndIqFormatFilesAndTheThreeEmbeddingModelsWithTinyLlamaAsDefault() {
 		assertThat(KitModels.all()).extracting(SupportedModel::id).containsExactly("tinyllama-1.1b", "qwen2.5-3b",
-				"phi-3.5-mini", "mistral-7b", "qwen3-1.7b", "moondream2", "nomic-embed-text-v1.5", "bge-small-en-v1.5",
-				"all-minilm-l6-v2");
+				"phi-3.5-mini", "mistral-7b", "qwen3-1.7b", "llama-3.2-1b-q4_0", "llama-3.2-1b-q4_1", "llama-3.2-1b-q5_0",
+				"llama-3.2-1b-q5_1", "llama-3.2-1b-iq1_s", "llama-3.2-1b-iq1_m", "llama-3.2-1b-iq2_xxs", "llama-3.2-1b-iq2_xs",
+				"llama-3.2-1b-iq2_m", "llama-3.2-1b-iq3_xxs", "llama-3.2-1b-iq3_s", "llama-3.2-1b-iq4_xs",
+				"llama-3.2-1b-iq4_nl", "moondream2", "nomic-embed-text-v1.5", "bge-small-en-v1.5", "all-minilm-l6-v2");
 		assertThat(KitModels.defaultModel().id()).isEqualTo("tinyllama-1.1b");
 	}
 

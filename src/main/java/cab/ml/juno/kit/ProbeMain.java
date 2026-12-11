@@ -80,6 +80,7 @@ public final class ProbeMain {
 		case "QualityProbe" -> new QualityProbe();
 		case "KvQualityProbe" -> new KvQualityProbe();
 		case "GpuKvQualityProbe" -> new GpuKvQualityProbe();
+		case "GpuQualityProbe" -> new GpuQualityProbe();
 		case "GpuKvPrefillProbe" -> new GpuKvPrefillProbe();
 		case "ParallelProbe" -> new ParallelProbe();
 		case "ScheduleProbe" -> new ScheduleProbe();

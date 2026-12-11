@@ -144,6 +144,25 @@ final class ProbeCatalog {
 				live("phi-3.5-mini", "Phi-3.5-mini", true, "12g", 24, 210),
 				live("mistral-7b", "Mistral 7B", true, "24g", 32, 305),
 				live("qwen3-1.7b", "Qwen3-1.7B", true, "16g", 20, 130),
+				live("llama-3.2-1b-q4_0", "Llama-3.2-1B Q4_0", false, "8g", 12, 400),
+				live("llama-3.2-1b-q4_1", "Llama-3.2-1B Q4_1", false, "8g", 12, 400),
+				live("llama-3.2-1b-q5_0", "Llama-3.2-1B Q5_0", false, "8g", 12, 420),
+				live("llama-3.2-1b-q5_1", "Llama-3.2-1B Q5_1", false, "8g", 12, 420),
+				live("llama-3.2-1b-q4_0", "Llama-3.2-1B Q4_0", true, "8g", 12, 110),
+				live("llama-3.2-1b-q4_1", "Llama-3.2-1B Q4_1", true, "8g", 12, 120),
+				live("llama-3.2-1b-q5_0", "Llama-3.2-1B Q5_0", true, "8g", 12, 120),
+				live("llama-3.2-1b-q5_1", "Llama-3.2-1B Q5_1", true, "8g", 12, 120),
+				live("llama-3.2-1b-iq1_s", "Llama-3.2-1B IQ1_S", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq1_m", "Llama-3.2-1B IQ1_M", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq2_xxs", "Llama-3.2-1B IQ2_XXS", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq2_xs", "Llama-3.2-1B IQ2_XS", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq2_m", "Llama-3.2-1B IQ2_M", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq3_xxs", "Llama-3.2-1B IQ3_XXS", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq3_s", "Llama-3.2-1B IQ3_S", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq4_xs", "Llama-3.2-1B IQ4_XS", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq4_nl", "Llama-3.2-1B IQ4_NL", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq4_xs", "Llama-3.2-1B IQ4_XS", true, "8g", 12, 120),
+				live("llama-3.2-1b-iq4_nl", "Llama-3.2-1B IQ4_NL", true, "8g", 12, 120),
 				new Probe("consistency.tinyllama",
 						"Unsupported architectures refused; static batching and sessions equal single requests, CPU",
 						ProbeKind.CHECK, QUICK_CPU, Requirements.cpu(8L << 30), List.of(tiny.id()), 95, 1,
@@ -202,6 +221,16 @@ final class ProbeCatalog {
 				quality("qwen2.5-3b", CPU, 1430, 2),
 				quality("phi-3.5-mini", CPU, 4170, 2),
 				quality("mistral-7b", CPU, 2840, 2),
+				quality("llama-3.2-1b-q4_0", CPU, 700, 2),
+				quality("llama-3.2-1b-q4_1", CPU, 700, 2),
+				quality("llama-3.2-1b-q5_0", CPU, 750, 2),
+				quality("llama-3.2-1b-q5_1", CPU, 750, 2),
+				gpuQuality("llama-3.2-1b-q4_0", 760, 2),
+				gpuQuality("llama-3.2-1b-q4_1", 760, 2),
+				gpuQuality("llama-3.2-1b-q5_0", 810, 2),
+				gpuQuality("llama-3.2-1b-q5_1", 810, 2),
+				gpuQuality("llama-3.2-1b-iq4_xs", 810, 2),
+				gpuQuality("llama-3.2-1b-iq4_nl", 810, 2),
 				kvQuality("tinyllama-1.1b", CPU, 400, 2),
 				kvQuality("qwen2.5-3b", CPU, 1300, 2),
 				kvQuality("phi-3.5-mini", CPU, 3800, 3),
@@ -312,6 +341,17 @@ final class ProbeCatalog {
 		return new Probe("quality." + modelId, "Mean NLL over 2048 tokens, integer and float-activation kernels, "
 				+ m.title(), ProbeKind.CHECK, suites, Requirements.cpu(8L << 30), List.of(modelId), cost, priority,
 				"QualityProbe", Map.of("childHeap", m.heap()), Math.max(7200, 3 * cost), "512m");
+	}
+
+	/**
+	 * Mean NLL over the quality text on one model with the handler on CUDA (weights as {@code --mmq auto} uploads
+	 * them) against the CPU float-activation kernels; {@code cost} covers both runs, most of it the CPU one.
+	 */
+	private static Probe gpuQuality(String modelId, int cost, int priority) {
+		SupportedModel m = KitModels.byId(modelId);
+		return new Probe("gpu.quality." + modelId, "Mean NLL over 2048 tokens, CUDA against the CPU float-activation "
+				+ "kernels, " + m.title(), ProbeKind.CHECK, GPU, Requirements.gpu(8L << 30), List.of(modelId), cost,
+				priority, "GpuQualityProbe", Map.of("childHeap", m.heap()), Math.max(7200, 3 * cost), "512m");
 	}
 
 	/** Mean NLL over the quality text on one model, q8_0 keys with q4_0 values against an f16 host KV, CPU. */

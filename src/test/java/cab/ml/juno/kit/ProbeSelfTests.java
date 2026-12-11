@@ -531,6 +531,22 @@ class ProbeSelfTests {
 		assertThat(r.facts()).containsEntry("kernels", "cuda");
 	}
 
+	/** The CUDA quality probe on the synthetic model: a CUDA and a CPU score of the same text, within 1.01x. Needs CUDA. */
+	@Test
+	void gpuQualityProbeScoresTheTextOnCudaAndOnTheCpu(@TempDir Path dir) throws Exception {
+		org.junit.jupiter.api.Assumptions.assumeTrue(cab.ml.juno.node.CudaAvailability.isAvailable(), "no CUDA device");
+		Path model = SyntheticGguf.write(dir);
+		ProbeReport r = new GpuQualityProbe().run("gpu.quality.synthetic",
+				Map.of("model", model.toString(), "tokens", "256", "childHeap", "1g"));
+		assertThat(r.readings()).extracting(ProbeReport.Reading::name).containsExactly("mean NLL, CUDA",
+				"mean NLL, CPU float-activation kernels", "argmax agreement, first 256 positions");
+		assertThat(r.checks()).singleElement().satisfies(c -> {
+			assertThat(c.name()).isEqualTo("CUDA NLL at most 1.01x the CPU float-activation NLL");
+			assertThat(c.passed()).as(c.detail()).isTrue();
+		});
+		assertThat(r.facts()).containsEntry("tokens", 256).containsEntry("cudaRunKernels", "cuda");
+	}
+
 	/**
 	 * The prefill probe on the synthetic model: both runs prefill on CUDA, but the q8_0 run's handler keeps an FP16
 	 * device copy (head width 16), so the probe fails with that warning instead of reading another path's time. Needs
