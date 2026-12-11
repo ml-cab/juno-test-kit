@@ -1,0 +1,1 @@
+pinned=0 threads=1 rounds=3 decode_only=1

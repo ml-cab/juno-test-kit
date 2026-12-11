@@ -1,0 +1,36 @@
+{
+  "tool": "compare-lora",
+  "run_id": "20261210T083537Z",
+  "model": "tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
+  "backend": "cpu",
+  "use_jfr": true,
+  "baseline": {
+    "git_ref": "origin/release-0.1.3",
+    "git_commit": "eb895c4",
+    "train_total_ms": 844000,
+    "train_ms_per_pass": 56266.666667,
+    "train_passes": 15,
+    "playback_tps": 0.790157,
+    "playback_latency_ms": 8859,
+    "recall_ok": true
+  },
+  "current": {
+    "git_ref": "HEAD",
+    "git_commit": "eb895c4",
+    "train_total_ms": 987000,
+    "train_ms_per_pass": 65800.000000,
+    "train_passes": 15,
+    "playback_tps": 0.685267,
+    "playback_latency_ms": 10215,
+    "recall_ok": true
+  },
+  "ratios": {
+    "train_total_ms": 1.169431279620853,
+    "train_ms_per_pass": 1.1694312796139252,
+    "playback_tps": 0.8672542292227999,
+    "playback_latency_ms": 1.1530646799864543
+  },
+  "regression_ratio_limit": 1.25,
+  "regressions": [],
+  "status": "ok"
+}

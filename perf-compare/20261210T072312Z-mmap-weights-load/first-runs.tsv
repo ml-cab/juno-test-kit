@@ -1,0 +1,7 @@
+label	jvm	cold	load_s	first_req_s	ttft_s	peak_rss_mib	peak_anon_mib	peak_file_mib	rss_ready_mib	rss_first_mib	pss_first_mib	anon_first_mib	file_first_mib
+base-cold	A	1	210.27	35.38	245.65	33837	33766	71	33803	33837	33829	33766	71
+base-warm	A	0	84.26	34.38	118.64	33845	33774	71	33803	33845	33837	33774	71
+mapped-cold	A	1	5.67	249.38	255.05	22036	3366	18670	2214	22036	22028	3366	18670
+mapped-warm	A	0	3.87	37.01	40.88	23256	4586	18670	2214	23256	23248	4586	18670
+mapped-warm	B	0	3.81	36.88	40.69	22048	3378	18670	2209	22048	12709	3378	18670
+mapped-warm	A-after-B	-	-	-	-	-	-	-	-	23255	13917	4586	18670
