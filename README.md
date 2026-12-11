@@ -217,7 +217,7 @@ backend when every probe of that backend that used it ended PASS or DONE.
 
 ## Test images
 
-The image-to-text probes send pictures kept in `scripts/performance-tests/fixtures/`.
+The image-to-text probes send pictures kept in `fixtures/`.
 
 - `family-breakfast.jpeg` (the `vision.content.moondream2` probe; scaled to 1200 pixels wide):
   "[Family Breakfast](https://stocksnap.io/photo/family-breakfast-LMR0DZI8W8)" by

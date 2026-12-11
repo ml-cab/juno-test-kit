@@ -218,6 +218,10 @@ final class ProbeCatalog {
 				gpuKvFootprint("qwen2.5-3b", 35, 2),
 				gpuKvFootprint("phi-3.5-mini", 45, 2),
 				gpuKvFootprint("mistral-7b", 60, 2),
+				mappedLoad("tinyllama-1.1b", QUICK_CPU, 4, 40, 2),
+				mappedLoad("qwen2.5-3b", CPU, 8, 90, 2),
+				mappedLoad("phi-3.5-mini", CPU, 8, 100, 2),
+				mappedLoad("mistral-7b", CPU, 14, 200, 2),
 				sessionSaveRestore("tinyllama-1.1b", CPU, 120, 2),
 				sessionSaveRestore("tinyllama-1.1b", GPU, 40, 2),
 				throughput("tinyllama-1.1b", 2048, false, CPU, 6, 465, 2),
@@ -368,6 +372,19 @@ final class ProbeCatalog {
 				"Host KV and live heap of one 2048-token request with 64 generated tokens, f16 KV, " + m.title(),
 				ProbeKind.READING, GPU, Requirements.gpu(16L << 30), List.of(modelId), cost, priority,
 				"KvFootprintProbe", Map.of("childHeap", "12g"), Math.max(3600, 3 * cost), "512m");
+	}
+
+	/**
+	 * Load time, first-token time and memory with the weights read into memory and then mapped from the file
+	 * ({@code --mmap-weights off} and {@code on}), CPU backend: a reading; different greedy tokens fail it.
+	 */
+	private static Probe mappedLoad(String modelId, Set<String> suites, int ramGiB, int cost, int priority) {
+		SupportedModel m = KitModels.byId(modelId);
+		return new Probe("cpu.mapped-load." + modelId,
+				"Load time and memory with weights read into memory and mapped from the file, CPU, " + m.title(),
+				ProbeKind.READING, suites, Requirements.cpu((long) ramGiB << 30), List.of(modelId), cost, priority,
+				"MappedLoadProbe", Map.of("childHeap", m.heap() != null ? m.heap() : "8g"), Math.max(1800, 3 * cost),
+				"512m");
 	}
 
 	/** The throughput harness's two lanes, prefill at {@code nPrompt} and generation, on one model and backend. */

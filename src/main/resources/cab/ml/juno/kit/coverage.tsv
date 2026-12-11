@@ -1,8 +1,9 @@
 # What the kit covers. One line per item, tab-separated: key, title, probes (comma-separated; a trailing * names
 # every catalog probe with that prefix), note. Keys: surface:<cross-surface row>, family:<general.architecture>,
-# script:<smoke or compare script>, feature:<name>. CoverageTest fails when an item has no probe, names a probe,
-# script, architecture or row that does not exist, or when a catalog probe, a smoke or compare script, a
-# supported architecture or a cross-surface row has no line. A change that adds one of these adds its line here.
+# script:<compare script in scripts/gate>, feature:<name>. CoverageTest fails when an item has no probe, names a
+# probe, script, architecture or row that does not exist, or when a catalog probe, a compare script, a supported
+# architecture or a cross-surface row has no line. A change that adds one of these adds its line here. A feature is
+# checked by a probe, never by a smoke script.
 
 surface:1	CPU inference	cpu.live.*, cpu.throughput.*, cpu.hot-path.*, quality.*, cpu.kernel-width, cpu.unit-tests, embed.*	the integer kernels by default; the width comparison only on 256-bit integer hosts
 surface:2	CUDA GPU inference	gpu.live.*, gpu.throughput.*, gpu.residency.tinyllama, gpu.packed-kquant.*, gpu.kernel-timing, gpu.unit-tests
@@ -39,16 +40,6 @@ script:compare-parallel.sh	Static micro-batching under load	parallel.tinyllama, 
 script:compare-prefill-batch.sh	Prefill batch size	prefill-batch.tinyllama, gpu.prefill-batch.tinyllama
 script:compare-schedule.sh	Static against continuous	schedule.tinyllama, gpu.schedule.tinyllama
 script:compare-vision.sh	Vision latency and decode	vision.moondream2, gpu.vision.moondream2
-script:smoke-consistency.sh	Batched equals single requests	consistency.tinyllama, gpu.consistency.tinyllama
-script:smoke-context-policy.sh	Context policy	context-policy.*, gpu.context-policy.*
-script:smoke-cpu-hot-path.sh	CPU hot path	cpu.hot-path.*
-script:smoke-kv-cache.sh	KV cache: shared prompts, page reclaim, session save and restore across a restart	consistency.tinyllama, schedule.tinyllama, session.save-restore.*, gpu.session.save-restore.*
-script:smoke-cpu-kernels.sh	CPU kernels against the previous build	cpu.hot-path.*	the two-build comparison is ingest's comparison of the recorded replies with the reference run's
-script:smoke-gpu-residency.sh	GPU residency	gpu.residency.tinyllama
-script:smoke-grammar.sh	Constrained decoding	grammar.tinyllama
-script:smoke-long-prompt-prefill.sh	Long-prompt prefill	long-prompt.*, gpu.long-prompt.*
-script:smoke-packed-kquant-matmul.sh	Packed K-quant matmul	gpu.packed-kquant.*
-script:smoke-tools.sh	Tool calling	tools.qwen2.5-3b
 
 feature:grammar	Constrained decoding: response_format, x_juno_grammar, the CLI grammar file	grammar.tinyllama
 feature:tools	Tool calling, and its refusal on templates without tool support	tools.qwen2.5-3b
@@ -83,3 +74,4 @@ feature:model-store	Juno's model store: Juno's own list, the shared model direct
 feature:embedding-models	Dedicated embedding models: /v1/embeddings against a float64 oracle, the model's own pooling, refusals of every surface that generates text	embed.*	the parity gates against the reference engine are the live tests in juno, not the kit
 feature:embedding-normalize	Unit-length /v1/embeddings vectors by default, x_juno_normalize false for the raw vector	embed.*
 feature:embedding-dimensions	dimensions on a model that publishes truncation sizes, HTTP 400 on any other size	embed.nomic-embed-text-v1.5, embed.all-minilm-l6-v2, embed.bge-small-en-v1.5
+feature:mmap-weights	Weights mapped from the model file (--mmap-weights on) against read into memory: load time, first token and memory per sweep model	cpu.mapped-load.*	CPU; a reading; the two loads must decode the same greedy tokens, otherwise the probe fails; memory readings on Linux only

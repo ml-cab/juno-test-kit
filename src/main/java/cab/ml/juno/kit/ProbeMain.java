@@ -67,6 +67,7 @@ public final class ProbeMain {
 		case "PackedKquantProbe" -> new PackedKquantProbe();
 		case "GpuKernelTimingProbe" -> new GpuKernelTimingProbe();
 		case "KvFootprintProbe" -> new KvFootprintProbe();
+		case "MappedLoadProbe" -> new MappedLoadProbe();
 		case "SessionProbe" -> new SessionProbe();
 		case "UnitTestsProbe" -> new UnitTestsProbe();
 		case "ConsistencyProbe" -> new ConsistencyProbe();

@@ -23,7 +23,7 @@ import java.util.List;
 import jdk.jfr.consumer.RecordedEvent;
 import jdk.jfr.consumer.RecordingFile;
 
-/** Counts one event type across JFR recordings, as the smoke scripts read it from the metrics summary. */
+/** Counts one event type across JFR recordings, as the metrics summary counts it. */
 final class JfrEvents {
 
 	static final String GRAMMAR_CONSTRAINED = "juno.GrammarConstrained";

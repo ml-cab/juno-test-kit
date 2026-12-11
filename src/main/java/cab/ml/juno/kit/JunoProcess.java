@@ -38,7 +38,7 @@ import com.fasterxml.jackson.databind.node.MissingNode;
 
 /**
  * Juno's launcher (the class the player jar starts, which {@code juno local} and {@code juno cluster} run) in
- * a child JVM with Juno's runtime flags, as the smoke scripts run it: a REST server held open on a free port,
+ * a child JVM with Juno's runtime flags, as a user runs it: a REST server held open on a free port,
  * or one console session fed a fixed input. Each runs in a directory of its own, where its log, its JFR
  * recording and its metrics land. A server is stopped by typing {@code exit} at its console, so its shutdown
  * hooks run (and its recording is written) on every OS; it is killed only if it does not stop.
@@ -77,7 +77,7 @@ final class JunoProcess implements AutoCloseable {
 		this.port = port;
 	}
 
-	/** The flags every smoke script gives the launcher for a greedy local run of {@code model}. */
+	/** The launcher flags for a greedy local run of {@code model}. */
 	static List<String> localArgs(Path model, int maxTokens) {
 		return new ArrayList<>(List.of("--model-path", model.toAbsolutePath().toString(), "--dtype", "FLOAT16", "--byteOrder", "BE",
 				"--max-tokens", String.valueOf(maxTokens), "--temperature", "0", "--top-k", "0", "--top-p", "0",

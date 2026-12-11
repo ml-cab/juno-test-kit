@@ -27,8 +27,8 @@ import cab.ml.juno.sampler.SamplingParams;
 import cab.ml.juno.tokenizer.ChatMessage;
 
 /**
- * One mode of {@link GpuResidencyProbe}, in a JVM of its own as each mode runs in its own server process in
- * the smoke script, with {@code -DJUNO_GPU_RESIDENCY} set: greedy requests in local mode (three in-process
+ * One mode of {@link GpuResidencyProbe}, in a JVM of its own, as Juno runs each residency mode in its own
+ * server process, with {@code -DJUNO_GPU_RESIDENCY} set: greedy requests in local mode (three in-process
  * nodes), the device memory this process holds after each, and the region's activation or decline notice.
  * Prints one {@code JUNO-KIT-RESIDENCY {json}} line. Arguments: {@code model requests nGen memNGen gpu}.
  */
