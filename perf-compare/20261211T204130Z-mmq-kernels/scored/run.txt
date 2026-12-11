@@ -1,0 +1,9 @@
+jar <workspace>/dist/tier04-mmq/juno-player-0.1.2-shaded.jar sha256 c9b416307cffd089
+reps 3 rounds 5 target_ms 30 threshold 0.85
+shapes 4096x4096,14336x4096,4096x14336
+types Q4_K,Q2_K,Q3_K,Q8_0,Q4_0,IQ4_NL
+gpu NVIDIA GeForce GTX 1080, 580.196.07, 1911 MHz, 5005 MHz
+20:41:30 process 1 of 3, rotation 0: gpu 708 MHz, 810 MHz, 47, 9 %, P5, governor performance, no_turbo 1, load 0.49
+20:41:48 process 2 of 3, rotation 2: gpu 1809 MHz, 5005 MHz, 65, 94 %, P0, governor performance, no_turbo 1, load 0.77
+20:42:06 process 3 of 3, rotation 4: gpu 1835 MHz, 5005 MHz, 70, 46 %, P0, governor performance, no_turbo 1, load 0.82
+20:42:24 done: gpu 1809 MHz, 5005 MHz, 75, 69 %, P0, governor performance, no_turbo 1, load 1.01

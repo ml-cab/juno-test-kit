@@ -1,0 +1,17 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+груд. 11, 2026 2:42:24 ПП cab.ml.juno.node.CudaBindings <init>
+INFO: CudaBindings ready — Panama FFI (cudart from libcudart.so.12, cublas from libcublas.so.12)
+груд. 11, 2026 2:42:24 ПП cab.ml.juno.node.CudaAvailability detect
+INFO: CUDA available — 1 device(s)
+груд. 11, 2026 2:42:24 ПП cab.ml.juno.node.CudaDriverBindings <init>
+INFO: CudaDriverBindings ready — Panama FFI (libcuda.so.1)
+груд. 11, 2026 2:42:24 ПП cab.ml.juno.node.GpuContext create
+INFO: GpuContext ready — [cuda] device 0: NVIDIA GeForce GTX 1080, 8,5 GB VRAM (shared=false)
+груд. 11, 2026 2:42:24 ПП cab.ml.juno.node.Q4KMmqKernel tryLoad
+INFO: Packed-weight MMQ kernels loaded from /cab/ml/juno/node/q4k_gemv.ptx (Q2_K, Q3_K, Q4_K, Q5_K, Q6_K, Q8_0, Q4_0, IQ4_NL)
+груд. 11, 2026 2:42:24 ПП cab.ml.juno.node.BatchedDecodeKernels tryLoad
+INFO: Decode batch kernels loaded from /cab/ml/juno/node/batched_decode.ptx
+груд. 11, 2026 2:42:24 ПП cab.ml.juno.node.KQuantGemmKernel tryLoad
+INFO: Tiled K-quant GEMM kernels loaded from /cab/ml/juno/node/kquant_gemm.ptx (Q4_K, Q5_K, Q6_K)
+груд. 11, 2026 2:42:42 ПП cab.ml.juno.node.GpuContext close
+INFO: GpuContext closed — device 0
