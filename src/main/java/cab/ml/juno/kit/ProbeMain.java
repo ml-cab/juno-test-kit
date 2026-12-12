@@ -71,6 +71,7 @@ public final class ProbeMain {
 		case "UnitTestsProbe" -> new UnitTestsProbe();
 		case "ConsistencyProbe" -> new ConsistencyProbe();
 		case "GrammarProbe" -> new GrammarProbe();
+		case "SamplingFieldsProbe" -> new SamplingFieldsProbe();
 		case "ToolsProbe" -> new ToolsProbe();
 		case "EmbeddingProbe" -> new EmbeddingProbe();
 		case "ContextPolicyProbe" -> new ContextPolicyProbe();

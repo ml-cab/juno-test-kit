@@ -1099,3 +1099,4 @@ cmake --build ../llama.cpp/build-cuda --target llama-bench -j"$(nproc)"
 ```
 | [`20261209T114502Z-embedding-encoders`](20261209T114502Z-embedding-encoders/) | CPU embedding encoders (`/v1/embeddings`, MiniLM, bge, nomic; stacking 1 / 512 / 4096) | input t/s | [INDEX](20261209T114502Z-embedding-encoders/INDEX.md) |
 | [`20261209T155811Z-embedding-decoder-ab`](20261209T155811Z-embedding-decoder-ab/) | Pinned CPU decoder A/B, v0.1.2 vs the embedding-encoder commit (four sweep models, 128-token prompt): PASS | pp / tg t/s, alloc/token | [INDEX](20261209T155811Z-embedding-decoder-ab/INDEX.md) |
+| [`20261212T005135Z-sampling-fields`](20261212T005135Z-sampling-fields/) | Pinned CPU A/B, `release-0.1.3` base vs the sampling-fields change (TinyLlama, Qwen2.5-3B, Phi-3.5-mini; Mistral 7B out of memory on this host): PASS; several choices `n = 4` vs four sequential, CPU: 0.853 | pp / tg t/s, alloc/token, wall ratio | [INDEX](20261212T005135Z-sampling-fields/INDEX.md) |

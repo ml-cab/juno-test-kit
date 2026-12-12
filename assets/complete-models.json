@@ -126,8 +126,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-core-i5-1240p",
       "backend" : "cpu",
-      "junoCommit" : "1d23eb9a5150797001034a04c68a85cc36962aab",
-      "run" : "20261209T170623Z"
+      "junoCommit" : "eb895c4241f9dc83acf6071acec9e3eb90903f27",
+      "run" : "20261212T001231Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
@@ -171,8 +171,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-core-i5-1240p",
       "backend" : "cpu",
-      "junoCommit" : "1d23eb9a5150797001034a04c68a85cc36962aab",
-      "run" : "20261209T170623Z"
+      "junoCommit" : "eb895c4241f9dc83acf6071acec9e3eb90903f27",
+      "run" : "20261212T003557Z"
     }, {
       "host" : "linux-x86_64-intel-core-i7-8550u-geforce-mx150",
       "backend" : "cpu",

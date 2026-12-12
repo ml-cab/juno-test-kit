@@ -224,6 +224,27 @@ class ProbeSelfTests {
 	}
 
 	@Test
+	void samplingFieldsProbeChecksLocalAndBothClustersAndFailsClosed(@TempDir Path dir) throws Exception {
+		Path model = SyntheticGguf.write(dir);
+		ProbeReport r = new SamplingFieldsProbe().run("sampling-fields.synthetic",
+				Map.of("model", model.toString(), "serverHeap", "1g", "logDir", dir.toString()));
+		// What a meaningless model cannot change: refusals, indexes, seed equality, usage, the stream shape.
+		assertThat(r.checks()).filteredOn(c -> !c.name().contains("(output)") && !c.name().contains("parseable"))
+				.allSatisfy(c -> assertThat(c.passed()).as(c.name() + ": " + c.detail()).isTrue());
+		for (String where : new String[] { "local", "pipeline cluster", "tensor cluster" })
+			assertThat(r.checks()).extracting(ProbeReport.Check::name).contains(
+					where + ": a logit_bias id outside the vocabulary is HTTP 400 naming logit_bias",
+					where + ": with seed s, choice i equals the single request with seed s + i",
+					where + ": streamed n = 2 carries indexes 0 and 1 and one [DONE]");
+		assertThat(r.checks()).extracting(ProbeReport.Check::name).contains(
+				"CLI: --max-choices 0 stops the launcher naming the flag",
+				"--max-choices 1: n = 2 is HTTP 400 naming --max-choices",
+				"--max-bias-entries 0: any logit_bias entry is HTTP 400");
+		assertThat(SamplingFieldsProbe.serverArgs(Path.of("m.gguf"), SamplingFieldsProbe.Mode.TENSOR))
+				.doesNotContain("--local").containsSequence("--nodes", "2").containsSequence("--pType", "tensor");
+	}
+
+	@Test
 	void toolsProbeFailsClosedWhereTheTemplateCannotCarryToolsAndOnConflictingConstraints(@TempDir Path dir)
 			throws Exception {
 		Path tiny = SyntheticGguf.write(dir);

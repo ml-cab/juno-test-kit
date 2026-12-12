@@ -1,0 +1,107 @@
+{
+  "id" : "cpu.throughput.qwen2.5-3b.128",
+  "kind" : "READING",
+  "passed" : null,
+  "checks" : [ ],
+  "readings" : [ {
+    "name" : "prefill t/s",
+    "unit" : "t/s",
+    "values" : [ 13.18358974705572, 13.463014499440899, 13.59152400266335 ],
+    "higherIsBetter" : true,
+    "scored" : true
+  }, {
+    "name" : "generation t/s",
+    "unit" : "t/s",
+    "values" : [ 4.338508859476658, 4.316422007901546, 4.347712165083362 ],
+    "higherIsBetter" : true,
+    "scored" : true
+  }, {
+    "name" : "generation allocation per token in recording",
+    "unit" : "B/token",
+    "values" : [ 1389968.875, 1357732.0, 1335419.125 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "prefill GC pause in token span",
+    "unit" : "ms",
+    "values" : [ 0.0, 0.0, 0.0 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "generation GC pause in token span",
+    "unit" : "ms",
+    "values" : [ 0.0, 0.0, 0.0 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  } ],
+  "facts" : {
+    "generateRepsWithheld" : 0,
+    "prefillReps" : [ {
+      "promptTokens" : 128,
+      "generatedTokens" : 1,
+      "latencyMs" : 10005.00035,
+      "prefillMs" : 9709.039985,
+      "decodeMs" : 290.54001,
+      "encodeMs" : 1.302794,
+      "allocBytes" : 7.5417392E7,
+      "gcPauseMs" : 0.0
+    }, {
+      "promptTokens" : 128,
+      "generatedTokens" : 1,
+      "latencyMs" : 9761.187501,
+      "prefillMs" : 9507.528942,
+      "decodeMs" : 248.385343,
+      "encodeMs" : 1.290863,
+      "allocBytes" : 7.549544E7,
+      "gcPauseMs" : 0.0
+    }, {
+      "promptTokens" : 128,
+      "generatedTokens" : 1,
+      "latencyMs" : 9671.193558,
+      "prefillMs" : 9417.634106,
+      "decodeMs" : 249.239526,
+      "encodeMs" : 0.644442,
+      "allocBytes" : 7.4437152E7,
+      "gcPauseMs" : 0.0
+    } ],
+    "generateReps" : [ {
+      "promptTokens" : 9,
+      "generatedTokens" : 64,
+      "latencyMs" : 15737.734068,
+      "prefillMs" : 816.110185,
+      "decodeMs" : 14751.612149,
+      "encodeMs" : 0.200402,
+      "allocBytes" : 8.8958008E7,
+      "gcPauseMs" : 0.0
+    }, {
+      "promptTokens" : 9,
+      "generatedTokens" : 64,
+      "latencyMs" : 15819.788385,
+      "prefillMs" : 825.052426,
+      "decodeMs" : 14827.095192,
+      "encodeMs" : 0.185696,
+      "allocBytes" : 8.6894848E7,
+      "gcPauseMs" : 0.0
+    }, {
+      "promptTokens" : 9,
+      "generatedTokens" : 64,
+      "latencyMs" : 15693.98778,
+      "prefillMs" : 808.580002,
+      "decodeMs" : 14720.385704,
+      "encodeMs" : 0.303308,
+      "allocBytes" : 8.5466824E7,
+      "gcPauseMs" : 0.0
+    } ],
+    "generatePromptTokens" : 9,
+    "prefillRepsWithheld" : 0,
+    "backend" : "cpu",
+    "prefillPromptTokens" : 128,
+    "nPrompt" : 128,
+    "model" : "qwen2.5-3b-instruct-q4_k_m.gguf",
+    "sharedPrefixHits" : 0,
+    "jfrClock" : "cpu-tsc",
+    "threads" : 16,
+    "promptParity" : true,
+    "generatedTokens" : 64
+  }
+}

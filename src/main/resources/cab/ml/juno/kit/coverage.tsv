@@ -5,19 +5,19 @@
 # supported architecture or a cross-surface row has no line. A change that adds one of these adds its line here.
 
 surface:1	CPU inference	cpu.live.*, cpu.throughput.*, cpu.hot-path.*, quality.*, cpu.kernel-width, cpu.unit-tests, embed.*	the integer kernels by default; the width comparison only on 256-bit integer hosts
-surface:2	CUDA GPU inference	gpu.live.*, gpu.throughput.*, gpu.residency.tinyllama, gpu.packed-kquant.*, gpu.kernel-timing, gpu.unit-tests
+surface:2	CUDA GPU inference	gpu.live.*, gpu.throughput.*, gpu.residency.tinyllama, gpu.packed-kquant.*, gpu.kernel-timing, gpu.unit-tests, gpu.sampling-fields.tinyllama
 surface:3	ROCm GPU inference	rocm.unit-tests, gpu.throughput.*, gpu.consistency.tinyllama, gpu.long-prompt.*, gpu.lora.tinyllama	the live, residency, packed K-quant and CUDA unit-test probes need CUDA; the other GPU probes run on the backend that loads
-surface:4	Static schedule	consistency.tinyllama, gpu.consistency.tinyllama, parallel.tinyllama, gpu.parallel.tinyllama, schedule.tinyllama, gpu.schedule.tinyllama, gpu.packed-kquant.tinyllama.static, embed.*	the default of every other probe
+surface:4	Static schedule	consistency.tinyllama, gpu.consistency.tinyllama, parallel.tinyllama, gpu.parallel.tinyllama, schedule.tinyllama, gpu.schedule.tinyllama, gpu.packed-kquant.tinyllama.static, embed.*, sampling-fields.tinyllama	the default of every other probe
 surface:5	Continuous schedule	schedule.tinyllama, gpu.schedule.tinyllama, mixed-prefill.tinyllama, gpu.mixed-prefill.tinyllama, long-prompt.*, gpu.long-prompt.*, context-policy.*, gpu.context-policy.*, gpu.packed-kquant.tinyllama.continuous, embed.all-minilm-l6-v2
-surface:6	Single-node local mode	launcher.tinyllama, grammar.tinyllama, cpu.live.*, embed.*	the default of every probe but the cluster live checks
-surface:7	Pipeline-parallel cluster	cpu.live.*, gpu.live.*, embed.all-minilm-l6-v2	live checks 1 to 6, local forked JVMs
-surface:8	Tensor-parallel cluster	cpu.live.*, gpu.live.*, embed.all-minilm-l6-v2	live checks 7 and 8
+surface:6	Single-node local mode	launcher.tinyllama, grammar.tinyllama, cpu.live.*, embed.*, sampling-fields.tinyllama	the default of every probe but the cluster live checks
+surface:7	Pipeline-parallel cluster	cpu.live.*, gpu.live.*, embed.all-minilm-l6-v2, sampling-fields.tinyllama	live checks 1 to 6, local forked JVMs
+surface:8	Tensor-parallel cluster	cpu.live.*, gpu.live.*, embed.all-minilm-l6-v2, sampling-fields.tinyllama	live checks 7 and 8
 surface:9	LoRA training	lora.tinyllama, gpu.lora.tinyllama, embed.all-minilm-l6-v2	trains to the REPL's loss target
 surface:10	LoRA playback	lora.tinyllama, gpu.lora.tinyllama, grammar.tinyllama	the trained reply with --lora-play and from the merged GGUF; grammar with an adapter overlay
 surface:11	Vision	vision.moondream2, vision.content.moondream2, gpu.vision.moondream2	phi2 has no device path: the GPU entry checks captions and gives no readings
-surface:12	OpenAI-compatible REST surface	grammar.tinyllama, tools.qwen2.5-3b, launcher.tinyllama, context-policy.*, gpu.context-policy.*, long-prompt.*, gpu.long-prompt.*, schedule.tinyllama, gpu.schedule.tinyllama, embed.*	streaming in the long-prompt and schedule probes
+surface:12	OpenAI-compatible REST surface	grammar.tinyllama, tools.qwen2.5-3b, launcher.tinyllama, context-policy.*, gpu.context-policy.*, long-prompt.*, gpu.long-prompt.*, schedule.tinyllama, gpu.schedule.tinyllama, embed.*, sampling-fields.tinyllama	streaming in the long-prompt and schedule probes
 surface:13	Native REST surface	consistency.tinyllama, gpu.consistency.tinyllama, store.tinyllama, embed.*	POST /v1/inference under static batching; /v1/inference/stream joined and compared with the blocking answer; /v1/store/models (Juno's model store)
-surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama, embed.all-minilm-l6-v2	juno or juno.bat local mode, juno lora --help; the kit's own CLI
+surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama, embed.all-minilm-l6-v2, sampling-fields.tinyllama	juno or juno.bat local mode, juno lora --help; the kit's own CLI
 surface:15	JVM embedding facade	cpu.throughput.*, gpu.throughput.*, lora.tinyllama, gpu.lora.tinyllama, consistency.tinyllama, schedule.tinyllama, long-prompt.*	JunoPlayer (throughput), LoraTrainer (LoRA), JunoHttpClient (consistency, schedule, long prompt)
 
 family:llama	Llama family	cpu.live.tinyllama, gpu.live.tinyllama, cpu.live.mistral-7b, gpu.live.mistral-7b, quality.tinyllama-1.1b, quality.mistral-7b	TinyLlama 1.1B and Mistral 7B declare llama
@@ -51,6 +51,7 @@ script:smoke-packed-kquant-matmul.sh	Packed K-quant matmul	gpu.packed-kquant.*
 script:smoke-tools.sh	Tool calling	tools.qwen2.5-3b
 
 feature:grammar	Constrained decoding: response_format, x_juno_grammar, the CLI grammar file	grammar.tinyllama
+feature:sampling-fields	OpenAI logit_bias and n: token bias, several choices, their limits and stream order	sampling-fields.tinyllama, gpu.sampling-fields.tinyllama	local, pipeline cluster and tensor cluster run the same request checks; the fan-out timing (n = 4 against four sequential requests) is the threshold reading: <= 0.95x on the CPU, <= 0.6x on the GPU
 feature:tools	Tool calling, and its refusal on templates without tool support	tools.qwen2.5-3b
 feature:vision-chunked-prefill	Vision prompts prefilled in --prefill-batch windows: the caption names what the image shows	vision.content.moondream2
 feature:context-shift	Context shift opt-in, decode-time shift and the limit error	context-policy.*, gpu.context-policy.*
