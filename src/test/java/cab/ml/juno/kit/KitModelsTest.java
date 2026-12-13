@@ -25,10 +25,10 @@ import cab.ml.juno.player.models.SupportedModel;
 class KitModelsTest {
 
 	@Test
-	void theKitListIsTheSixModelsOfSuiteAllAndTheThreeEmbeddingModelsWithTinyLlamaAsDefault() {
+	void theKitListIsTheSixModelsOfSuiteAllTheThreeEmbeddingModelsAndTheThreeRerankersWithTinyLlamaAsDefault() {
 		assertThat(KitModels.all()).extracting(SupportedModel::id).containsExactly("tinyllama-1.1b", "qwen2.5-3b",
 				"phi-3.5-mini", "mistral-7b", "qwen3-1.7b", "moondream2", "nomic-embed-text-v1.5", "bge-small-en-v1.5",
-				"all-minilm-l6-v2");
+				"all-minilm-l6-v2", "bge-reranker-base", "bge-reranker-v2-m3", "jina-reranker-v2-base-multilingual");
 		assertThat(KitModels.defaultModel().id()).isEqualTo("tinyllama-1.1b");
 	}
 
