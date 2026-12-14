@@ -226,6 +226,18 @@
       "capability": "chat"
     },
     {
+      "id": "tinyllama-1.1b-f16",
+      "title": "TinyLlama 1.1B Chat F16",
+      "repository": "HF",
+      "repo": "mradermacher/TinyLlama-1.1B-Chat-v1.0-GGUF",
+      "revision": "02cf1a73002a5217413d7ded1b5db328866e042f",
+      "file": "TinyLlama-1.1B-Chat-v1.0.f16.gguf",
+      "bytes": 2201019040,
+      "sha256": "f83b5b067440dc582f8a9c217c3a17c15234a5c7ce1899f54d3a9f0f2007245a",
+      "heap": "6g",
+      "capability": "chat"
+    },
+    {
       "id": "moondream2",
       "title": "moondream2 Q5_K (vision, llamafile)",
       "repository": "HF",

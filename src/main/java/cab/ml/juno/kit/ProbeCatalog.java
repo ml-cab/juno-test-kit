@@ -247,6 +247,11 @@ final class ProbeCatalog {
 				gpuKvFootprint("qwen2.5-3b", 35, 2),
 				gpuKvFootprint("phi-3.5-mini", 45, 2),
 				gpuKvFootprint("mistral-7b", 60, 2),
+				new Probe("quantize.tinyllama-1.1b",
+						"./juno quantize from F16 to each format it writes, mean NLL against the source, CPU, "
+								+ KitModels.byId("tinyllama-1.1b-f16").title(),
+						ProbeKind.CHECK, CPU, Requirements.cpu(12L << 30), List.of("tinyllama-1.1b-f16"), 7300, 3,
+						"QuantizeProbe", Map.of("childHeap", "6g"), 21900, "512m"),
 				mappedLoad("tinyllama-1.1b", QUICK_CPU, 4, 40, 2),
 				mappedLoad("qwen2.5-3b", CPU, 8, 90, 2),
 				mappedLoad("phi-3.5-mini", CPU, 8, 100, 2),
