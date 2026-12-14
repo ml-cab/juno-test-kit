@@ -195,6 +195,12 @@ final class ProbeCatalog {
 								+ "of each query, top_n and the REST refusals, CPU",
 						ProbeKind.CHECK, CPU, Requirements.cpu(6L << 30), List.of("jina-reranker-v2-base-multilingual"), 60,
 						2, "RerankProbe", Map.of("modelId", "jina-reranker-v2-base-multilingual"), 1200, "512m"),
+				new Probe("rerank.qwen3-reranker-0.6b",
+						"Reranker Qwen3-Reranker 0.6B (qwen3 decoder, yes/no head): scores against the oracle within 0.02 of "
+								+ "its range, the order of each query, top_n and the REST refusals, CPU",
+						ProbeKind.CHECK, CPU, Requirements.cpu(8L << 30), List.of("qwen3-reranker-0.6b"), 120, 2,
+						"RerankProbe", Map.of("modelId", "qwen3-reranker-0.6b", "serverHeap", "3g", "maxRangeShare", "0.02"),
+						1800, "512m"),
 				new Probe("context-policy.phi-3.5-mini",
 						"Context shift opt-in, decode-time shift and the limit error, both schedules, CPU", ProbeKind.CHECK,
 						CPU, Requirements.cpu(20L << 30), List.of("phi-3.5-mini"), 11250, 3, "ContextPolicyProbe",

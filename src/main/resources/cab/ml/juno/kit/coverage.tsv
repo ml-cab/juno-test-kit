@@ -27,7 +27,7 @@ family:qwen2	Qwen2 family	cpu.live.qwen2.5-3b, gpu.live.qwen2.5-3b, tools.qwen2.
 family:qwen2.5	Qwen2.5 (Llama-family handler)	cpu.live.qwen2.5-3b, gpu.live.qwen2.5-3b	no kit model declares qwen2.5; the kit's Qwen2.5-3B declares qwen2, through the same handler
 family:phi2	Phi-2	vision.moondream2, vision.content.moondream2, gpu.vision.moondream2	moondream2's text model; CPU only
 family:phi3	Phi-3	cpu.live.phi-3.5-mini, gpu.live.phi-3.5-mini, context-policy.*, gpu.context-policy.*, quality.phi-3.5-mini
-family:qwen3	Qwen3	cpu.live.qwen3-1.7b, gpu.live.qwen3-1.7b
+family:qwen3	Qwen3	cpu.live.qwen3-1.7b, gpu.live.qwen3-1.7b, rerank.qwen3-reranker-0.6b	the chat checks; Qwen3-Reranker (rank pooling, yes/no head) as a decoder reranker
 family:qwen3moe	Qwen3 mixture of experts	cpu.unit-tests, gpu.unit-tests	the handler's synthetic-model unit tests only; the one real qwen3moe file is 18.6 GB, beyond the kit's downloads
 family:bert	BERT encoders (embedding models)	embed.all-minilm-l6-v2, embed.bge-small-en-v1.5, rerank.*	mean and CLS pooling from the file; CPU only; the XLM-R rerankers (Unigram vocabulary, classification head) declare bert
 family:nomic-bert	nomic-bert encoder (embedding model)	embed.nomic-embed-text-v1.5	rotary positions, SiLU-gated feed-forward; CPU only

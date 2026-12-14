@@ -10,7 +10,11 @@ import java.util.Map;
  * Float64 oracle relevance scores for the rerankers (maintainer tool): every pair's score with {@link Bert64}, an
  * independent float64 implementation of the cross-encoder read from the same GGUF file. Families covered: {@code bert}
  * (XLM-RoBERTa rerankers: absolute positions from 0, one token type, separate or fused Q/K/V with biases, post-norm,
- * GELU in tanh form); head score = {@code cls.output . tanh(cls . x[0] + cls.bias) + cls.output.bias}.
+ * GELU in tanh form); head score = {@code cls.output . tanh(cls . x[0] + cls.bias) + cls.output.bias}; and
+ * {@code qwen3} (Qwen3-Reranker, {@link Qwen3Decoder64}): the yes-minus-no log-odds of the last token. A model mapped to
+ * no GGUF stands on its published weights instead ({@code $JUNO_ORIGINALS_DIR/<model-id>/model.safetensors} and
+ * {@code config.json}, default {@code ~/.cache/juno/originals}): gte-multilingual-reranker-base ({@link Gte64}), whose
+ * converted GGUF the reference engine does not run.
  *
  * <pre>
  * java scripts/embeddings/RerankOracle.java [--juno-copy] [--check] [model-id ...]
@@ -28,6 +32,9 @@ public final class RerankOracle {
 		MODELS.put("bge-reranker-base", "bge-reranker-base-Q8_0.gguf");
 		MODELS.put("bge-reranker-v2-m3", "bge-reranker-v2-m3-Q8_0.gguf");
 		MODELS.put("jina-reranker-v2-base-multilingual", "jina-reranker-v2-base-multilingual-Q8_0.gguf");
+		MODELS.put("qwen3-reranker-0.6b", "qwen3-reranker-0.6b-q8_0.gguf");
+		MODELS.put("gte-multilingual-reranker-base", null); // original weights: Gte64
+
 	}
 
 	public static void main(String[] args) throws Exception {
@@ -38,13 +45,30 @@ public final class RerankOracle {
 		for (String mid : wanted.isEmpty() ? List.copyOf(MODELS.keySet()) : wanted) {
 			List<String[]> rows = OracleFiles.ids(ref.resolve(mid + ".ids.tsv"));
 			List<String> lines = new ArrayList<>();
+			if (MODELS.get(mid) == null) { // the published weights and config, not a GGUF
+				Path dir = OracleFiles.originals().resolve(mid);
+				try (SafeTensors64 st = new SafeTensors64(dir.resolve("model.safetensors"))) {
+					double[] sc = new Gte64(st, dir.resolve("config.json"))
+							.scores(rows.stream().map(r -> OracleFiles.parseIds(r[1])).toList());
+					for (int i = 0; i < rows.size(); i++)
+						lines.add(rows.get(i)[0] + "\t" + OracleFiles.repr(sc[i]));
+				}
+			} else
 			try (Gguf64 g = new Gguf64(OracleFiles.models().resolve(MODELS.get(mid)))) {
-				Bert64 m = new Bert64(g);
-				if (!m.arch.equals("bert"))
-					throw new IllegalArgumentException(mid + ": architecture " + m.arch + ", this oracle covers bert");
-				List<double[][]> states = m.encode(rows.stream().map(r -> OracleFiles.parseIds(r[1])).toList());
-				for (int i = 0; i < rows.size(); i++)
-					lines.add(rows.get(i)[0] + "\t" + OracleFiles.repr(m.score(states.get(i))));
+				String arch = (String) g.meta("general.architecture");
+				List<int[]> seqs = rows.stream().map(r -> OracleFiles.parseIds(r[1])).toList();
+				if (arch.equals("qwen3")) { // decoder reranker: the yes-minus-no log-odds of the last token
+					double[] sc = new Qwen3Decoder64(g).scores(seqs);
+					for (int i = 0; i < rows.size(); i++)
+						lines.add(rows.get(i)[0] + "\t" + OracleFiles.repr(sc[i]));
+				} else {
+					Bert64 m = new Bert64(g);
+					if (!m.arch.equals("bert"))
+						throw new IllegalArgumentException(mid + ": architecture " + m.arch + ", this oracle covers bert and qwen3");
+					List<double[][]> states = m.encode(seqs);
+					for (int i = 0; i < rows.size(); i++)
+						lines.add(rows.get(i)[0] + "\t" + OracleFiles.repr(m.score(states.get(i))));
+				}
 			}
 			Path out = ref.resolve(mid + ".oracle.tsv");
 			if (check) {

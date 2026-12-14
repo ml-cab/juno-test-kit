@@ -205,6 +205,21 @@
       "run" : "20261104T043255Z"
     } ]
   }, {
+    "id" : "qwen3-reranker-0.6b",
+    "title" : "Qwen3-Reranker 0.6B Q8_0 (reranker, multilingual, decoder)",
+    "repository" : "HF",
+    "repo" : "ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF",
+    "revision" : "a02f48bb4f057028298c21fa033da2b30d7742d5",
+    "file" : "qwen3-reranker-0.6b-q8_0.gguf",
+    "bytes" : 639153184,
+    "sha256" : "22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48",
+    "tested" : [ {
+      "host" : "linux-x86_64-intel-core-i5-1240p",
+      "backend" : "cpu",
+      "junoCommit" : "eaa614ec9ee999ad05cf2f0e7d62719fb89c7bd0",
+      "run" : "20261214T204046Z"
+    } ]
+  }, {
     "id" : "tinyllama-1.1b",
     "title" : "TinyLlama 1.1B Chat Q4_K_M",
     "repository" : "HF",

@@ -31,7 +31,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * A reranker (cross-encoder) served by {@code juno local --api-port}: the model list names it a reranker,
- * {@code POST /v1/rerank} scores every fixture pair within {@link #MAX_RANGE_SHARE} of the float64 oracle's score
+ * {@code POST /v1/rerank} scores every fixture pair within {@link #MAX_RANGE_SHARE} (argument {@code maxRangeShare}: 0.02
+ * for a decoder reranker on the 8-bit CPU kernels) of the float64 oracle's score
  * range and orders the documents of each query as the oracle does, {@code top_n} keeps the best, and the
  * refusals: a blank query, an embedding field, a pair over the context (never truncated), and the routes that
  * generate text or embeddings answer HTTP 400. With {@code refusals=true} also the CLI: the rerank console, and
@@ -75,7 +76,8 @@ final class RerankProbe implements KitProbe {
 				checks.add(new ProbeReport.Check("scores match the float64 oracle", false,
 						"no oracle for model id '" + modelId + "'"));
 			} else {
-				parity(s, pairs, checks, facts);
+				parity(s, pairs, checks, facts,
+						Double.parseDouble(args.getOrDefault("maxRangeShare", String.valueOf(MAX_RANGE_SHARE))));
 				Map<String, List<Pair>> byQuery = byQuery(pairs);
 				List<Pair> group = byQuery.values().stream().filter(g -> g.size() > 1).findFirst().orElseThrow();
 				JunoProcess.Answer a = s.post("/v1/rerank", body(group.get(0).query(), group).put("top_n", 1).toString());
@@ -119,7 +121,7 @@ final class RerankProbe implements KitProbe {
 
 	/** One request per query of the fixture; every score against the oracle, and each query's order. */
 	private static void parity(JunoProcess s, List<Pair> pairs, List<ProbeReport.Check> checks,
-			Map<String, Object> facts) throws IOException, InterruptedException {
+			Map<String, Object> facts, double maxRangeShare) throws IOException, InterruptedException {
 		Map<String, Double> served = new LinkedHashMap<>();
 		boolean ordered = true;
 		String disorder = "";
@@ -151,8 +153,8 @@ final class RerankProbe implements KitProbe {
 		facts.put("scoreMs", ms);
 		facts.put("maxOracleDiff", r.worst());
 		facts.put("rangeShare", r.share());
-		checks.add(new ProbeReport.Check("every fixture pair scored within " + MAX_RANGE_SHARE
-				+ " of the oracle's score range", served.size() == expected && r.share() <= MAX_RANGE_SHARE,
+		checks.add(new ProbeReport.Check("every fixture pair scored within " + maxRangeShare
+				+ " of the oracle's score range", served.size() == expected && r.share() <= maxRangeShare,
 				String.format(Locale.ROOT, "%d of %d pairs; max |Juno - oracle| %.6f at %s = %.6f of range %.3f",
 						served.size(), expected, r.worst(), r.worstId(), r.share(), r.range())));
 		checks.add(new ProbeReport.Check("each query's documents in the oracle's order", ordered,

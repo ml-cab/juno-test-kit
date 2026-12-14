@@ -23,6 +23,12 @@ final class OracleFiles {
 		return env != null && !env.isBlank() ? Path.of(env) : Path.of(System.getProperty("user.home"), ".cache", "juno", "models");
 	}
 
+	/** Published original weights, one folder per model id: {@code $JUNO_ORIGINALS_DIR} or {@code ~/.cache/juno/originals}. */
+	static Path originals() {
+		String d = System.getenv("JUNO_ORIGINALS_DIR");
+		return d != null ? Path.of(d) : Path.of(System.getProperty("user.home"), ".cache", "juno", "originals");
+	}
+
 	static Path junoRoot() {
 		String env = System.getenv("JUNO_ROOT");
 		return env != null && !env.isBlank() ? Path.of(env) : kit().getParent().resolve("juno");
