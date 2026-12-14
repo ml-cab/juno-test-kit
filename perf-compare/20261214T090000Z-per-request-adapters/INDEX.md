@@ -1,6 +1,6 @@
 # Per-request LoRA adapters (`--lora-serve`, `x_juno_loras`): A/B and LoRA gate
 
-Host `robot`: 12th Gen Intel Core i5-1240P, 15 GiB RAM, OpenJDK 25.0.5.1, CPU only.
+Host: 12th Gen Intel Core i5-1240P, 15 GiB RAM, OpenJDK 25.0.5.1, CPU only.
 Model: TinyLlama 1.1B Chat Q4_K_M. Adapter: a rank-8 q/v adapter trained on TinyLlama (13 Q&A pairs).
 
 - **A**: the build before per-request adapters (`juno` commit `56247b11`, exported with `git archive`).
@@ -45,3 +45,7 @@ on the A export and once on B, `LC_ALL=C` (with a decimal-comma locale the scrip
 
 Final training loss 1.1795 in both (training path numerically unchanged). PASS. Files: `lora-A/`, `lora-B/`
 (per-rep JSON, JFR summaries, logs; the trained adapters are not kept).
+
+## Tools (2026-12-14)
+
+The kit carries no Python. The summaries in `scripts/ab.sh` and `scripts/abba.sh` are now `awk` and `jq`; rerun on the published `.tsv` files they print the published figures exactly. The originals are in the `juno-test-kit` git history (before 2026-12-14); the published readings above are unchanged.

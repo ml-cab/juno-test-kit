@@ -5,7 +5,7 @@
   "exit_code": 0,
   "http_code": "200",
   "model": "mistral-7b-instruct-v0.1-q4_k_m.gguf",
-  "model_path": "/home/medion/Repo/juno/models/mistral-7b-instruct-v0.1-q4_k_m.gguf",
+  "model_path": "~/Repo/juno/models/mistral-7b-instruct-v0.1-q4_k_m.gguf",
   "model_id": "mistral-7b-instruct-v0.1-q4_k_m.gguf",
   "n_gen": 1,
   "n_prompt": 512,
@@ -148,7 +148,7 @@
   "host": {
     "run_id": "20261108T224241Z",
     "timestamp_utc": "2026-11-08T22:56:08Z",
-    "hostname": "medion-Precision-T3610",
+    "hostname": "Precision-T3610",
     "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
     "mem_total": "62.7 GiB",
     "n_threads": 12,
@@ -166,9 +166,9 @@
     "clock_pin_state": "pinned: cpu governor performance (was schedutil), turbo off, gpu graphics clock locked at 1911 MHz",
     "juno_commit": "d8012b11f98f",
     "juno_tree_dirty": true,
-    "juno_jar": "/home/medion/Repo/juno/juno-player/target/juno-player-0.1.2-shaded.jar",
+    "juno_jar": "~/Repo/juno/juno-player/target/juno-player-0.1.2-shaded.jar",
     "juno_jar_sha256_16": "796de19984b3e9ae",
-    "jfr_extractor_jar": "/home/medion/Repo/juno/juno-player/target/juno-player-0.1.2-shaded.jar",
+    "jfr_extractor_jar": "~/Repo/juno/juno-player/target/juno-player-0.1.2-shaded.jar",
     "jfr_extractor_jar_sha256_16": "796de19984b3e9ae",
     "java_version": "OpenJDK Runtime Environment (build 25.0.4.1+1-1-24.04.4-Ubuntu)",
     "juno_jvm_flags": "-XX:+UseG1GC -XX:+AlwaysPreTouch -XX:+UnlockExperimentalVMOptions -XX:-UseFastUnorderedTimeStamps -Djuno.threads=12 -Djava.util.concurrent.ForkJoinPool.common.parallelism=11 -Xms=-Xmx (fixed per model)",
@@ -203,6 +203,6 @@
     "juno_use_vector": 1,
     "juno_jfr": 1,
     "jfr_duration": "30m",
-    "llama_cpp_bin": "/home/medion/Repo/llama.cpp/build-cuda/bin"
+    "llama_cpp_bin": "~/Repo/llama.cpp/build-cuda/bin"
   }
 }

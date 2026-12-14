@@ -5,7 +5,7 @@
   "exit_code": 0,
   "http_code": "200",
   "model": "mistral-7b-instruct-v0.1-q4_k_m.gguf",
-  "model_path": "/home/medion/Repo/juno/models/mistral-7b-instruct-v0.1-q4_k_m.gguf",
+  "model_path": "~/Repo/juno/models/mistral-7b-instruct-v0.1-q4_k_m.gguf",
   "model_id": "mistral-7b-instruct-v0.1-q4_k_m.gguf",
   "n_gen": 64,
   "prompt_tokens": 20,
@@ -25,7 +25,7 @@
   "use_jfr": 1,
   "jfr_duration": "30m",
   "jfr": {
-    "metrics_file": "/home/medion/Repo/juno/target/perf-compare/20260831T230258Z/mistral-7b-instruct-v0.1-q4_k_m-juno-jfr.json",
+    "metrics_file": "~/Repo/juno/target/perf-compare/20260831T230258Z/mistral-7b-instruct-v0.1-q4_k_m-juno-jfr.json",
     "jfr_file": "juno-mistral-7b-instruct-v0.1-q4_k_m-20260831-181108.jfr",
     "prompt_eval_tps": 0.8097569727877868,
     "prompt_eval_tps_source": "wall_minus_decode",
@@ -42,12 +42,12 @@
     "token_produced_tps": 0.48073106076273014,
     "token_produced_elapsed_s": 133.130569717
   },
-  "response_json": "/home/medion/Repo/juno/target/perf-compare/20260831T230258Z/mistral-7b-instruct-v0.1-q4_k_m-juno-response.json",
-  "log": "/home/medion/Repo/juno/target/perf-compare/20260831T230258Z/mistral-7b-instruct-v0.1-q4_k_m-juno.log",
+  "response_json": "~/Repo/juno/target/perf-compare/20260831T230258Z/mistral-7b-instruct-v0.1-q4_k_m-juno-response.json",
+  "log": "~/Repo/juno/target/perf-compare/20260831T230258Z/mistral-7b-instruct-v0.1-q4_k_m-juno.log",
   "host": {
     "run_id": "20260831T230258Z",
     "timestamp_utc": "2026-08-31T23:14:00Z",
-    "hostname": "medion-Precision-T3610",
+    "hostname": "Precision-T3610",
     "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
     "mem_total": "62.7 GiB",
     "n_threads": 12,
@@ -61,6 +61,6 @@
     "juno_use_vector": 0,
     "juno_jfr": 1,
     "jfr_duration": "30m",
-    "llama_cpp_bin": "/home/medion/Repo/llama.cpp-bin/llama-b9551"
+    "llama_cpp_bin": "~/Repo/llama.cpp-bin/llama-b9551"
   }
 }

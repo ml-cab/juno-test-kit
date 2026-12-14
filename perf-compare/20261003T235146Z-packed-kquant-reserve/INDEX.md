@@ -63,3 +63,7 @@ layers run on the CPU in every configuration, which dominates both figures.
 - `host-specific`: the 44 to 54 MiB the free-memory query reports with the card full, which the
   reserve now carries as a 64 MiB allowance, was measured on this card and driver with a desktop
   session.
+
+## Tools (2026-12-14)
+
+The kit carries no Python. The prompt and VRAM-summary snippets in `measure-reserve.sh` are now `awk` (same text, same fields). The originals are in the `juno-test-kit` git history (before 2026-12-14); the published readings above are unchanged.

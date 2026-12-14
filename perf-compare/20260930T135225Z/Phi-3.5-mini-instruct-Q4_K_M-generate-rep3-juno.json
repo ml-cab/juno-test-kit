@@ -5,7 +5,7 @@
   "exit_code": 0,
   "http_code": "200",
   "model": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
-  "model_path": "/home/medion/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
+  "model_path": "~/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
   "model_id": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
   "n_gen": 64,
   "n_prompt": 0,
@@ -36,7 +36,7 @@
   "jfr_scoped_to_measured_request": 1,
   "jfr_duration": "30m",
   "jfr": {
-    "metrics_file": "/home/medion/Repo/juno/target/perf-compare/20260930T135225Z/Phi-3.5-mini-instruct-Q4_K_M-generate-rep3-juno-jfr.json",
+    "metrics_file": "~/Repo/juno/target/perf-compare/20260930T135225Z/Phi-3.5-mini-instruct-Q4_K_M-generate-rep3-juno-jfr.json",
     "jfr_file": "Phi-3.5-mini-instruct-Q4_K_M-generate-rep3-measured.jfr",
     "prompt_eval_tps": 28.102732325808034,
     "prompt_eval_tps_source": "jfr_prefill_total_ms",
@@ -160,12 +160,12 @@
     "thread_park_total_ms": 15169.555726,
     "device_staging": null
   },
-  "response_json": "/home/medion/Repo/juno/target/perf-compare/20260930T135225Z/Phi-3.5-mini-instruct-Q4_K_M-generate-rep3-juno-response.json",
-  "log": "/home/medion/Repo/juno/target/perf-compare/20260930T135225Z/Phi-3.5-mini-instruct-Q4_K_M-generate-rep3-juno.log",
+  "response_json": "~/Repo/juno/target/perf-compare/20260930T135225Z/Phi-3.5-mini-instruct-Q4_K_M-generate-rep3-juno-response.json",
+  "log": "~/Repo/juno/target/perf-compare/20260930T135225Z/Phi-3.5-mini-instruct-Q4_K_M-generate-rep3-juno.log",
   "host": {
     "run_id": "20260930T135225Z",
     "timestamp_utc": "2026-09-30T14:02:47Z",
-    "hostname": "medion-Precision-T3610",
+    "hostname": "Precision-T3610",
     "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
     "mem_total": "62.7 GiB",
     "n_threads": 12,
@@ -212,6 +212,6 @@
     "juno_use_vector": 1,
     "juno_jfr": 1,
     "jfr_duration": "30m",
-    "llama_cpp_bin": "/home/medion/Repo/llama.cpp/build-cuda/bin"
+    "llama_cpp_bin": "~/Repo/llama.cpp/build-cuda/bin"
   }
 }

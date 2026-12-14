@@ -1,7 +1,7 @@
 {
   "run_id": "20260910T025804Z",
   "timestamp_utc": "2026-09-10T02:58:04Z",
-  "hostname": "medion-Precision-T3610",
+  "hostname": "Precision-T3610",
   "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
   "mem_total": "62.7 GiB",
   "n_threads": 12,
@@ -17,5 +17,5 @@
   "juno_use_vector": 0,
   "juno_jfr": 1,
   "jfr_duration": "30m",
-  "llama_cpp_bin": "/home/medion/Repo/llama.cpp/build-cuda/bin"
+  "llama_cpp_bin": "~/Repo/llama.cpp/build-cuda/bin"
 }

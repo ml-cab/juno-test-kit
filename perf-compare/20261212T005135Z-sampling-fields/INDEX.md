@@ -63,3 +63,7 @@ bytes on both sides (`byte-check-replies.jsonl`).
 
 Files: `runs/<side><round>-<model>.json` (each probe report), `results.tsv` (each round's medians), `kit/` (the
 several-choices probe's report and the kit's `SUMMARY.txt`).
+
+## Tools (2026-12-14)
+
+The kit carries no Python. `score.py` removed; the JSON one-liners in `byte-check.sh` now use `jq` (same comparison). The originals are in the `juno-test-kit` git history (before 2026-12-14); the published readings above are unchanged.

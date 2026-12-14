@@ -3,7 +3,7 @@
   "run_id": "20261214T080909Z",
   "git_ref": "HEAD",
   "git_commit": "56247b11",
-  "host": "robot",
+  "host": "i5-1240P",
   "model": "tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
   "model_path": "~/.cache/juno/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
   "adapter_path": "$SCRATCH/perf06b/lora-B/adapter-HEAD.lora",

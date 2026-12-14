@@ -12,11 +12,11 @@ for side in A B; do
   for body in '{"messages":[{"role":"user","content":"Name three colours."}],"max_tokens":40,"temperature":0}' \
               '{"messages":[{"role":"user","content":"Tell me a story."}],"max_tokens":40,"temperature":0.9,"seed":42}' ; do
     curl -s localhost:28777/v1/chat/completions -H 'Content-Type: application/json' -d "$body" \
-      | python3 -c 'import json,sys; r=json.load(sys.stdin); print(json.dumps([r["choices"], r["usage"]]))'
+      | jq -c '[.choices, .usage]'
   done > $S/byte-$side.out
   curl -s localhost:28777/v1/inference -H 'Content-Type: application/json' \
-    -d '{"modelId":"'"$(curl -s localhost:28777/v1/models | python3 -c 'import json,sys;print(json.load(sys.stdin)["data"][0]["id"])')"'","messages":[{"role":"user","content":"Name three colours."}],"sampling":{"maxTokens":40,"temperature":0}}' \
-    | python3 -c 'import json,sys; r=json.load(sys.stdin); print(json.dumps([r["text"], r["tokenCount"]]))' >> $S/byte-$side.out
+    -d '{"modelId":"'"$(curl -s localhost:28777/v1/models | jq -r '.data[0].id')"'","messages":[{"role":"user","content":"Name three colours."}],"sampling":{"maxTokens":40,"temperature":0}}' \
+    | jq -c '[.text, .tokenCount]' >> $S/byte-$side.out
   kill $pid; wait $pid 2>/dev/null
 done
 cmp $S/byte-A.out $S/byte-B.out && echo "IDENTICAL" || echo "DIFFERENT"; cat $S/byte-B.out | cut -c1-200

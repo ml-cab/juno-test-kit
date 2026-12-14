@@ -5,7 +5,7 @@
   "exit_code": 0,
   "http_code": "200",
   "model": "mistral-7b-instruct-v0.1-q4_k_m.gguf",
-  "model_path": "/home/medion/Repo/juno/models/mistral-7b-instruct-v0.1-q4_k_m.gguf",
+  "model_path": "~/Repo/juno/models/mistral-7b-instruct-v0.1-q4_k_m.gguf",
   "model_id": "mistral-7b-instruct-v0.1-q4_k_m.gguf",
   "n_gen": 1,
   "n_prompt": 128,
@@ -34,7 +34,7 @@
   "jfr_scoped_to_measured_request": 1,
   "jfr_duration": "30m",
   "jfr": {
-    "metrics_file": "/home/medion/Repo/juno/target/perf-compare/20260927T214616Z/mistral-7b-instruct-v0.1-q4_k_m-tuned-prefill-rep2-juno-jfr.json",
+    "metrics_file": "~/Repo/juno/target/perf-compare/20260927T214616Z/mistral-7b-instruct-v0.1-q4_k_m-tuned-prefill-rep2-juno-jfr.json",
     "jfr_file": "mistral-7b-instruct-v0.1-q4_k_m-tuned-prefill-rep2-measured.jfr",
     "prompt_eval_tps": 56.441975307923386,
     "prompt_eval_tps_source": "jfr_prefill_total_ms",
@@ -134,12 +134,12 @@
     "monitor_enter_total_ms": 0.0,
     "thread_park_total_ms": 6025.678998
   },
-  "response_json": "/home/medion/Repo/juno/target/perf-compare/20260927T214616Z/mistral-7b-instruct-v0.1-q4_k_m-tuned-prefill-rep2-juno-response.json",
-  "log": "/home/medion/Repo/juno/target/perf-compare/20260927T214616Z/mistral-7b-instruct-v0.1-q4_k_m-tuned-prefill-rep2-juno.log",
+  "response_json": "~/Repo/juno/target/perf-compare/20260927T214616Z/mistral-7b-instruct-v0.1-q4_k_m-tuned-prefill-rep2-juno-response.json",
+  "log": "~/Repo/juno/target/perf-compare/20260927T214616Z/mistral-7b-instruct-v0.1-q4_k_m-tuned-prefill-rep2-juno.log",
   "host": {
     "run_id": "20260927T214616Z",
     "timestamp_utc": "2026-09-27T22:02:48Z",
-    "hostname": "medion-Precision-T3610",
+    "hostname": "Precision-T3610",
     "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
     "mem_total": "62.7 GiB",
     "n_threads": 12,
@@ -174,6 +174,6 @@
     "juno_use_vector": 1,
     "juno_jfr": 1,
     "jfr_duration": "30m",
-    "llama_cpp_bin": "/home/medion/Repo/llama.cpp/build-cuda/bin"
+    "llama_cpp_bin": "~/Repo/llama.cpp/build-cuda/bin"
   }
 }

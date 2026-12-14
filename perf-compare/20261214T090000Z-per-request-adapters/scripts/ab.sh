@@ -18,8 +18,8 @@ stop() { ps -eo pid,args | grep -E "api-port $PORT|sleep 3600" | grep -v grep | 
 # one request: 128 new tokens; prints completion_tokens and seconds
 req() { local t0=$(date +%s.%N); local n=$(curl -s localhost:$PORT/v1/chat/completions -H 'Content-Type: application/json' \
   -d "{\"model\":\"tinyllama\",\"temperature\":0,\"max_tokens\":128,\"min_tokens\":128,\"messages\":[{\"role\":\"user\",\"content\":\"Write a long story about a lighthouse keeper.\"}]$1}" \
-  | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["usage"]["completion_tokens"])'); local t1=$(date +%s.%N)
-  python3 -I -c "print('%s\t%.4f' % ('$n', $t1-$t0))"; }
+  | jq -r '.usage.completion_tokens'); local t1=$(date +%s.%N)
+  awk -v n="$n" -v a="$t0" -v b="$t1" 'BEGIN { printf "%s\t%.4f\n", n, b - a }'; }
 run() { # label jar loras-json-per-request... ; server args after --
   local label=$1 jar=$2; shift 2; local sels=(); while [[ $1 != -- ]]; do sels+=("$1"); shift; done; shift
   start "$jar" "$@" || { echo "start failed $label"; tail -3 $S/perf06b/server.log; return; }
@@ -35,14 +35,14 @@ for rep in 1 2 3; do
   run B-play    $B_JAR "$NONE" -- --lora-play $L
   run B-serve-alt $B_JAR "$BILL" "$OTH" "$HALF" -- --lora-serve billing=$L,other=$S/perf06b/other.lora
 done
-python3 -I - "$OUT" <<'PY'
-import sys, statistics as st
-rows={}
-for line in open(sys.argv[1]):
-    lab,rep,n,sec=line.split('\t'); rows.setdefault(lab,[]).append(int(n)/float(sec))
-med={k:st.median(v) for k,v in rows.items()}
-for k,v in rows.items(): print(f"{k:12s} median {med[k]:.2f} t/s  min {min(v):.2f}  max {max(v):.2f}  n={len(v)}  spread {(max(v)-min(v))/med[k]*100:.1f}%")
-print(f"gate 2a plain  B/A = {med['B-plain']/med['A-plain']:.3f}  (>= 0.98)")
-print(f"gate 2b play   B/A = {med['B-play']/med['A-play']:.3f}  (>= 0.98)")
-print(f"gate 3  serve-alt / B-play = {med['B-serve-alt']/med['B-play']:.3f}  (>= 0.95)")
-PY
+# t/s per request = tokens / seconds; median (mean of the middle two for an even count), min, max per label
+rates() { LC_ALL=C awk -F'\t' -v l="$2" '$1 == l { print $3 / $4 }' "$1" | LC_ALL=C sort -g; }
+stats() { rates "$1" "$2" | LC_ALL=C awk -v l="$2" -v f="$3" '{ v[NR] = $1 } END {
+  med = NR % 2 ? v[(NR + 1) / 2] : (v[NR / 2] + v[NR / 2 + 1]) / 2
+  if (f == "med") { printf "%.6f", med; exit }
+  printf "%-12s median %.2f t/s  min %.2f  max %.2f  n=%d  spread %.1f%%\n", l, med, v[1], v[NR], NR, (v[NR] - v[1]) / med * 100 }'; }
+ratio() { LC_ALL=C awk -v b="$(stats "$1" "$2" med)" -v a="$(stats "$1" "$3" med)" -v t="$4" 'BEGIN { printf t, b / a }'; }
+for lab in $(cut -f1 "$OUT" | sort -u); do stats "$OUT" "$lab"; done
+ratio "$OUT" B-plain A-plain 'gate 2a plain  B/A = %.3f  (>= 0.98)\n'
+ratio "$OUT" B-play A-play 'gate 2b play   B/A = %.3f  (>= 0.98)\n'
+ratio "$OUT" B-serve-alt B-play 'gate 3  serve-alt / B-play = %.3f  (>= 0.95)\n'

@@ -122,5 +122,5 @@
 }
 [0m
 [0;32m  ✔ Metrics written → target/metrics/metrics.json[0m
-[2m  JFR file         → /home/medion/Repo/juno/juno-tinyllama-1.1b-chat-v1.0.Q4_K_M-20260915-230113.jfr[0m
+[2m  JFR file         → ~/Repo/juno/juno-tinyllama-1.1b-chat-v1.0.Q4_K_M-20260915-230113.jfr[0m
 

@@ -3,7 +3,7 @@
   "run_id": "20261112T055230Z",
   "git_ref": "HEAD",
   "git_commit": "6ad5c728",
-  "host": "medion-Precision-T3610",
+  "host": "Precision-T3610",
   "model": "tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
   "model_path": "<repo>/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
   "adapter_path": "<scratch>/ab/lora-cpu-candidate-1/adapter-HEAD.lora",

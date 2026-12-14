@@ -1,6 +1,6 @@
 # llama.cpp vs Juno — local compare
 
-Baselines on **medion-Precision-T3610** · **Intel Xeon E5-1650 v2** (12 threads) · **62.7 GiB RAM** · **NVIDIA GeForce GTX 1080 (8 GiB)**.
+Baselines on **Precision-T3610** · **Intel Xeon E5-1650 v2** (12 threads) · **62.7 GiB RAM** · **NVIDIA GeForce GTX 1080 (8 GiB)**.
 
 Workload for both backends: `n_prompt=128`, `n_gen=64`, `reps=1`, temperature 0, Juno `--vector 0` (scalar).
 
@@ -1101,3 +1101,4 @@ cmake --build ../llama.cpp/build-cuda --target llama-bench -j"$(nproc)"
 | [`20261209T155811Z-embedding-decoder-ab`](20261209T155811Z-embedding-decoder-ab/) | Pinned CPU decoder A/B, v0.1.2 vs the embedding-encoder commit (four sweep models, 128-token prompt): PASS | pp / tg t/s, alloc/token | [INDEX](20261209T155811Z-embedding-decoder-ab/INDEX.md) |
 | [`20261212T005135Z-sampling-fields`](20261212T005135Z-sampling-fields/) | Pinned CPU A/B, `release-0.1.3` base vs the sampling-fields change (TinyLlama, Qwen2.5-3B, Phi-3.5-mini; Mistral 7B out of memory on this host): PASS; several choices `n = 4` vs four sequential, CPU: 0.853 | pp / tg t/s, alloc/token, wall ratio | [INDEX](20261212T005135Z-sampling-fields/INDEX.md) |
 | [`20261214T090000Z-per-request-adapters`](20261214T090000Z-per-request-adapters/) | Pinned CPU A/B, per-request LoRA adapters (`--lora-serve`, `x_juno_loras`; TinyLlama): plain and `--lora-play` decode >= 0.98x, alternating selections >= 0.95x of one fixed adapter; `compare-lora.sh` A/B: PASS | decode t/s, train ms, playback t/s | [INDEX](20261214T090000Z-per-request-adapters/INDEX.md) |
+| [`20261214T151727Z-rerank`](20261214T151727Z-rerank/) | Rerank gate (bge-reranker-base, 20 pairs, 5351 tokens, warm rounds <= 6 s: PASS 5.40-5.51 s) and `/v1/rerank` throughput vs the reference engine (0.75x-0.88x, reported) | gate s, input t/s | [INDEX](20261214T151727Z-rerank/INDEX.md) |
