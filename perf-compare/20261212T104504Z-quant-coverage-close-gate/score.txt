@@ -1,0 +1,78 @@
+Gate: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate
+  side A: /home/medion/Repo/dist/mmap-baseline/juno-player-0.1.2-shaded.jar (sha256 4ac439802924c810)
+  side B-off: /home/medion/Repo/dist/tier04-close/juno-player-0.1.2-shaded.jar (sha256 b56812dcdd56f105), flags: --mmap-weights off
+  side B-on: /home/medion/Repo/dist/tier04-close/juno-player-0.1.2-shaded.jar (sha256 b56812dcdd56f105), flags: --mmap-weights on
+
+== gpu lane: medians of 3 rounds, baseline A
+-- B-off against A
+model            pp_base   pp_side      x   tg_base  tg_side      x   alloc_base  alloc_side      x  gc_base gc_side
+tinyllama-1.1b-chat-v1.0.Q4_K_M   3102.56   3194.19  1.030    162.50   166.23  1.023       395393      433043  1.095     0.0    0.0
+qwen2.5-3b-instruct-q4_k_m   1266.03   1275.63  1.008     62.05    62.39  1.005      1384209     1352269  0.977     0.0    0.0
+Phi-3.5-mini-instruct-Q4_K_M    903.47    919.18  1.017     58.71    58.22  0.992       415419      427784  1.030     0.0    0.0
+mistral-7b-instruct-v0.1-q4_k_m    566.06    551.71  0.975     39.44    39.58  1.004       536501      556809  1.038     0.0    0.0
+  B-off against the reference tool, same runs (reported, not gated): model pp_x tg_x
+    tinyllama-1.1b-chat-v1.0.Q4_K_M 0.784 0.882
+    qwen2.5-3b-instruct-q4_k_m 0.860 0.931
+    Phi-3.5-mini-instruct-Q4_K_M 0.795 1.012
+    mistral-7b-instruct-v0.1-q4_k_m 0.833 1.104
+  B-off greedy output against A, round by round (reported, not gated):
+    tinyllama-1.1b-chat-v1.0.Q4_K_M: equal in 3 of 3 rounds
+    qwen2.5-3b-instruct-q4_k_m: equal in 3 of 3 rounds
+    Phi-3.5-mini-instruct-Q4_K_M: equal in 3 of 3 rounds
+    mistral-7b-instruct-v0.1-q4_k_m: equal in 3 of 3 rounds
+-- B-on against A
+model            pp_base   pp_side      x   tg_base  tg_side      x   alloc_base  alloc_side      x  gc_base gc_side
+tinyllama-1.1b-chat-v1.0.Q4_K_M   3102.56   3192.92  1.029    162.50   166.02  1.022       395393      381053  0.964     0.0    0.0
+qwen2.5-3b-instruct-q4_k_m   1266.03   1243.56  0.982     62.05    62.31  1.004      1384209     1367945  0.988     0.0    0.0
+Phi-3.5-mini-instruct-Q4_K_M    903.47    901.64  0.998     58.71    57.91  0.986       415419      436500  1.051     0.0    0.0
+mistral-7b-instruct-v0.1-q4_k_m    566.06    561.10  0.991     39.44    39.40  0.999       536501      549499  1.024     0.0    0.0
+  B-on against the reference tool, same runs (reported, not gated): model pp_x tg_x
+    tinyllama-1.1b-chat-v1.0.Q4_K_M 0.788 0.896
+    qwen2.5-3b-instruct-q4_k_m 0.834 0.931
+    Phi-3.5-mini-instruct-Q4_K_M 0.781 1.005
+    mistral-7b-instruct-v0.1-q4_k_m 0.847 1.099
+  B-on greedy output against A, round by round (reported, not gated):
+    tinyllama-1.1b-chat-v1.0.Q4_K_M: equal in 3 of 3 rounds
+    qwen2.5-3b-instruct-q4_k_m: equal in 3 of 3 rounds
+    Phi-3.5-mini-instruct-Q4_K_M: equal in 3 of 3 rounds
+    mistral-7b-instruct-v0.1-q4_k_m: equal in 3 of 3 rounds
+
+== cpu lane: medians of 3 rounds, baseline A
+-- B-off against A
+model            pp_base   pp_side      x   tg_base  tg_side      x   alloc_base  alloc_side      x  gc_base gc_side
+tinyllama-1.1b-chat-v1.0.Q4_K_M     35.10     36.51  1.040     12.13    11.16  0.920       297667      304664  1.024     0.0    0.0
+  FAIL: tinyllama-1.1b-chat-v1.0.Q4_K_M B-off generation below 0.95x (0.920)
+qwen2.5-3b-instruct-q4_k_m     12.51     13.06  1.044      4.32     3.97  0.919      1290342     1269424  0.984     0.0    0.0
+  FAIL: qwen2.5-3b-instruct-q4_k_m B-off generation below 0.95x (0.919)
+Phi-3.5-mini-instruct-Q4_K_M     10.08     10.42  1.034      3.10     3.07  0.990       353091      352021  0.997     0.0    0.0
+mistral-7b-instruct-v0.1-q4_k_m      5.08      5.54  1.091      2.17     2.08  0.961       345228      347366  1.006     0.0    0.0
+  B-off against the reference tool, same runs (reported, not gated): model pp_x tg_x
+    tinyllama-1.1b-chat-v1.0.Q4_K_M 0.482 0.269
+    qwen2.5-3b-instruct-q4_k_m 0.474 0.300
+    Phi-3.5-mini-instruct-Q4_K_M 0.535 0.271
+    mistral-7b-instruct-v0.1-q4_k_m 0.469 0.322
+  B-off greedy output against A, round by round (reported, not gated):
+    tinyllama-1.1b-chat-v1.0.Q4_K_M: equal in 3 of 3 rounds
+    qwen2.5-3b-instruct-q4_k_m: equal in 3 of 3 rounds
+    Phi-3.5-mini-instruct-Q4_K_M: equal in 3 of 3 rounds
+    mistral-7b-instruct-v0.1-q4_k_m: equal in 3 of 3 rounds
+-- B-on against A
+model            pp_base   pp_side      x   tg_base  tg_side      x   alloc_base  alloc_side      x  gc_base gc_side
+tinyllama-1.1b-chat-v1.0.Q4_K_M     35.10     36.24  1.032     12.13    11.22  0.925       297667      307027  1.031     0.0    0.0
+  FAIL: tinyllama-1.1b-chat-v1.0.Q4_K_M B-on generation below 0.95x (0.925)
+qwen2.5-3b-instruct-q4_k_m     12.51     13.05  1.043      4.32     3.94  0.912      1290342     1276321  0.989     0.0    0.0
+  FAIL: qwen2.5-3b-instruct-q4_k_m B-on generation below 0.95x (0.912)
+Phi-3.5-mini-instruct-Q4_K_M     10.08     10.49  1.041      3.10     3.11  1.000       353091      347005  0.983     0.0    0.0
+mistral-7b-instruct-v0.1-q4_k_m      5.08      5.59  1.100      2.17     2.10  0.970       345228      342737  0.993     0.0    0.0
+  B-on against the reference tool, same runs (reported, not gated): model pp_x tg_x
+    tinyllama-1.1b-chat-v1.0.Q4_K_M 0.474 0.278
+    qwen2.5-3b-instruct-q4_k_m 0.479 0.303
+    Phi-3.5-mini-instruct-Q4_K_M 0.543 0.274
+    mistral-7b-instruct-v0.1-q4_k_m 0.474 0.324
+  B-on greedy output against A, round by round (reported, not gated):
+    tinyllama-1.1b-chat-v1.0.Q4_K_M: equal in 3 of 3 rounds
+    qwen2.5-3b-instruct-q4_k_m: equal in 3 of 3 rounds
+    Phi-3.5-mini-instruct-Q4_K_M: equal in 3 of 3 rounds
+    mistral-7b-instruct-v0.1-q4_k_m: equal in 3 of 3 rounds
+
+GATES MISSED (see the FAIL lines)
