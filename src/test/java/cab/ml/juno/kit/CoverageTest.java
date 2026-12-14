@@ -32,7 +32,7 @@ import cab.ml.juno.node.ForwardPassHandlerLoader;
 
 class CoverageTest {
 
-	private static final Path SCRIPTS = Path.of("scripts", "performance-tests");
+	private static final Path SCRIPTS = Path.of("scripts", "gate");
 
 	/** Every cross-surface row, so the fixtures below name none as missing unless they mean to. */
 	private static final List<String> SURFACES = IntStream.rangeClosed(1, Coverage.SURFACE_ROWS)
@@ -43,7 +43,7 @@ class CoverageTest {
 		Set<String> probes = ProbeCatalog.all().stream().map(Probe::id).collect(Collectors.toSet());
 		Set<String> scripts;
 		try (Stream<Path> s = Files.list(SCRIPTS)) {
-			scripts = s.map(p -> p.getFileName().toString()).filter(Coverage::isSmokeOrCompareScript)
+			scripts = s.map(p -> p.getFileName().toString()).filter(Coverage::isCompareScript)
 					.collect(Collectors.toSet());
 		}
 		assertThat(scripts).isNotEmpty();
@@ -59,18 +59,18 @@ class CoverageTest {
 
 	@Test
 	void aProbeScriptOrArchitectureThatDoesNotExistIsAProblem() {
-		assertThat(problems(List.of("feature:x\tX\ta, gone", "script:smoke-gone.sh\tGone\ta",
+		assertThat(problems(List.of("feature:x\tX\ta, gone", "script:compare-gone.sh\tGone\ta",
 				"family:gone\tGone\ta", "surface:16\tNo such row\ta", "colour:red\tRed\ta"), Set.of("a")))
 				.containsExactlyInAnyOrder("feature:x: names gone, which is not a catalog probe",
-						"script:smoke-gone.sh: no such smoke or compare script", "family:gone: no such architecture",
+						"script:compare-gone.sh: no such compare script", "family:gone: no such architecture",
 						"surface:16: no such cross-surface row", "colour:red: unknown kind");
 	}
 
 	@Test
 	void aProbeScriptArchitectureOrCrossSurfaceRowWithNoLineIsAProblem() {
 		Coverage c = Coverage.parse(List.of("feature:x\tX\ta"));
-		assertThat(c.problems(Set.of("a", "b"), Set.of("smoke-new.sh"), Set.of("llama"))).contains("probe b: covers no line",
-				"script smoke-new.sh: no line", "architecture llama: no line", "cross-surface row 1: no line",
+		assertThat(c.problems(Set.of("a", "b"), Set.of("compare-new.sh"), Set.of("llama"))).contains("probe b: covers no line",
+				"script compare-new.sh: no line", "architecture llama: no line", "cross-surface row 1: no line",
 				"cross-surface row 15: no line");
 	}
 
@@ -88,11 +88,11 @@ class CoverageTest {
 	}
 
 	@Test
-	void onlySmokeAndCompareScriptsAreScripts() {
-		assertThat(Coverage.isSmokeOrCompareScript("smoke-grammar.sh")).isTrue();
-		assertThat(Coverage.isSmokeOrCompareScript("compare-lora.sh")).isTrue();
-		assertThat(Coverage.isSmokeOrCompareScript("perf-lib.sh")).isFalse();
-		assertThat(Coverage.isSmokeOrCompareScript("smoke-notes.md")).isFalse();
+	void onlyCompareScriptsAreScripts() {
+		assertThat(Coverage.isCompareScript("compare-lora.sh")).isTrue();
+		assertThat(Coverage.isCompareScript("run-gate.sh")).isFalse();
+		assertThat(Coverage.isCompareScript("smoke-grammar.sh")).isFalse();
+		assertThat(Coverage.isCompareScript("compare-notes.md")).isFalse();
 	}
 
 	private static List<String> problems(List<String> lines, Set<String> probes) {

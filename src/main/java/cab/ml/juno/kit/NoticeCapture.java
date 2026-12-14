@@ -25,8 +25,8 @@ import java.util.logging.Logger;
 
 /**
  * Collects the engine's log messages in-process. Juno reports which device paths it took (the resident
- * decode region, the tiled K-quant kernel, the packed weights) only as log lines, which the smoke scripts
- * grep; a probe reads the same lines here.
+ * decode region, the tiled K-quant kernel, the packed weights) only as log lines; a
+ * probe reads those lines here.
  */
 final class NoticeCapture extends Handler implements AutoCloseable {
 

@@ -491,6 +491,32 @@ class ProbeSelfTests {
 		assertThat(r.facts()).containsEntry("tokens", 256);
 	}
 
+	/**
+	 * The synthetic model's F32 weights quantized through the command's entry point: Q8_0 loads and stays within its
+	 * bound (a meaningless model, but 8-bit noise moves its NLL far less than any bound); an IQ type is refused by the
+	 * command, and that refusal fails its check with the command's own message.
+	 */
+	@Test
+	void quantizeProbeRunsTheCommandScoresEachOutputAndFailsARefusedType(@TempDir Path dir) throws Exception {
+		Path model = SyntheticGguf.write(dir);
+		ProbeReport r = new QuantizeProbe().run("quantize.synthetic", Map.of("model", model.toString(), "tokens", "64",
+				"types", "Q8_0,IQ4_NL", "childHeap", "1g"));
+		assertThat(r.kind()).isEqualTo(ProbeKind.CHECK);
+		assertThat(r.checks()).hasSize(2);
+		assertThat(r.checks().get(0).name()).startsWith("Q8_0: quantize exits 0, the output loads, mean NLL at most ");
+		assertThat(r.checks().get(0).passed()).as(r.checks().get(0).detail()).isTrue();
+		assertThat(r.checks().get(1).passed()).isFalse();
+		assertThat(r.checks().get(1).detail()).contains("quantize exited 1")
+				.contains("IQ4_NL is read by Juno but quantize cannot write it");
+		assertThat(r.passed()).isFalse();
+		assertThat(r.readings()).extracting(ProbeReport.Reading::name).containsExactly("mean NLL, source",
+				"mean NLL, Q8_0");
+		assertThat(r.facts()).containsKeys("Q8_0.bytes", "Q8_0.quantizeSeconds", "Q8_0.scoreSeconds");
+		assertThat(QuantizeProbe.BOUNDS.keySet()).containsExactly("Q8_0", "Q6_K", "Q5_1", "Q5_K", "Q5_0", "Q4_1",
+				"Q4_K", "Q4_0", "Q3_K", "Q2_K");
+		assertThat(QuantizeProbe.BOUNDS.values()).allSatisfy(b -> assertThat(b).isPositive());
+	}
+
 	@Test
 	void kvQualityProbeScoresTheTextWithAnF16AndAQ8_0KeysQ4_0ValuesHostKv(@TempDir Path dir) throws Exception {
 		Path model = SyntheticGguf.write(dir);
@@ -529,6 +555,22 @@ class ProbeSelfTests {
 		assertThat(r.checks().get(1).passed()).isFalse();
 		assertThat(r.checks().get(1).detail()).contains("head width 16");
 		assertThat(r.facts()).containsEntry("kernels", "cuda");
+	}
+
+	/** The CUDA quality probe on the synthetic model: a CUDA and a CPU score of the same text, within 1.01x. Needs CUDA. */
+	@Test
+	void gpuQualityProbeScoresTheTextOnCudaAndOnTheCpu(@TempDir Path dir) throws Exception {
+		org.junit.jupiter.api.Assumptions.assumeTrue(cab.ml.juno.node.CudaAvailability.isAvailable(), "no CUDA device");
+		Path model = SyntheticGguf.write(dir);
+		ProbeReport r = new GpuQualityProbe().run("gpu.quality.synthetic",
+				Map.of("model", model.toString(), "tokens", "256", "childHeap", "1g"));
+		assertThat(r.readings()).extracting(ProbeReport.Reading::name).containsExactly("mean NLL, CUDA",
+				"mean NLL, CPU float-activation kernels", "argmax agreement, first 256 positions");
+		assertThat(r.checks()).singleElement().satisfies(c -> {
+			assertThat(c.name()).isEqualTo("CUDA NLL at most 1.01x the CPU float-activation NLL");
+			assertThat(c.passed()).as(c.detail()).isTrue();
+		});
+		assertThat(r.facts()).containsEntry("tokens", 256).containsEntry("cudaRunKernels", "cuda");
 	}
 
 	/**
