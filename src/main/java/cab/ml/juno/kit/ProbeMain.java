@@ -74,6 +74,7 @@ public final class ProbeMain {
 		case "SamplingFieldsProbe" -> new SamplingFieldsProbe();
 		case "ToolsProbe" -> new ToolsProbe();
 		case "EmbeddingProbe" -> new EmbeddingProbe();
+		case "RerankProbe" -> new RerankProbe();
 		case "ContextPolicyProbe" -> new ContextPolicyProbe();
 		case "LongPromptProbe" -> new LongPromptProbe();
 		case "CpuHotPathProbe" -> new CpuHotPathProbe();

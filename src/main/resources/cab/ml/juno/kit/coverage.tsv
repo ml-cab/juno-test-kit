@@ -4,20 +4,20 @@
 # script, architecture or row that does not exist, or when a catalog probe, a smoke or compare script, a
 # supported architecture or a cross-surface row has no line. A change that adds one of these adds its line here.
 
-surface:1	CPU inference	cpu.live.*, cpu.throughput.*, cpu.hot-path.*, quality.*, cpu.kernel-width, cpu.unit-tests, embed.*	the integer kernels by default; the width comparison only on 256-bit integer hosts
+surface:1	CPU inference	cpu.live.*, cpu.throughput.*, cpu.hot-path.*, quality.*, cpu.kernel-width, cpu.unit-tests, embed.*, rerank.*	the integer kernels by default; the width comparison only on 256-bit integer hosts
 surface:2	CUDA GPU inference	gpu.live.*, gpu.throughput.*, gpu.residency.tinyllama, gpu.packed-kquant.*, gpu.kernel-timing, gpu.unit-tests, gpu.sampling-fields.tinyllama
 surface:3	ROCm GPU inference	rocm.unit-tests, gpu.throughput.*, gpu.consistency.tinyllama, gpu.long-prompt.*, gpu.lora.tinyllama	the live, residency, packed K-quant and CUDA unit-test probes need CUDA; the other GPU probes run on the backend that loads
-surface:4	Static schedule	consistency.tinyllama, gpu.consistency.tinyllama, parallel.tinyllama, gpu.parallel.tinyllama, schedule.tinyllama, gpu.schedule.tinyllama, gpu.packed-kquant.tinyllama.static, embed.*, sampling-fields.tinyllama	the default of every other probe
+surface:4	Static schedule	consistency.tinyllama, gpu.consistency.tinyllama, parallel.tinyllama, gpu.parallel.tinyllama, schedule.tinyllama, gpu.schedule.tinyllama, gpu.packed-kquant.tinyllama.static, embed.*, sampling-fields.tinyllama, rerank.*	the default of every other probe; rerankers score outside the scheduler, like the embedding models
 surface:5	Continuous schedule	schedule.tinyllama, gpu.schedule.tinyllama, mixed-prefill.tinyllama, gpu.mixed-prefill.tinyllama, long-prompt.*, gpu.long-prompt.*, context-policy.*, gpu.context-policy.*, gpu.packed-kquant.tinyllama.continuous, embed.all-minilm-l6-v2
-surface:6	Single-node local mode	launcher.tinyllama, grammar.tinyllama, cpu.live.*, embed.*, sampling-fields.tinyllama	the default of every probe but the cluster live checks
-surface:7	Pipeline-parallel cluster	cpu.live.*, gpu.live.*, embed.all-minilm-l6-v2, sampling-fields.tinyllama	live checks 1 to 6, local forked JVMs
+surface:6	Single-node local mode	launcher.tinyllama, grammar.tinyllama, cpu.live.*, embed.*, sampling-fields.tinyllama, rerank.*	the default of every probe but the cluster live checks
+surface:7	Pipeline-parallel cluster	cpu.live.*, gpu.live.*, embed.all-minilm-l6-v2, sampling-fields.tinyllama, rerank.bge-reranker-base	live checks 1 to 6, local forked JVMs; a reranker is refused at cluster launch
 surface:8	Tensor-parallel cluster	cpu.live.*, gpu.live.*, embed.all-minilm-l6-v2, sampling-fields.tinyllama	live checks 7 and 8
-surface:9	LoRA training	lora.tinyllama, gpu.lora.tinyllama, embed.all-minilm-l6-v2	trains to the REPL's loss target
-surface:10	LoRA playback	lora.tinyllama, gpu.lora.tinyllama, grammar.tinyllama	the trained reply with --lora-play and from the merged GGUF; grammar with an adapter overlay
+surface:9	LoRA training	lora.tinyllama, gpu.lora.tinyllama, embed.all-minilm-l6-v2, rerank.bge-reranker-base	trains to the REPL's loss target; the adapter profile (all-MiniLM) in lora.tinyllama; a reranker is refused by the LoRA command
+surface:10	LoRA playback	lora.tinyllama, gpu.lora.tinyllama, grammar.tinyllama	the trained reply with --lora-play and from the merged GGUF; grammar with an adapter overlay; --lora-serve with x_juno_loras in lora.tinyllama
 surface:11	Vision	vision.moondream2, vision.content.moondream2, gpu.vision.moondream2	phi2 has no device path: the GPU entry checks captions and gives no readings
-surface:12	OpenAI-compatible REST surface	grammar.tinyllama, tools.qwen2.5-3b, launcher.tinyllama, context-policy.*, gpu.context-policy.*, long-prompt.*, gpu.long-prompt.*, schedule.tinyllama, gpu.schedule.tinyllama, embed.*, sampling-fields.tinyllama	streaming in the long-prompt and schedule probes
-surface:13	Native REST surface	consistency.tinyllama, gpu.consistency.tinyllama, store.tinyllama, embed.*	POST /v1/inference under static batching; /v1/inference/stream joined and compared with the blocking answer; /v1/store/models (Juno's model store)
-surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama, embed.all-minilm-l6-v2, sampling-fields.tinyllama	juno or juno.bat local mode, juno lora --help; the kit's own CLI
+surface:12	OpenAI-compatible REST surface	grammar.tinyllama, tools.qwen2.5-3b, launcher.tinyllama, context-policy.*, gpu.context-policy.*, long-prompt.*, gpu.long-prompt.*, schedule.tinyllama, gpu.schedule.tinyllama, embed.*, sampling-fields.tinyllama, rerank.*	streaming in the long-prompt and schedule probes; POST /v1/rerank
+surface:13	Native REST surface	consistency.tinyllama, gpu.consistency.tinyllama, store.tinyllama, embed.*, rerank.*	POST /v1/inference under static batching; /v1/inference/stream joined and compared with the blocking answer; /v1/store/models (Juno's model store); /v1/inference on a reranker is HTTP 400 MODEL_IS_RERANK_ONLY
+surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama, embed.all-minilm-l6-v2, sampling-fields.tinyllama, rerank.bge-reranker-base	juno or juno.bat local mode, juno lora --help; the kit's own CLI; the rerank console; cluster, lora and merge refuse a reranker
 surface:15	JVM embedding facade	cpu.throughput.*, gpu.throughput.*, lora.tinyllama, gpu.lora.tinyllama, consistency.tinyllama, schedule.tinyllama, long-prompt.*	JunoPlayer (throughput), LoraTrainer (LoRA), JunoHttpClient (consistency, schedule, long prompt)
 
 family:llama	Llama family	cpu.live.tinyllama, gpu.live.tinyllama, cpu.live.mistral-7b, gpu.live.mistral-7b, quality.tinyllama-1.1b, quality.mistral-7b	TinyLlama 1.1B and Mistral 7B declare llama
@@ -29,15 +29,12 @@ family:phi2	Phi-2	vision.moondream2, vision.content.moondream2, gpu.vision.moond
 family:phi3	Phi-3	cpu.live.phi-3.5-mini, gpu.live.phi-3.5-mini, context-policy.*, gpu.context-policy.*, quality.phi-3.5-mini
 family:qwen3	Qwen3	cpu.live.qwen3-1.7b, gpu.live.qwen3-1.7b
 family:qwen3moe	Qwen3 mixture of experts	cpu.unit-tests, gpu.unit-tests	the handler's synthetic-model unit tests only; the one real qwen3moe file is 18.6 GB, beyond the kit's downloads
-family:bert	BERT encoders (embedding models)	embed.all-minilm-l6-v2, embed.bge-small-en-v1.5	mean and CLS pooling from the file; CPU only
+family:bert	BERT encoders (embedding models)	embed.all-minilm-l6-v2, embed.bge-small-en-v1.5, rerank.*	mean and CLS pooling from the file; CPU only; the XLM-R rerankers (Unigram vocabulary, classification head) declare bert
 family:nomic-bert	nomic-bert encoder (embedding model)	embed.nomic-embed-text-v1.5	rotary positions, SiLU-gated feed-forward; CPU only
 
 script:compare-llama-cpp.sh	Throughput, Juno lanes	cpu.throughput.*, gpu.throughput.*	prefill at 128, 512 and 2048 prompt tokens, generation, JFR allocation and GC
 script:compare-lora.sh	LoRA training and playback	lora.tinyllama, gpu.lora.tinyllama
-script:compare-mixed-prefill.sh	Mixed prefill	mixed-prefill.tinyllama, gpu.mixed-prefill.tinyllama
 script:compare-parallel.sh	Static micro-batching under load	parallel.tinyllama, gpu.parallel.tinyllama
-script:compare-prefill-batch.sh	Prefill batch size	prefill-batch.tinyllama, gpu.prefill-batch.tinyllama
-script:compare-schedule.sh	Static against continuous	schedule.tinyllama, gpu.schedule.tinyllama
 script:compare-vision.sh	Vision latency and decode	vision.moondream2, gpu.vision.moondream2
 script:smoke-consistency.sh	Batched equals single requests	consistency.tinyllama, gpu.consistency.tinyllama
 script:smoke-context-policy.sh	Context policy	context-policy.*, gpu.context-policy.*
@@ -45,10 +42,6 @@ script:smoke-cpu-hot-path.sh	CPU hot path	cpu.hot-path.*
 script:smoke-kv-cache.sh	KV cache: shared prompts, page reclaim, session save and restore across a restart	consistency.tinyllama, schedule.tinyllama, session.save-restore.*, gpu.session.save-restore.*
 script:smoke-cpu-kernels.sh	CPU kernels against the previous build	cpu.hot-path.*	the two-build comparison is ingest's comparison of the recorded replies with the reference run's
 script:smoke-gpu-residency.sh	GPU residency	gpu.residency.tinyllama
-script:smoke-grammar.sh	Constrained decoding	grammar.tinyllama
-script:smoke-long-prompt-prefill.sh	Long-prompt prefill	long-prompt.*, gpu.long-prompt.*
-script:smoke-packed-kquant-matmul.sh	Packed K-quant matmul	gpu.packed-kquant.*
-script:smoke-tools.sh	Tool calling	tools.qwen2.5-3b
 
 feature:grammar	Constrained decoding: response_format, x_juno_grammar, the CLI grammar file	grammar.tinyllama
 feature:sampling-fields	OpenAI logit_bias and n: token bias, several choices, their limits and stream order	sampling-fields.tinyllama, gpu.sampling-fields.tinyllama	local, pipeline cluster and tensor cluster run the same request checks; the fan-out timing (n = 4 against four sequential requests) is the threshold reading: <= 0.95x on the CPU, <= 0.6x on the GPU
@@ -84,3 +77,7 @@ feature:model-store	Juno's model store: Juno's own list, the shared model direct
 feature:embedding-models	Dedicated embedding models: /v1/embeddings against a float64 oracle, the model's own pooling, refusals of every surface that generates text	embed.*	the parity gates against the reference engine are the live tests in juno, not the kit
 feature:embedding-normalize	Unit-length /v1/embeddings vectors by default, x_juno_normalize false for the raw vector	embed.*
 feature:embedding-dimensions	dimensions on a model that publishes truncation sizes, HTTP 400 on any other size	embed.nomic-embed-text-v1.5, embed.all-minilm-l6-v2, embed.bge-small-en-v1.5
+feature:rerank	POST /v1/rerank against a float64 oracle: each pair within 0.001 of the score range, each query's order, top_n	rerank.*	the parity gates against the reference engine are the live tests in juno, not the kit
+feature:rerank-refusals	A reranker refused where it cannot serve: blank query, embedding fields, a pair over the context, chat, embeddings and native inference, cluster, LoRA training and merge	rerank.*	the CLI refusals in rerank.bge-reranker-base
+feature:lora-profile	The adapter profile written with training: the encoder named and the trained examples counted	lora.tinyllama	an all-MiniLM profile of the name-recall adapter
+feature:lora-serve	Adapters picked per request: --lora-serve with x_juno_loras answers as --lora-play, the base model without it, HTTP 400 for an adapter not served	lora.tinyllama

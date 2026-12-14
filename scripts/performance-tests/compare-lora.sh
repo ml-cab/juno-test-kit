@@ -18,6 +18,9 @@
 #   LORA_PERF_REGRESSION_RATIO  train regression limit (default 1.25)
 
 set -euo pipefail
+# Numbers are written with a decimal point whatever the host's locale: awk printf under a decimal-comma
+# locale writes 0,96, which jq rejects as JSON.
+export LC_ALL=C
 
 PERF_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${PERF_SCRIPTS}/perf-paths.sh"

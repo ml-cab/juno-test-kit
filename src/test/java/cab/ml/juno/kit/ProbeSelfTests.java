@@ -432,6 +432,31 @@ class ProbeSelfTests {
 	}
 
 	/**
+	 * The same scenario with an embedding model profiling the adapter and a {@code --lora-serve} server. A random
+	 * model's adapter barely moves its reply, so only that the selection equals {@code --lora-play}, the profile and
+	 * the refusal are asserted, not that the base model answers differently.
+	 */
+	@Test
+	void loraProbeProfilesTheAdapterAndServesItPerRequest(@TempDir Path dir) throws Exception {
+		Path model = SyntheticGguf.write(dir);
+		Path bert = SyntheticGguf.writeBert(dir);
+		Map<String, String> args = new java.util.HashMap<>(Map.of("model", model.toString(), "lossTarget", "100",
+				"maxIters", "2", "maxTokens", "8", "serverHeap", "1g", "logDir", dir.toString()));
+		args.put("profileModel", "bert-synthetic");
+		args.put("model.bert-synthetic", bert.toString());
+		args.put("serve", "true");
+		ProbeReport r = new LoraProbe().run("lora.synthetic", args);
+		Map<String, ProbeReport.Check> byName = new java.util.LinkedHashMap<>();
+		r.checks().forEach(c -> byName.put(c.name(), c));
+		for (String name : List.of("the adapter profile names the encoder and holds the trained example",
+				"--lora-serve: x_juno_loras naming the adapter answers as --lora-play",
+				"--lora-serve: an adapter the server does not serve is HTTP 400"))
+			assertThat(byName.get(name)).as(name).isNotNull()
+					.satisfies(c -> assertThat(c.passed()).as(c.name() + ": " + c.detail()).isTrue());
+		assertThat(byName).containsKey("--lora-serve: a request without x_juno_loras gets the base model");
+	}
+
+	/**
 	 * No synthetic vision model exists (a CLIP encoder and its projector beside a language model), so the probe
 	 * runs its mechanics against a text-only model: servers at both thread counts start, the image goes out as a
 	 * multipart request, and every caption check must fail with the server's answer rather than pass.
@@ -604,5 +629,46 @@ class ProbeSelfTests {
 	void embeddingProbeOraclesCoverTheKitsThreeEmbeddingModels() throws Exception {
 		for (String id : List.of("nomic-embed-text-v1.5", "bge-small-en-v1.5", "all-minilm-l6-v2"))
 			assertThat(EmbeddingProbe.oracle(id)).as(id).containsKeys("c01", "c03", "c04", "c09");
+	}
+
+	@Test
+	void rerankProbeServesARerankerAndRefusesItEverywhereElse(@TempDir Path dir) throws Exception {
+		Path rr = SyntheticGguf.writeReranker(dir);
+		ProbeReport r = new RerankProbe().run("rerank.synthetic", Map.of("model", rr.toString(), "modelId",
+				"reranker-synthetic", "refusals", "true", "serverHeap", "1g", "logDir", dir.toString()));
+		assertThat(r.checks()).extracting(ProbeReport.Check::name).contains("/v1/models names the model a reranker",
+				"a blank query is HTTP 400 naming query", "an embedding field (dimensions) is HTTP 400 naming it",
+				"a pair over the context is HTTP 400 naming the limit, never truncated",
+				"chat completions, embeddings and /v1/inference are HTTP 400 naming the model",
+				"the rerank console ranks the two documents", "cluster refuses the file in one ERROR: line, exit status 1",
+				"lora refuses the file in one ERROR: line, exit status 1",
+				"merge refuses the file in one ERROR: line, exit status 1");
+		// A synthetic model has no oracle: that check alone fails, closed, and names why.
+		assertThat(r.checks()).filteredOn(c -> !c.name().startsWith("scores match")).allSatisfy(
+				c -> assertThat(c.passed()).as(c.name() + ": " + c.detail()).isTrue());
+		assertThat(r.checks()).filteredOn(c -> c.name().startsWith("scores match")).singleElement()
+				.satisfies(c -> assertThat(c.detail()).contains("no oracle"));
+	}
+
+	@Test
+	void rerankProbeOraclesCoverTheKitsThreeRerankers() throws Exception {
+		for (String id : List.of("bge-reranker-base", "bge-reranker-v2-m3", "jina-reranker-v2-base-multilingual")) {
+			List<RerankProbe.Pair> pairs = RerankProbe.oracle(id);
+			assertThat(pairs).as(id).hasSize(18);
+			// p17 has a blank query, refused over REST: left out of the requests
+			assertThat(RerankProbe.servable(pairs)).as(id + ": the blank-query pair is refused over REST, not scored").isEqualTo(17);
+			assertThat(RerankProbe.byQuery(pairs).values()).as(id).anyMatch(g -> g.size() > 1);
+		}
+	}
+
+	@Test
+	void rerankParityIsMeasuredOnTheOraclesRangeAndOrder() {
+		List<RerankProbe.Pair> pairs = List.of(new RerankProbe.Pair("a", "q", "d1", -8), new RerankProbe.Pair("b", "q", "d2", 2),
+				new RerankProbe.Pair("c", "q", "d3", 0));
+		RerankProbe.Result r = RerankProbe.compare(pairs, Map.of("a", -8.004, "b", 2.0, "c", 0.001));
+		assertThat(r.worstId()).isEqualTo("a");
+		assertThat(r.range()).isEqualTo(10.0);
+		assertThat(r.share()).isCloseTo(0.0004, org.assertj.core.data.Offset.offset(1e-9));
+		assertThat(RerankProbe.oracleOrder(pairs)).containsExactly(1, 2, 0);
 	}
 }

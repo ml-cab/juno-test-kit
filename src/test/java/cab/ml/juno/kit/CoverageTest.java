@@ -89,7 +89,7 @@ class CoverageTest {
 
 	@Test
 	void onlySmokeAndCompareScriptsAreScripts() {
-		assertThat(Coverage.isSmokeOrCompareScript("smoke-grammar.sh")).isTrue();
+		assertThat(Coverage.isSmokeOrCompareScript("smoke-kv-cache.sh")).isTrue();
 		assertThat(Coverage.isSmokeOrCompareScript("compare-lora.sh")).isTrue();
 		assertThat(Coverage.isSmokeOrCompareScript("perf-lib.sh")).isFalse();
 		assertThat(Coverage.isSmokeOrCompareScript("smoke-notes.md")).isFalse();

@@ -164,6 +164,72 @@ final class SyntheticGguf {
 		return out;
 	}
 
+	/**
+	 * A tiny XLM-RoBERTa-style {@code bert} reranker (two layers, four heads, width 32, context 64, F32 random
+	 * weights): a SentencePiece-Unigram ({@code t5}) vocabulary, one token type stored as {@code [width]}, and the
+	 * classification head {@code cls} (dense) plus {@code cls.output} (one score).
+	 */
+	static Path writeReranker(Path dir) throws IOException {
+		int h = 32, heads = 4, ff = 64, layers = 2, ctx = 64;
+		List<String> tokens = new ArrayList<>(List.of("<s>", "<pad>", "</s>", "<unk>"));
+		List<Integer> types = new ArrayList<>(List.of(3, 3, 3, 2));
+		for (String w : List.of("what", "is", "panda", "?", "hi", "the", "giant", "a", "bear", "species", "endemic",
+				"to", "china", ".", "word")) {
+			tokens.add("▁" + w);
+			types.add(1);
+		}
+		float[] scores = new float[tokens.size()];
+		for (int i = 0; i < scores.length; i++)
+			scores[i] = i < 4 ? 0 : -1 - i * 0.1f;
+		SyntheticGguf g = new SyntheticGguf();
+		g.string("general.architecture", "bert");
+		g.string("general.name", "reranker synthetic");
+		g.u32("bert.block_count", layers);
+		g.u32("bert.context_length", ctx);
+		g.u32("bert.embedding_length", h);
+		g.u32("bert.feed_forward_length", ff);
+		g.u32("bert.attention.head_count", heads);
+		g.f32("bert.attention.layer_norm_epsilon", 1e-5f);
+		g.u32("tokenizer.ggml.token_type_count", 1);
+		g.string("tokenizer.ggml.model", "t5");
+		g.stringArray("tokenizer.ggml.tokens", tokens);
+		g.floatArray("tokenizer.ggml.scores", scores);
+		g.intArray("tokenizer.ggml.token_type", types);
+		g.u32("tokenizer.ggml.bos_token_id", 0);
+		g.u32("tokenizer.ggml.padding_token_id", 1);
+		g.u32("tokenizer.ggml.eos_token_id", 2);
+		g.u32("tokenizer.ggml.seperator_token_id", 2);
+		g.u32("tokenizer.ggml.unknown_token_id", 3);
+		Random rnd = new Random(13);
+		g.tensor("token_embd.weight", rnd, h, tokens.size());
+		g.tensor("position_embd.weight", rnd, h, ctx);
+		g.vector("token_types.weight", rnd, h);
+		g.ones("token_embd_norm.weight", h);
+		g.vector("token_embd_norm.bias", rnd, h);
+		for (int l = 0; l < layers; l++) {
+			String p = "blk." + l + ".";
+			for (String w : List.of("attn_q", "attn_k", "attn_v", "attn_output")) {
+				g.tensor(p + w + ".weight", rnd, h, h);
+				g.vector(p + w + ".bias", rnd, h);
+			}
+			g.ones(p + "attn_output_norm.weight", h);
+			g.vector(p + "attn_output_norm.bias", rnd, h);
+			g.tensor(p + "ffn_up.weight", rnd, h, ff);
+			g.vector(p + "ffn_up.bias", rnd, ff);
+			g.tensor(p + "ffn_down.weight", rnd, ff, h);
+			g.vector(p + "ffn_down.bias", rnd, h);
+			g.ones(p + "layer_output_norm.weight", h);
+			g.vector(p + "layer_output_norm.bias", rnd, h);
+		}
+		g.tensor("cls.weight", rnd, h, h);
+		g.vector("cls.bias", rnd, h);
+		g.vector("cls.output.weight", rnd, h);
+		g.vector("cls.output.bias", rnd, 1);
+		Path out = dir.resolve("reranker-synthetic.gguf");
+		Files.write(out, g.build());
+		return out;
+	}
+
 	private void vector(String name, Random rnd, int n) {
 		float[] v = new float[n];
 		for (int i = 0; i < n; i++)
