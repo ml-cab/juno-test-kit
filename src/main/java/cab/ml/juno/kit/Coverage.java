@@ -28,8 +28,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * The coverage file, {@code coverage.tsv}: every cross-surface row, model architecture, smoke and compare script
- * and feature, each with the probes that cover it. A line is {@code key}, a title, the probes (comma-separated; a
+ * The coverage file, {@code coverage.tsv}: every cross-surface row, model architecture, compare script (the gate
+ * scripts in {@code scripts/gate}) and feature, each with the probes that cover it. A line is {@code key}, a title, the probes (comma-separated; a
  * trailing {@code *} names every catalog probe with that prefix) and an optional note, separated by tabs. A key is
  * {@code surface:<row>}, {@code family:<general.architecture>}, {@code script:<file>} or {@code feature:<name>}.
  */
@@ -83,15 +83,15 @@ record Coverage(List<Entry> entries) {
 		return new Coverage(entries);
 	}
 
-	static boolean isSmokeOrCompareScript(String fileName) {
-		return (fileName.startsWith("smoke-") || fileName.startsWith("compare-")) && fileName.endsWith(".sh");
+	static boolean isCompareScript(String fileName) {
+		return fileName.startsWith("compare-") && fileName.endsWith(".sh");
 	}
 
 	/**
 	 * What does not hold, in file order and then probes, scripts, architectures and rows without a line.
 	 *
 	 * @param probeIds      the catalog's probe ids
-	 * @param scripts       the smoke and compare scripts' file names
+	 * @param scripts       the compare scripts' file names
 	 * @param architectures every {@code general.architecture} value Juno loads
 	 */
 	List<String> problems(Set<String> probeIds, Set<String> scripts, Set<String> architectures) {
@@ -112,7 +112,7 @@ record Coverage(List<Entry> entries) {
 			}
 			case "script" -> {
 				if (!scripts.contains(e.name()))
-					problems.add(e.key() + ": no such smoke or compare script");
+					problems.add(e.key() + ": no such compare script");
 			}
 			case "feature" -> {
 			}

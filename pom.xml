@@ -81,9 +81,9 @@
 			<resource>
 				<directory>src/main/resources</directory>
 			</resource>
-			<!-- the throughput probe's JFR settings, kept beside the scripts that use them too -->
+			<!-- the throughput probe's JFR settings, kept in scripts/lib with the gate and benchmark scripts that use them too -->
 			<resource>
-				<directory>scripts/performance-tests</directory>
+				<directory>scripts/lib</directory>
 				<includes>
 					<include>juno-perf.jfc</include>
 				</includes>

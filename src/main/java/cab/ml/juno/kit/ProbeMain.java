@@ -67,6 +67,7 @@ public final class ProbeMain {
 		case "PackedKquantProbe" -> new PackedKquantProbe();
 		case "GpuKernelTimingProbe" -> new GpuKernelTimingProbe();
 		case "KvFootprintProbe" -> new KvFootprintProbe();
+		case "MappedLoadProbe" -> new MappedLoadProbe();
 		case "SessionProbe" -> new SessionProbe();
 		case "UnitTestsProbe" -> new UnitTestsProbe();
 		case "ConsistencyProbe" -> new ConsistencyProbe();
@@ -79,8 +80,10 @@ public final class ProbeMain {
 		case "LongPromptProbe" -> new LongPromptProbe();
 		case "CpuHotPathProbe" -> new CpuHotPathProbe();
 		case "QualityProbe" -> new QualityProbe();
+		case "QuantizeProbe" -> new QuantizeProbe();
 		case "KvQualityProbe" -> new KvQualityProbe();
 		case "GpuKvQualityProbe" -> new GpuKvQualityProbe();
+		case "GpuQualityProbe" -> new GpuQualityProbe();
 		case "GpuKvPrefillProbe" -> new GpuKvPrefillProbe();
 		case "ParallelProbe" -> new ParallelProbe();
 		case "ScheduleProbe" -> new ScheduleProbe();

@@ -144,6 +144,25 @@ final class ProbeCatalog {
 				live("phi-3.5-mini", "Phi-3.5-mini", true, "12g", 24, 210),
 				live("mistral-7b", "Mistral 7B", true, "24g", 32, 305),
 				live("qwen3-1.7b", "Qwen3-1.7B", true, "16g", 20, 130),
+				live("llama-3.2-1b-q4_0", "Llama-3.2-1B Q4_0", false, "8g", 12, 400),
+				live("llama-3.2-1b-q4_1", "Llama-3.2-1B Q4_1", false, "8g", 12, 400),
+				live("llama-3.2-1b-q5_0", "Llama-3.2-1B Q5_0", false, "8g", 12, 420),
+				live("llama-3.2-1b-q5_1", "Llama-3.2-1B Q5_1", false, "8g", 12, 420),
+				live("llama-3.2-1b-q4_0", "Llama-3.2-1B Q4_0", true, "8g", 12, 110),
+				live("llama-3.2-1b-q4_1", "Llama-3.2-1B Q4_1", true, "8g", 12, 120),
+				live("llama-3.2-1b-q5_0", "Llama-3.2-1B Q5_0", true, "8g", 12, 120),
+				live("llama-3.2-1b-q5_1", "Llama-3.2-1B Q5_1", true, "8g", 12, 120),
+				live("llama-3.2-1b-iq1_s", "Llama-3.2-1B IQ1_S", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq1_m", "Llama-3.2-1B IQ1_M", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq2_xxs", "Llama-3.2-1B IQ2_XXS", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq2_xs", "Llama-3.2-1B IQ2_XS", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq2_m", "Llama-3.2-1B IQ2_M", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq3_xxs", "Llama-3.2-1B IQ3_XXS", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq3_s", "Llama-3.2-1B IQ3_S", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq4_xs", "Llama-3.2-1B IQ4_XS", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq4_nl", "Llama-3.2-1B IQ4_NL", false, "8g", 12, 430),
+				live("llama-3.2-1b-iq4_xs", "Llama-3.2-1B IQ4_XS", true, "8g", 12, 120),
+				live("llama-3.2-1b-iq4_nl", "Llama-3.2-1B IQ4_NL", true, "8g", 12, 120),
 				new Probe("consistency.tinyllama",
 						"Unsupported architectures refused; static batching and sessions equal single requests, CPU",
 						ProbeKind.CHECK, QUICK_CPU, Requirements.cpu(8L << 30), List.of(tiny.id()), 95, 1,
@@ -230,6 +249,16 @@ final class ProbeCatalog {
 				quality("qwen2.5-3b", CPU, 1430, 2),
 				quality("phi-3.5-mini", CPU, 4170, 2),
 				quality("mistral-7b", CPU, 2840, 2),
+				quality("llama-3.2-1b-q4_0", CPU, 700, 2),
+				quality("llama-3.2-1b-q4_1", CPU, 700, 2),
+				quality("llama-3.2-1b-q5_0", CPU, 750, 2),
+				quality("llama-3.2-1b-q5_1", CPU, 750, 2),
+				gpuQuality("llama-3.2-1b-q4_0", 760, 2),
+				gpuQuality("llama-3.2-1b-q4_1", 760, 2),
+				gpuQuality("llama-3.2-1b-q5_0", 810, 2),
+				gpuQuality("llama-3.2-1b-q5_1", 810, 2),
+				gpuQuality("llama-3.2-1b-iq4_xs", 810, 2),
+				gpuQuality("llama-3.2-1b-iq4_nl", 810, 2),
 				kvQuality("tinyllama-1.1b", CPU, 400, 2),
 				kvQuality("qwen2.5-3b", CPU, 1300, 2),
 				kvQuality("phi-3.5-mini", CPU, 3800, 3),
@@ -246,6 +275,15 @@ final class ProbeCatalog {
 				gpuKvFootprint("qwen2.5-3b", 35, 2),
 				gpuKvFootprint("phi-3.5-mini", 45, 2),
 				gpuKvFootprint("mistral-7b", 60, 2),
+				new Probe("quantize.tinyllama-1.1b",
+						"./juno quantize from F16 to each format it writes, mean NLL against the source, CPU, "
+								+ KitModels.byId("tinyllama-1.1b-f16").title(),
+						ProbeKind.CHECK, CPU, Requirements.cpu(12L << 30), List.of("tinyllama-1.1b-f16"), 7300, 3,
+						"QuantizeProbe", Map.of("childHeap", "6g"), 21900, "512m"),
+				mappedLoad("tinyllama-1.1b", QUICK_CPU, 4, 40, 2),
+				mappedLoad("qwen2.5-3b", CPU, 8, 90, 2),
+				mappedLoad("phi-3.5-mini", CPU, 8, 100, 2),
+				mappedLoad("mistral-7b", CPU, 14, 200, 2),
 				sessionSaveRestore("tinyllama-1.1b", CPU, 120, 2),
 				sessionSaveRestore("tinyllama-1.1b", GPU, 40, 2),
 				throughput("tinyllama-1.1b", 2048, false, CPU, 6, 465, 2),
@@ -339,6 +377,17 @@ final class ProbeCatalog {
 				"QualityProbe", Map.of("childHeap", m.heap()), Math.max(7200, 3 * cost), "512m");
 	}
 
+	/**
+	 * Mean NLL over the quality text on one model with the handler on CUDA (weights as {@code --mmq auto} uploads
+	 * them) against the CPU float-activation kernels; {@code cost} covers both runs, most of it the CPU one.
+	 */
+	private static Probe gpuQuality(String modelId, int cost, int priority) {
+		SupportedModel m = KitModels.byId(modelId);
+		return new Probe("gpu.quality." + modelId, "Mean NLL over 2048 tokens, CUDA against the CPU float-activation "
+				+ "kernels, " + m.title(), ProbeKind.CHECK, GPU, Requirements.gpu(8L << 30), List.of(modelId), cost,
+				priority, "GpuQualityProbe", Map.of("childHeap", m.heap()), Math.max(7200, 3 * cost), "512m");
+	}
+
 	/** Mean NLL over the quality text on one model, q8_0 keys with q4_0 values against an f16 host KV, CPU. */
 	private static Probe kvQuality(String modelId, Set<String> suites, int cost, int priority) {
 		SupportedModel m = KitModels.byId(modelId);
@@ -397,6 +446,19 @@ final class ProbeCatalog {
 				"Host KV and live heap of one 2048-token request with 64 generated tokens, f16 KV, " + m.title(),
 				ProbeKind.READING, GPU, Requirements.gpu(16L << 30), List.of(modelId), cost, priority,
 				"KvFootprintProbe", Map.of("childHeap", "12g"), Math.max(3600, 3 * cost), "512m");
+	}
+
+	/**
+	 * Load time, first-token time and memory with the weights read into memory and then mapped from the file
+	 * ({@code --mmap-weights off} and {@code on}), CPU backend: a reading; different greedy tokens fail it.
+	 */
+	private static Probe mappedLoad(String modelId, Set<String> suites, int ramGiB, int cost, int priority) {
+		SupportedModel m = KitModels.byId(modelId);
+		return new Probe("cpu.mapped-load." + modelId,
+				"Load time and memory with weights read into memory and mapped from the file, CPU, " + m.title(),
+				ProbeKind.READING, suites, Requirements.cpu((long) ramGiB << 30), List.of(modelId), cost, priority,
+				"MappedLoadProbe", Map.of("childHeap", m.heap() != null ? m.heap() : "8g"), Math.max(1800, 3 * cost),
+				"512m");
 	}
 
 	/** The throughput harness's two lanes, prefill at {@code nPrompt} and generation, on one model and backend. */

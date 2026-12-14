@@ -1,0 +1,10 @@
+# Tier 04 close, re-gate after owner decision 18 (a): the CPU lane only (the GPU lane met every bar on 2026-12-12).
+# A = the pre-tier jar (release-0.1.3 head eb895c4); B-off and B-on = the close build with GgufReader.f16ToF32 converting
+# zero and subnormal FP16 inline (Q6_K's block scale is subnormal in 99.5-100% of blocks), --mmap-weights off and on.
+side A /home/medion/Repo/dist/mmap-baseline/juno-player-0.1.2-shaded.jar 4ac439802924c810
+side B-off /home/medion/Repo/dist/tier04-close-2/juno-player-0.1.2-shaded.jar 4f1613ff03e0949f
+side B-on /home/medion/Repo/dist/tier04-close-2/juno-player-0.1.2-shaded.jar 4f1613ff03e0949f
+side-args B-off --mmap-weights off
+side-args B-on --mmap-weights on
+lanes cpu
+rounds 3

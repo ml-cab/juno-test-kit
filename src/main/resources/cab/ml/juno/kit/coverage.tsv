@@ -1,8 +1,9 @@
 # What the kit covers. One line per item, tab-separated: key, title, probes (comma-separated; a trailing * names
 # every catalog probe with that prefix), note. Keys: surface:<cross-surface row>, family:<general.architecture>,
-# script:<smoke or compare script>, feature:<name>. CoverageTest fails when an item has no probe, names a probe,
-# script, architecture or row that does not exist, or when a catalog probe, a smoke or compare script, a
-# supported architecture or a cross-surface row has no line. A change that adds one of these adds its line here.
+# script:<compare script in scripts/gate>, feature:<name>. CoverageTest fails when an item has no probe, names a
+# probe, script, architecture or row that does not exist, or when a catalog probe, a compare script, a supported
+# architecture or a cross-surface row has no line. A change that adds one of these adds its line here. A feature is
+# checked by a probe, never by a smoke script.
 
 surface:1	CPU inference	cpu.live.*, cpu.throughput.*, cpu.hot-path.*, quality.*, cpu.kernel-width, cpu.unit-tests, embed.*, rerank.*	the integer kernels by default; the width comparison only on 256-bit integer hosts
 surface:2	CUDA GPU inference	gpu.live.*, gpu.throughput.*, gpu.residency.tinyllama, gpu.packed-kquant.*, gpu.kernel-timing, gpu.unit-tests, gpu.sampling-fields.tinyllama
@@ -17,7 +18,7 @@ surface:10	LoRA playback	lora.tinyllama, gpu.lora.tinyllama, grammar.tinyllama	t
 surface:11	Vision	vision.moondream2, vision.content.moondream2, gpu.vision.moondream2	phi2 has no device path: the GPU entry checks captions and gives no readings
 surface:12	OpenAI-compatible REST surface	grammar.tinyllama, tools.qwen2.5-3b, launcher.tinyllama, context-policy.*, gpu.context-policy.*, long-prompt.*, gpu.long-prompt.*, schedule.tinyllama, gpu.schedule.tinyllama, embed.*, sampling-fields.tinyllama, rerank.*	streaming in the long-prompt and schedule probes; POST /v1/rerank
 surface:13	Native REST surface	consistency.tinyllama, gpu.consistency.tinyllama, store.tinyllama, embed.*, rerank.*	POST /v1/inference under static batching; /v1/inference/stream joined and compared with the blocking answer; /v1/store/models (Juno's model store); /v1/inference on a reranker is HTTP 400 MODEL_IS_RERANK_ONLY
-surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama, embed.all-minilm-l6-v2, sampling-fields.tinyllama, rerank.bge-reranker-base	juno or juno.bat local mode, juno lora --help; the kit's own CLI; the rerank console; cluster, lora and merge refuse a reranker
+surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama, embed.all-minilm-l6-v2, sampling-fields.tinyllama, rerank.bge-reranker-base, quantize.tinyllama-1.1b	juno or juno.bat local mode, juno lora --help; the kit's own CLI; the rerank console; cluster, lora and merge refuse a reranker
 surface:15	JVM embedding facade	cpu.throughput.*, gpu.throughput.*, lora.tinyllama, gpu.lora.tinyllama, consistency.tinyllama, schedule.tinyllama, long-prompt.*	JunoPlayer (throughput), LoraTrainer (LoRA), JunoHttpClient (consistency, schedule, long prompt)
 
 family:llama	Llama family	cpu.live.tinyllama, gpu.live.tinyllama, cpu.live.mistral-7b, gpu.live.mistral-7b, quality.tinyllama-1.1b, quality.mistral-7b	TinyLlama 1.1B and Mistral 7B declare llama
@@ -36,12 +37,6 @@ script:compare-llama-cpp.sh	Throughput, Juno lanes	cpu.throughput.*, gpu.through
 script:compare-lora.sh	LoRA training and playback	lora.tinyllama, gpu.lora.tinyllama
 script:compare-parallel.sh	Static micro-batching under load	parallel.tinyllama, gpu.parallel.tinyllama
 script:compare-vision.sh	Vision latency and decode	vision.moondream2, gpu.vision.moondream2
-script:smoke-consistency.sh	Batched equals single requests	consistency.tinyllama, gpu.consistency.tinyllama
-script:smoke-context-policy.sh	Context policy	context-policy.*, gpu.context-policy.*
-script:smoke-cpu-hot-path.sh	CPU hot path	cpu.hot-path.*
-script:smoke-kv-cache.sh	KV cache: shared prompts, page reclaim, session save and restore across a restart	consistency.tinyllama, schedule.tinyllama, session.save-restore.*, gpu.session.save-restore.*
-script:smoke-cpu-kernels.sh	CPU kernels against the previous build	cpu.hot-path.*	the two-build comparison is ingest's comparison of the recorded replies with the reference run's
-script:smoke-gpu-residency.sh	GPU residency	gpu.residency.tinyllama
 
 feature:grammar	Constrained decoding: response_format, x_juno_grammar, the CLI grammar file	grammar.tinyllama
 feature:sampling-fields	OpenAI logit_bias and n: token bias, several choices, their limits and stream order	sampling-fields.tinyllama, gpu.sampling-fields.tinyllama	local, pipeline cluster and tensor cluster run the same request checks; the fan-out timing (n = 4 against four sequential requests) is the threshold reading: <= 0.95x on the CPU, <= 0.6x on the GPU
@@ -81,3 +76,9 @@ feature:rerank	POST /v1/rerank against a float64 oracle: each pair within 0.001 
 feature:rerank-refusals	A reranker refused where it cannot serve: blank query, embedding fields, a pair over the context, chat, embeddings and native inference, cluster, LoRA training and merge	rerank.*	the CLI refusals in rerank.bge-reranker-base
 feature:lora-profile	The adapter profile written with training: the encoder named and the trained examples counted	lora.tinyllama	an all-MiniLM profile of the name-recall adapter
 feature:lora-serve	Adapters picked per request: --lora-serve with x_juno_loras answers as --lora-play, the base model without it, HTTP 400 for an adapter not served	lora.tinyllama
+feature:legacy-quant-formats	Q4_0, Q4_1, Q5_0 and Q5_1 weights: decode on the CPU, upload to CUDA, greedy answers and mean NLL	cpu.live.llama-3.2-1b-q*, gpu.live.llama-3.2-1b-q*, quality.llama-3.2-1b-q*, gpu.quality.llama-3.2-1b-q*	Q4_1, Q5_0 and Q5_1 upload as FP16; Q4_0 packed
+feature:iq-quant-formats	IQ1_S, IQ1_M, IQ2_XXS, IQ2_XS, IQ2_S, IQ3_XXS, IQ3_S, IQ4_XS and IQ4_NL weights: decode on the CPU (float-activation kernels) with greedy answers per type; on CUDA, greedy answers and mean NLL against the CPU on IQ4_XS (FP16 upload, the path every other IQ type takes) and IQ4_NL (packed: feature:packed-iq4nl)	cpu.live.llama-3.2-1b-iq*, gpu.live.llama-3.2-1b-iq4_*, gpu.quality.llama-3.2-1b-iq4_*	one Llama-3.2-1B-Instruct file per type, most of its layer weights in that type (IQ2_S from the IQ2_M file); the decoders' golden values are unit tests in juno; no CPU quality probe: IQ types have no CPU integer kernel, so the integer-against-float comparison would run the IQ weights through the same kernels twice
+feature:packed-mmq-types	Packed Q2_K, Q3_K, Q8_0 and Q4_0 weights on CUDA through the fused GEMV, rows GEMV and tiled GEMM	gpu.unit-tests, gpu.live.llama-3.2-1b-q4_0, gpu.quality.llama-3.2-1b-q4_0	kernel outputs against the CPU dequantize oracle on both sides of the eight-row threshold in gpu.unit-tests; Q2_K, Q3_K and Q8_0 files take them in the existing GPU probes once their models are in the catalog
+feature:packed-iq4nl	Packed IQ4_NL weights on CUDA through the fused GEMV, rows GEMV and tiled GEMM, each 4-bit code looked up in the 16-value table	gpu.unit-tests, gpu.live.llama-3.2-1b-iq4_nl, gpu.quality.llama-3.2-1b-iq4_nl	kernel outputs against the CPU IQ4_NL decoder on both sides of the eight-row threshold, and with activations the 8-bit copy holds exactly, in gpu.unit-tests; every matrix of the Llama-3.2-1B IQ4_NL file has rows of 2048 or 8192 weights, so the live and quality probes run it packed
+feature:mmap-weights	Weights mapped from the model file (--mmap-weights on) against read into memory: load time, first token and memory per sweep model	cpu.mapped-load.*	CPU; a reading; the two loads must decode the same greedy tokens, otherwise the probe fails; memory readings on Linux only
+feature:quantize	./juno quantize: an F16 model written in each format Juno encodes (Q8_0 to Q2_K), each output loaded and scored on the quality text against the source	quantize.*	CPU; through the command's own entry point in a JVM of its own; each format's mean NLL held to the source's plus that format's bound; a refused type or a failed load fails the probe
