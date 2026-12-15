@@ -19,6 +19,9 @@ final class Bert64 {
 	final int layers, width, heads;
 	final double eps, ropeBase;
 
+	/** {@code -Dgelu=exact}: the exact (erf) GELU of the published BERT models, as Juno's {@code --encoderGelu exact}. */
+	static final boolean EXACT_GELU = "exact".equals(System.getProperty("gelu"));
+
 	Bert64(Gguf64 g) {
 		this.g = g;
 		this.arch = (String) g.meta("general.architecture");
@@ -92,7 +95,8 @@ final class Bert64 {
 					for (double[] r : u)
 						for (int i = 0; i < r.length; i++) {
 							double a = r[i];
-							r[i] = 0.5 * a * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (a + 0.044715 * a * a * a)));
+							r[i] = EXACT_GELU ? Gte64.gelu(a) // --encoderGelu exact: the published activation
+									: 0.5 * a * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (a + 0.044715 * a * a * a)));
 						}
 				} else {
 					double[][] gate = lin(x, w, p + "ffn_gate");

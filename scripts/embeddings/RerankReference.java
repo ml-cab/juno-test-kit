@@ -53,6 +53,9 @@ public final class RerankReference {
 				new Spec("jina-reranker-v2-base-multilingual-Q8_0.gguf", 1024, ADD_SEP, 1));
 		// two outputs: the yes/no logits as the engine reports them
 		MODELS.put("qwen3-reranker-0.6b", new Spec("qwen3-reranker-0.6b-q8_0.gguf", 40960, List.of(), 2));
+		MODELS.put("gte-reranker-modernbert-base", new Spec("gte-reranker-modernbert-base-Q8_0.gguf", 8192, List.of(), 1));
+		MODELS.put("ms-marco-minilm-l6-v2", new Spec("ms-marco-MiniLM-L6-v2-Q8_0.gguf", 512, List.of(), 1));
+		MODELS.put("ms-marco-minilm-l12-v2", new Spec("ms-marco-MiniLM-L12-v2.Q8_0.gguf", 512, List.of(), 1));
 	}
 
 	record Pair(String id, String query, String document) {

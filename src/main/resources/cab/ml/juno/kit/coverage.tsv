@@ -30,8 +30,11 @@ family:phi2	Phi-2	vision.moondream2, vision.content.moondream2, gpu.vision.moond
 family:phi3	Phi-3	cpu.live.phi-3.5-mini, gpu.live.phi-3.5-mini, context-policy.*, gpu.context-policy.*, quality.phi-3.5-mini
 family:qwen3	Qwen3	cpu.live.qwen3-1.7b, gpu.live.qwen3-1.7b, rerank.qwen3-reranker-0.6b	the chat checks; Qwen3-Reranker (rank pooling, yes/no head) as a decoder reranker
 family:qwen3moe	Qwen3 mixture of experts	cpu.unit-tests, gpu.unit-tests	the handler's synthetic-model unit tests only; the one real qwen3moe file is 18.6 GB, beyond the kit's downloads
-family:bert	BERT encoders (embedding models)	embed.all-minilm-l6-v2, embed.bge-small-en-v1.5, rerank.*	mean and CLS pooling from the file; CPU only; the XLM-R rerankers (Unigram vocabulary, classification head) declare bert
+family:bert	BERT encoders (embedding models; WordPiece and XLM-R rerankers)	embed.all-minilm-l6-v2, embed.bge-small-en-v1.5, rerank.*	mean and CLS pooling from the file; CPU only; the XLM-R rerankers (Unigram vocabulary, classification head) declare bert
 family:nomic-bert	nomic-bert encoder (embedding model)	embed.nomic-embed-text-v1.5	rotary positions, SiLU-gated feed-forward; CPU only
+family:new	GTE (`new`) encoder, rotary positions (reranker only)	rerank.gte-multilingual-reranker-base	the public file, its rotary metadata corrected at load (--ggufRopeFix, default true: published base and linear factor); CPU only
+family:modern-bert	ModernBERT encoder, local and global attention (reranker only)	rerank.gte-reranker-modernbert-base	byte-level BPE (modern-bert split) pairs, mean pooling, GELU head with a norm; CPU only
+family:jina-bert-v2	JinaBERT v1 encoder, ALiBi (reranker only)	rerank.jina-reranker-v1-tiny-en, rerank.jina-reranker-v1-turbo-en	the public GGUF plus the published model.safetensors beside it (its pooler; the GGUF lost it); lower-case character BPE pairs; CPU only
 
 script:compare-llama-cpp.sh	Throughput, Juno lanes	cpu.throughput.*, gpu.throughput.*	prefill at 128, 512 and 2048 prompt tokens, generation, JFR allocation and GC
 script:compare-lora.sh	LoRA training and playback	lora.tinyllama, gpu.lora.tinyllama

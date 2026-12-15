@@ -22,6 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -101,14 +102,17 @@ final class SafeTensors64 implements AutoCloseable {
 	/** Rows {@code ids} of a two-dimensional tensor, concatenated, widened to double (a token table without decoding it whole). */
 	double[] rows(String name, int[] ids) {
 		Entry e = entry(name);
-		if (e.shape().length != 2 || !e.dtype().equals("F16") && !e.dtype().equals("F32"))
-			throw new IllegalArgumentException(name + ": rows need a two-dimensional F16 or F32 tensor");
-		int cols = (int) e.shape()[1], width = e.dtype().equals("F16") ? 2 : 4;
+		if (e.shape().length != 2 || !List.of("F16", "BF16", "F32").contains(e.dtype()))
+			throw new IllegalArgumentException(name + ": rows need a two-dimensional F16, BF16 or F32 tensor");
+		int cols = (int) e.shape()[1], width = e.dtype().equals("F32") ? 4 : 2;
+		boolean bf16 = e.dtype().equals("BF16");
 		double[] out = new double[ids.length * cols];
 		for (int r = 0; r < ids.length; r++) {
 			int at = (int) e.begin() + ids[r] * cols * width;
 			for (int c = 0; c < cols; c++)
-				out[r * cols + c] = width == 2 ? Float.float16ToFloat(data.getShort(at + c * 2)) : data.getFloat(at + c * 4);
+				out[r * cols + c] = width == 4 ? data.getFloat(at + c * 4)
+						: bf16 ? Float.intBitsToFloat((data.getShort(at + c * 2) & 0xFFFF) << 16)
+						: Float.float16ToFloat(data.getShort(at + c * 2));
 		}
 		return out;
 	}

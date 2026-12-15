@@ -32,7 +32,9 @@ class KitModelsTest {
 				"llama-3.2-1b-iq2_m", "llama-3.2-1b-iq3_xxs", "llama-3.2-1b-iq3_s", "llama-3.2-1b-iq4_xs",
 				"llama-3.2-1b-iq4_nl", "tinyllama-1.1b-f16", "moondream2", "nomic-embed-text-v1.5", "bge-small-en-v1.5",
 				"all-minilm-l6-v2", "bge-reranker-base", "bge-reranker-v2-m3", "jina-reranker-v2-base-multilingual",
-				"qwen3-reranker-0.6b");
+				"qwen3-reranker-0.6b", "gte-multilingual-reranker-base",
+				"gte-reranker-modernbert-base", "jina-reranker-v1-tiny-en", "jina-reranker-v1-turbo-en",
+				"ms-marco-minilm-l6-v2", "ms-marco-minilm-l12-v2");
 		assertThat(KitModels.defaultModel().id()).isEqualTo("tinyllama-1.1b");
 	}
 

@@ -17,8 +17,14 @@ import java.util.Map;
  * converted GGUF the reference engine does not run.
  *
  * <pre>
- * java scripts/embeddings/RerankOracle.java [--juno-copy] [--check] [model-id ...]
+ * java scripts/embeddings/RerankOracle.java [--juno-copy] [--check] [--file-weights] [model-id ...]
  * </pre>
+ *
+ * {@code --file-weights} (a model on its published weights only): the same oracle on the public file's weights
+ * ({@code <model-id>-Q8_0.gguf}; its rotary keys are not read, the published config gives them), written to
+ * {@code <model-id>.file-oracle.tsv}: Juno's
+ * float-path parity bound is scored against it, the quantization's own effect against the published-weights oracle
+ * ({@code --file-weights --check}).
  *
  * Input: {@code fixtures/rerank/reference/<model-id>.ids.tsv} (from RerankReference.java). Output:
  * {@code <model-id>.oracle.tsv} beside it ({@code pair_id <TAB> score}); with {@code --juno-copy} also into
@@ -28,28 +34,55 @@ import java.util.Map;
 public final class RerankOracle {
 
 	static final Map<String, String> MODELS = new LinkedHashMap<>();
+	/** For {@code --file-weights}: the GGUF of a model mapped to its published weights, when not {@code <id>-Q8_0.gguf}. */
+	static final Map<String, String> FILE_WEIGHTS = new LinkedHashMap<>();
 	static {
 		MODELS.put("bge-reranker-base", "bge-reranker-base-Q8_0.gguf");
 		MODELS.put("bge-reranker-v2-m3", "bge-reranker-v2-m3-Q8_0.gguf");
 		MODELS.put("jina-reranker-v2-base-multilingual", "jina-reranker-v2-base-multilingual-Q8_0.gguf");
 		MODELS.put("qwen3-reranker-0.6b", "qwen3-reranker-0.6b-q8_0.gguf");
+		MODELS.put("gte-reranker-modernbert-base", "gte-reranker-modernbert-base-Q8_0.gguf");
 		MODELS.put("gte-multilingual-reranker-base", null); // original weights: Gte64
+		MODELS.put("jina-reranker-v1-tiny-en", null); // published weights: Jina64 (the GGUF lost the pooler)
+		MODELS.put("jina-reranker-v1-turbo-en", null);
+		MODELS.put("ms-marco-minilm-l6-v2", null); // published weights: BertPair64 (the GGUF lost the pooler)
+		MODELS.put("ms-marco-minilm-l12-v2", null);
+		FILE_WEIGHTS.put("ms-marco-minilm-l6-v2", "ms-marco-MiniLM-L6-v2-Q8_0.gguf");
+		FILE_WEIGHTS.put("ms-marco-minilm-l12-v2", "ms-marco-MiniLM-L12-v2.Q8_0.gguf");
 
 	}
 
 	public static void main(String[] args) throws Exception {
 		List<String> a = List.of(args);
-		boolean copy = a.contains("--juno-copy"), check = a.contains("--check");
+		boolean copy = a.contains("--juno-copy"), check = a.contains("--check"),
+				fileWeights = a.contains("--file-weights");
 		List<String> wanted = a.stream().filter(s -> !s.startsWith("--")).toList();
 		Path ref = OracleFiles.kit().resolve("fixtures/rerank/reference");
 		for (String mid : wanted.isEmpty() ? List.copyOf(MODELS.keySet()) : wanted) {
 			List<String[]> rows = OracleFiles.ids(ref.resolve(mid + ".ids.tsv"));
 			List<String> lines = new ArrayList<>();
-			if (MODELS.get(mid) == null) { // the published weights and config, not a GGUF
+			if (MODELS.get(mid) == null && fileWeights) { // the public GGUF's weights, the published config (its own rope keys unread)
+				Path dir = OracleFiles.originals().resolve(mid);
+				String file = FILE_WEIGHTS.getOrDefault(mid, mid + "-Q8_0.gguf");
+				try (Gguf64 g = new Gguf64(OracleFiles.models().resolve(file))) {
+					List<int[]> seqs = rows.stream().map(r -> OracleFiles.parseIds(r[1])).toList();
+					double[] sc;
+					if (mid.startsWith("ms-marco-minilm")) // the GGUF's weights, the published pooler it lacks
+						try (SafeTensors64 st = new SafeTensors64(dir.resolve("model.safetensors"))) {
+							sc = new BertPair64(g, st, 12, 102).scores(seqs);
+						}
+					else
+						sc = new Gte64(g, dir.resolve("config.json")).scores(seqs);
+					for (int i = 0; i < rows.size(); i++)
+						lines.add(rows.get(i)[0] + "\t" + OracleFiles.repr(sc[i]));
+				}
+			} else if (MODELS.get(mid) == null) { // the published weights and config, not a GGUF
 				Path dir = OracleFiles.originals().resolve(mid);
 				try (SafeTensors64 st = new SafeTensors64(dir.resolve("model.safetensors"))) {
-					double[] sc = new Gte64(st, dir.resolve("config.json"))
-							.scores(rows.stream().map(r -> OracleFiles.parseIds(r[1])).toList());
+					List<int[]> seqs = rows.stream().map(r -> OracleFiles.parseIds(r[1])).toList();
+					double[] sc = mid.startsWith("jina-reranker-v1") ? new Jina64(st, dir.resolve("config.json")).scores(seqs)
+							: mid.startsWith("ms-marco-minilm") ? new BertPair64(st, 12, 102).scores(seqs) // config: 12 heads; [SEP] 102
+							: new Gte64(st, dir.resolve("config.json")).scores(seqs);
 					for (int i = 0; i < rows.size(); i++)
 						lines.add(rows.get(i)[0] + "\t" + OracleFiles.repr(sc[i]));
 				}
@@ -57,7 +90,11 @@ public final class RerankOracle {
 			try (Gguf64 g = new Gguf64(OracleFiles.models().resolve(MODELS.get(mid)))) {
 				String arch = (String) g.meta("general.architecture");
 				List<int[]> seqs = rows.stream().map(r -> OracleFiles.parseIds(r[1])).toList();
-				if (arch.equals("qwen3")) { // decoder reranker: the yes-minus-no log-odds of the last token
+				if (arch.equals("modern-bert")) { // mean pooling, GELU head with a norm
+					double[] sc = new ModernBert64(g).scores(seqs);
+					for (int i = 0; i < rows.size(); i++)
+						lines.add(rows.get(i)[0] + "\t" + OracleFiles.repr(sc[i]));
+				} else 				if (arch.equals("qwen3")) { // decoder reranker: the yes-minus-no log-odds of the last token
 					double[] sc = new Qwen3Decoder64(g).scores(seqs);
 					for (int i = 0; i < rows.size(); i++)
 						lines.add(rows.get(i)[0] + "\t" + OracleFiles.repr(sc[i]));
@@ -70,8 +107,10 @@ public final class RerankOracle {
 						lines.add(rows.get(i)[0] + "\t" + OracleFiles.repr(m.score(states.get(i))));
 				}
 			}
-			Path out = ref.resolve(mid + ".oracle.tsv");
+			Path oracleFile = ref.resolve(mid + (Bert64.EXACT_GELU && MODELS.get(mid) != null ? ".oracle-exact.tsv" : ".oracle.tsv"));
+			Path out = fileWeights && MODELS.get(mid) == null ? ref.resolve(mid + ".file-oracle.tsv") : oracleFile;
 			if (check) {
+				out = oracleFile; // --file-weights --check: the Q8_0 weights' effect against the published weights
 				Map<String, Double> old = new LinkedHashMap<>();
 				for (String l : Files.readAllLines(out))
 					if (!l.isBlank())

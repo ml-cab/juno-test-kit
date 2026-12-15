@@ -35,13 +35,28 @@ import java.util.stream.IntStream;
  */
 final class Gte64 {
 
-	private final SafeTensors64 w;
+	private final java.util.function.Function<String, double[]> all;
+	private final java.util.function.BiFunction<String, int[], double[]> rows;
 	private final int layers, width, heads, headDim;
 	private final double eps;
 	private final double[] invFreq;
 
 	Gte64(SafeTensors64 w, Path config) throws IOException {
-		this.w = w;
+		this(w::all, w::rows, config);
+	}
+
+	/**
+	 * On a GGUF's weights (dequantized exactly, {@link Gguf64}) with the published configuration's RoPE, whatever the
+	 * file's rope keys say: the same weights Juno multiplies, so only arithmetic differs.
+	 */
+	Gte64(Gguf64 g, Path config) throws IOException {
+		this(n -> g.all(ggufName(n)), (n, ids) -> g.rows(ggufName(n), ids), config);
+	}
+
+	private Gte64(java.util.function.Function<String, double[]> all,
+			java.util.function.BiFunction<String, int[], double[]> rows, Path config) throws IOException {
+		this.all = all;
+		this.rows = rows;
 		String c = Files.readString(config);
 		this.layers = (int) num(c, "num_hidden_layers");
 		this.width = (int) num(c, "hidden_size");
@@ -57,6 +72,20 @@ final class Gte64 {
 			invFreq[j] = Math.pow(theta, -2.0 * j / headDim) / factor;
 	}
 
+	/** The published tensor name -> the GGUF converter's name (same row-major layout). */
+	static String ggufName(String n) {
+		String[][] map = { { "new.embeddings.word_embeddings.", "token_embd." },
+				{ "new.embeddings.token_type_embeddings.", "token_types." },
+				{ "new.embeddings.LayerNorm.", "token_embd_norm." }, { "attention.qkv_proj.", "attn_qkv." },
+				{ "attention.o_proj.", "attn_output." }, { "mlp.up_gate_proj.", "ffn_up." },
+				{ "mlp.down_proj.", "ffn_down." }, { "attn_ln.", "attn_output_norm." },
+				{ "mlp_ln.", "layer_output_norm." }, { "new.pooler.dense.", "cls." }, { "classifier.", "cls.output." },
+				{ "new.encoder.layer.", "blk." } };
+		for (String[] m : map)
+			n = n.replace(m[0], m[1]);
+		return n;
+	}
+
 	private static double num(String json, String key) {
 		Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*(-?[0-9.eE+-]+)").matcher(json);
 		if (!m.find())
@@ -66,10 +95,10 @@ final class Gte64 {
 
 	/** The relevance score of every sequence (token ids as the engine fed them). */
 	double[] scores(List<int[]> seqs) {
-		double[] tt = w.all("new.embeddings.token_type_embeddings.weight");
+		double[] tt = all.apply("new.embeddings.token_type_embeddings.weight");
 		List<double[][]> xs = new ArrayList<>();
 		for (int[] ids : seqs) {
-			double[] emb = w.rows("new.embeddings.word_embeddings.weight", ids);
+			double[] emb = rows.apply("new.embeddings.word_embeddings.weight", ids);
 			double[][] x = new double[ids.length][width];
 			for (int i = 0; i < ids.length; i++)
 				for (int c = 0; c < width; c++)
@@ -78,10 +107,10 @@ final class Gte64 {
 		}
 		for (int l = 0; l < layers; l++) {
 			String p = "new.encoder.layer." + l + ".";
-			double[] wqkv = w.all(p + "attention.qkv_proj.weight"), bqkv = w.all(p + "attention.qkv_proj.bias"),
-					wo = w.all(p + "attention.o_proj.weight"), bo = w.all(p + "attention.o_proj.bias"),
-					wug = w.all(p + "mlp.up_gate_proj.weight"), wd = w.all(p + "mlp.down_proj.weight"),
-					bd = w.all(p + "mlp.down_proj.bias");
+			double[] wqkv = all.apply(p + "attention.qkv_proj.weight"), bqkv = all.apply(p + "attention.qkv_proj.bias"),
+					wo = all.apply(p + "attention.o_proj.weight"), bo = all.apply(p + "attention.o_proj.bias"),
+					wug = all.apply(p + "mlp.up_gate_proj.weight"), wd = all.apply(p + "mlp.down_proj.weight"),
+					bd = all.apply(p + "mlp.down_proj.bias");
 			int ff = wug.length / width / 2;
 			for (int s = 0; s < xs.size(); s++) {
 				double[][] x = xs.get(s);
@@ -107,8 +136,8 @@ final class Gte64 {
 			System.err.print("   layer " + (l + 1) + "/" + layers + "\r");
 		}
 		System.err.print("                    \r");
-		double[] pw = w.all("new.pooler.dense.weight"), pb = w.all("new.pooler.dense.bias"),
-				cw = w.all("classifier.weight"), cb = w.all("classifier.bias");
+		double[] pw = all.apply("new.pooler.dense.weight"), pb = all.apply("new.pooler.dense.bias"),
+				cw = all.apply("classifier.weight"), cb = all.apply("classifier.bias");
 		double[] out = new double[xs.size()];
 		for (int s = 0; s < out.length; s++) {
 			double[] pooled = lin(new double[][] { xs.get(s)[0] }, pw, pb, width)[0];
@@ -186,7 +215,7 @@ final class Gte64 {
 	}
 
 	private double[][] ln(double[][] x, String base) {
-		double[] g = w.all(base + ".weight"), b = w.all(base + ".bias");
+		double[] g = all.apply(base + ".weight"), b = all.apply(base + ".bias");
 		double[][] out = new double[x.length][width];
 		for (int i = 0; i < x.length; i++) {
 			double mean = 0, var = 0;

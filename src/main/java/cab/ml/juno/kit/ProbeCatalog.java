@@ -220,6 +220,36 @@ final class ProbeCatalog {
 						ProbeKind.CHECK, CPU, Requirements.cpu(8L << 30), List.of("qwen3-reranker-0.6b"), 120, 2,
 						"RerankProbe", Map.of("modelId", "qwen3-reranker-0.6b", "serverHeap", "3g", "maxRangeShare", "0.02"),
 						1800, "512m"),
+				new Probe("rerank.gte-multilingual-reranker-base",
+						"Reranker gte-multilingual-reranker-base (new, RoPE; rotary metadata corrected at load): scores against "
+								+ "the oracle on the file's weights, the order of each query, top_n and the REST refusals, CPU",
+						ProbeKind.CHECK, CPU, Requirements.cpu(6L << 30), List.of("gte-multilingual-reranker-base"), 60, 2,
+						"RerankProbe", Map.of("modelId", "gte-multilingual-reranker-base"), 1200, "512m"),
+				new Probe("rerank.gte-reranker-modernbert-base",
+						"Reranker gte-reranker-modernbert-base (modern-bert: local and global attention, BPE): scores "
+								+ "against the oracle, the order of each query, top_n and the REST refusals, CPU",
+						ProbeKind.CHECK, CPU, Requirements.cpu(6L << 30), List.of("gte-reranker-modernbert-base"), 60, 2,
+						"RerankProbe", Map.of("modelId", "gte-reranker-modernbert-base"), 1200, "512m"),
+				new Probe("rerank.jina-reranker-v1-tiny-en",
+						"Reranker jina-reranker-v1-tiny-en (jina-bert-v2: ALiBi; the pooler from the published weights): "
+								+ "scores against the oracle on the published weights, the order of each query, top_n and the REST refusals, CPU",
+						ProbeKind.CHECK, CPU, Requirements.cpu(4L << 30), List.of("jina-reranker-v1-tiny-en"), 60, 2,
+						"RerankProbe", Map.of("modelId", "jina-reranker-v1-tiny-en"), 1200, "512m"),
+				new Probe("rerank.jina-reranker-v1-turbo-en",
+						"Reranker jina-reranker-v1-turbo-en (jina-bert-v2: ALiBi; the pooler from the published weights): "
+								+ "scores against the oracle on the published weights, the order of each query, top_n and the REST refusals, CPU",
+						ProbeKind.CHECK, CPU, Requirements.cpu(4L << 30), List.of("jina-reranker-v1-turbo-en"), 60, 2,
+						"RerankProbe", Map.of("modelId", "jina-reranker-v1-turbo-en"), 1200, "512m"),
+				new Probe("rerank.ms-marco-minilm-l6-v2",
+						"Reranker ms-marco-MiniLM-L6-v2 (bert, WordPiece pairs with token types; the pooler from the published "
+								+ "weights): scores against the oracle, the order of each query, top_n and the REST refusals, CPU",
+						ProbeKind.CHECK, CPU, Requirements.cpu(4L << 30), List.of("ms-marco-minilm-l6-v2"), 30, 2,
+						"RerankProbe", Map.of("modelId", "ms-marco-minilm-l6-v2", "serverHeap", "1g"), 900, "512m"),
+				new Probe("rerank.ms-marco-minilm-l12-v2",
+						"Reranker ms-marco-MiniLM-L12-v2 (bert, WordPiece pairs with token types; the pooler from the published "
+								+ "weights): scores against the oracle, the order of each query, top_n and the REST refusals, CPU",
+						ProbeKind.CHECK, CPU, Requirements.cpu(4L << 30), List.of("ms-marco-minilm-l12-v2"), 30, 2,
+						"RerankProbe", Map.of("modelId", "ms-marco-minilm-l12-v2", "serverHeap", "1g"), 900, "512m"),
 				new Probe("context-policy.phi-3.5-mini",
 						"Context shift opt-in, decode-time shift and the limit error, both schedules, CPU", ProbeKind.CHECK,
 						CPU, Requirements.cpu(20L << 30), List.of("phi-3.5-mini"), 11250, 3, "ContextPolicyProbe",
