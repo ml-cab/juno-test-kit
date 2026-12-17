@@ -4,7 +4,7 @@
 # runs ttft.py (2 warmup, 3 measured), prints LABEL + result, then stops the whole group.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT=/home/medion/Repo/juno
+ROOT=~/Repo/juno
 label="$1"; port="$2"; n_prompt="$3"; shift 4
 log="$HERE/logs/${label}.log"; mkdir -p "$HERE/logs"
 cd "$ROOT"
@@ -17,7 +17,7 @@ for _ in $(seq 1 900); do
   sleep 1
 done
 if (( ok )); then
-  res="$(python3 "$HERE/ttft.py" "$port" "$n_prompt" 2 3 2>>"$log")"
+  echo "surface.sh: the Python analysis tool ttft.py was removed on 2026-12-14 (no Python in the kit; git history has it)" >&2; exit 2
   echo "$label $res"
 else
   echo "$label FAILED_TO_START (see $log)"

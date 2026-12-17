@@ -41,14 +41,14 @@ chat() {
       "http://127.0.0.1:${PORT}/v1/chat/completions" -d @-
 }
 long_prompt() {  # 18 notes: about 515 prompt tokens with the chat template
-  python3 - <<'PY'
-places = "harbour orchard library bridge market lighthouse mill chapel".split()
-colours = "red green blue white yellow grey black orange".split()
-print("Read the notes below, then answer the question at the end.")
-for i in range(1, 19):
-    print(f"Note {i}: the {places[i % 8]} in district {i * 7 % 31} was painted {colours[i * 3 % 8]} in the year {1800 + i * 13}.")
-print("Question: according to note 1, what colour was the orchard painted? Answer in one sentence.")
-PY
+  awk 'BEGIN {
+    split("harbour orchard library bridge market lighthouse mill chapel", p, " ")
+    split("red green blue white yellow grey black orange", c, " ")
+    print "Read the notes below, then answer the question at the end."
+    for (i = 1; i <= 18; i++)
+      printf "Note %d: the %s in district %d was painted %s in the year %d.\n", i, p[i % 8 + 1], i * 7 % 31, c[i * 3 % 8 + 1], 1800 + i * 13
+    print "Question: according to note 1, what colour was the orchard painted? Answer in one sentence."
+  }'
 }
 sleep 1; mark idle_end
 mark decode_start
@@ -62,22 +62,16 @@ sleep 1
 kill "$smi" 2>/dev/null
 kill -TERM "$pid" 2>/dev/null; for i in $(seq 1 30); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done; kill -KILL "$pid" 2>/dev/null
 perf_engine_stdin_release
-python3 - "$stem" <<'PY'
-import sys, json
-stem = sys.argv[1]
-rows = [(float(a), int(b)) for a, b in (l.split() for l in open(stem + ".vram.csv")) if b.isdigit()]
-marks = {k: float(v) for k, v in (l.split() for l in open(stem + ".marks"))}
-def peak(a, b):
-    v = [m for t, m in rows if marks[a] <= t <= marks[b]]
-    return max(v) if v else None
-idle = [m for t, m in rows if t <= marks["idle_end"]]
-r = {"after_load_mib": max(idle) if idle else None, "decode_peak_mib": peak("decode_start", "decode_end"),
-     "prefill_peak_mib": peak("prefill_start", "prefill_end"), "samples": len(rows)}
-if r["decode_peak_mib"] and r["prefill_peak_mib"]:
-    r["prefill_over_decode"] = round(r["prefill_peak_mib"] / r["decode_peak_mib"], 4)
-print(json.dumps(r))
-json.dump(r, open(stem + ".vram.json", "w"))
-PY
+# VRAM peaks per phase from the samples and the phase marks; JSON to stdout and to $stem.vram.json
+LC_ALL=C awk 'FNR == NR { m[$1] = $2; next }
+  $2 ~ /^[0-9]+$/ { t = $1 + 0; v = $2 + 0; n++
+    if (t <= m["idle_end"] && (!hi || v > idle)) { idle = v; hi = 1 }
+    if (t >= m["decode_start"] && t <= m["decode_end"] && (!hd || v > d)) { d = v; hd = 1 }
+    if (t >= m["prefill_start"] && t <= m["prefill_end"] && (!hp || v > pf)) { pf = v; hp = 1 } }
+  END { printf "{\"after_load_mib\": %s, \"decode_peak_mib\": %s, \"prefill_peak_mib\": %s, \"samples\": %d",
+          hi ? idle : "null", hd ? d : "null", hp ? pf : "null", n
+        if (hd && hp && d > 0 && pf > 0) printf ", \"prefill_over_decode\": %.4f", pf / d
+        print "}" }' "$stem.marks" "$stem.vram.csv" | tee "$stem.vram.json"
 grep -h -E "stopping GPU upload|Prefill chunk size resolved|out of device memory|run on the device|gpu-layers|GPU upload|fell back|resolved to" "${stem}.server.log" | head -30
 cat "${stem}.timing"
 jq -c '.usage' "${stem}.decode.json" "${stem}.prefill.json"

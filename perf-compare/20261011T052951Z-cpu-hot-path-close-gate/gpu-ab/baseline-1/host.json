@@ -1,7 +1,7 @@
 {
   "run_id": "20261011T011517Z",
   "timestamp_utc": "2026-10-11T01:15:17Z",
-  "hostname": "medion-Precision-T3610",
+  "hostname": "Precision-T3610",
   "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
   "mem_total": "62.7 GiB",
   "n_threads": 12,

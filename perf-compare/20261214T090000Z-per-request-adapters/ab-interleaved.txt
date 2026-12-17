@@ -1,0 +1,9 @@
+A-plain      median 12.08 t/s  min 11.76  max 12.18  n=18  spread 3.5%
+B-plain      median 11.83 t/s  min 11.65  max 12.11  n=18  spread 3.9%
+A-play       median 3.51 t/s  min 3.48  max 3.53  n=18  spread 1.6%
+B-play       median 3.51 t/s  min 3.47  max 3.53  n=18  spread 1.6%
+B-serve-alt  median 3.51 t/s  min 3.49  max 3.54  n=18  spread 1.4%
+gate 2a plain  B/A = 0.980  (>= 0.98)
+gate 2b play   B/A = 1.001  (>= 0.98)
+gate 3  serve-alt / B-play = 0.999  (>= 0.95)
+ab exit 0

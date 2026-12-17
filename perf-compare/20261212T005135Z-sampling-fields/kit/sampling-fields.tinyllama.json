@@ -1,0 +1,159 @@
+{
+  "id" : "sampling-fields.tinyllama",
+  "kind" : "CHECK",
+  "passed" : true,
+  "checks" : [ {
+    "name" : "CLI: --max-choices 0 stops the launcher naming the flag",
+    "passed" : true,
+    "detail" : "exit 1"
+  }, {
+    "name" : "CLI: --max-bias-entries -1 stops the launcher naming the flag",
+    "passed" : true,
+    "detail" : "exit 1"
+  }, {
+    "name" : "CLI: --choices-stream random stops the launcher naming the flag",
+    "passed" : true,
+    "detail" : "exit 1"
+  }, {
+    "name" : "local: logit_bias +100 on one token changes the greedy reply (output)",
+    "passed" : true,
+    "detail" : "HTTP 200: Green is a colour. / HTTP 200:  deleg deleg deleg deleg deleg deleg deleg deleg"
+  }, {
+    "name" : "local: a logit_bias id outside the vocabulary is HTTP 400 naming logit_bias",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"logit_bias token id 32000 is outside the model's vocabulary (size 32000)\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"logit_bias\"}}"
+  }, {
+    "name" : "local: 301 logit_bias entries are HTTP 400 naming --max-bias-entries",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"logit_bias has 301 entries; this server accepts at most 300 (--max-bias-entries)\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"logit_bias\"}}"
+  }, {
+    "name" : "local: n = 3 returns choices with indexes 0, 1, 2",
+    "passed" : true,
+    "detail" : "HTTP 200, 3 choices"
+  }, {
+    "name" : "local: with seed s, choice i equals the single request with seed s + i",
+    "passed" : true,
+    "detail" : "compared 3 choices"
+  }, {
+    "name" : "local: usage counts the prompt once",
+    "passed" : true,
+    "detail" : "prompt_tokens 21, single 21"
+  }, {
+    "name" : "local: n = 17 (above --max-choices 16) is HTTP 400 naming n",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"n must be at most 16 on this server (--max-choices); got n=17\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"n\"}}"
+  }, {
+    "name" : "local: n = 2 with x_juno_session_id is HTTP 400",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"n above 1 cannot be combined with x_juno_session_id: a session holds one conversation history\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"n\"}}"
+  }, {
+    "name" : "local: streamed n = 2 carries indexes 0 and 1 and one [DONE]",
+    "passed" : true,
+    "detail" : "HTTP 200, indexes [0, 1]"
+  }, {
+    "name" : "local: json_object with n = 2: both choices parseable JSON objects",
+    "passed" : true,
+    "detail" : "HTTP 200"
+  }, {
+    "name" : "pipeline cluster: logit_bias +100 on one token changes the greedy reply (output)",
+    "passed" : true,
+    "detail" : "HTTP 200: Green is a colour. / HTTP 200:  deleg deleg deleg deleg deleg deleg deleg deleg"
+  }, {
+    "name" : "pipeline cluster: a logit_bias id outside the vocabulary is HTTP 400 naming logit_bias",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"logit_bias token id 32000 is outside the model's vocabulary (size 32000)\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"logit_bias\"}}"
+  }, {
+    "name" : "pipeline cluster: 301 logit_bias entries are HTTP 400 naming --max-bias-entries",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"logit_bias has 301 entries; this server accepts at most 300 (--max-bias-entries)\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"logit_bias\"}}"
+  }, {
+    "name" : "pipeline cluster: n = 3 returns choices with indexes 0, 1, 2",
+    "passed" : true,
+    "detail" : "HTTP 200, 3 choices"
+  }, {
+    "name" : "pipeline cluster: with seed s, choice i equals the single request with seed s + i",
+    "passed" : true,
+    "detail" : "compared 3 choices"
+  }, {
+    "name" : "pipeline cluster: usage counts the prompt once",
+    "passed" : true,
+    "detail" : "prompt_tokens 21, single 21"
+  }, {
+    "name" : "pipeline cluster: n = 17 (above --max-choices 16) is HTTP 400 naming n",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"n must be at most 16 on this server (--max-choices); got n=17\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"n\"}}"
+  }, {
+    "name" : "pipeline cluster: n = 2 with x_juno_session_id is HTTP 400",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"n above 1 cannot be combined with x_juno_session_id: a session holds one conversation history\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"n\"}}"
+  }, {
+    "name" : "pipeline cluster: streamed n = 2 carries indexes 0 and 1 and one [DONE]",
+    "passed" : true,
+    "detail" : "HTTP 200, indexes [0, 1]"
+  }, {
+    "name" : "pipeline cluster: json_object with n = 2: both choices parseable JSON objects",
+    "passed" : true,
+    "detail" : "HTTP 200"
+  }, {
+    "name" : "tensor cluster: logit_bias +100 on one token changes the greedy reply (output)",
+    "passed" : true,
+    "detail" : "HTTP 200: Blue. / HTTP 200:  deleg deleg deleg deleg deleg deleg deleg deleg"
+  }, {
+    "name" : "tensor cluster: a logit_bias id outside the vocabulary is HTTP 400 naming logit_bias",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"logit_bias token id 32000 is outside the model's vocabulary (size 32000)\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"logit_bias\"}}"
+  }, {
+    "name" : "tensor cluster: 301 logit_bias entries are HTTP 400 naming --max-bias-entries",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"logit_bias has 301 entries; this server accepts at most 300 (--max-bias-entries)\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"logit_bias\"}}"
+  }, {
+    "name" : "tensor cluster: n = 3 returns choices with indexes 0, 1, 2",
+    "passed" : true,
+    "detail" : "HTTP 200, 3 choices"
+  }, {
+    "name" : "tensor cluster: with seed s, choice i equals the single request with seed s + i",
+    "passed" : true,
+    "detail" : "compared 3 choices"
+  }, {
+    "name" : "tensor cluster: usage counts the prompt once",
+    "passed" : true,
+    "detail" : "prompt_tokens 21, single 21"
+  }, {
+    "name" : "tensor cluster: n = 17 (above --max-choices 16) is HTTP 400 naming n",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"n must be at most 16 on this server (--max-choices); got n=17\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"n\"}}"
+  }, {
+    "name" : "tensor cluster: n = 2 with x_juno_session_id is HTTP 400",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"n above 1 cannot be combined with x_juno_session_id: a session holds one conversation history\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"n\"}}"
+  }, {
+    "name" : "tensor cluster: streamed n = 2 carries indexes 0 and 1 and one [DONE]",
+    "passed" : true,
+    "detail" : "HTTP 200, indexes [0, 1]"
+  }, {
+    "name" : "tensor cluster: json_object with n = 2: both choices parseable JSON objects",
+    "passed" : true,
+    "detail" : "HTTP 200"
+  }, {
+    "name" : "--max-choices 1: n = 2 is HTTP 400 naming --max-choices",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"n above 1 is turned off on this server (--max-choices 1); got n=2\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"n\"}}"
+  }, {
+    "name" : "--max-bias-entries 0: any logit_bias entry is HTTP 400",
+    "passed" : true,
+    "detail" : "HTTP 400: {\"error\":{\"message\":\"logit_bias is turned off on this server (--max-bias-entries 0)\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"logit_bias\"}}"
+  }, {
+    "name" : "timing, CPU: n = 4 wall <= 0.95x four sequential requests (--parallel 4, 128 tokens, median of 5)",
+    "passed" : true,
+    "detail" : "24175 ms / 28349 ms = 0.853"
+  } ],
+  "readings" : [ ],
+  "facts" : {
+    "fanOutRatio" : 0.853,
+    "fanOutRoundsMs" : [ 23795, 24333, 24129, 24174, 24304 ],
+    "sequentialRoundsMs" : [ 28348, 28240, 28645, 28337, 28683 ],
+    "vocabSize" : 32000,
+    "fanOutN4MedianMs" : 24175,
+    "fourSequentialMedianMs" : 28349
+  }
+}

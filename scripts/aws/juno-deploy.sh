@@ -552,7 +552,7 @@ _probe_coordinator() {
                   -i "$SSH_KEY_FILE" "ubuntu@$IP" \
                   "export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; \
                    curl -sf http://localhost:${HTTP_PORT}/v1/cluster/health 2>/dev/null \
-                   | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d[\"status\"],\"q=\"+str(d[\"queueDepth\"]))' \
+                   | tr -d '{}\" ' | tr ',' '\\n' | grep -E '^(status|queueDepth):' | head -2 | paste -sd' ' | grep . \
                    2>/dev/null || \
                    ([[ -f /opt/juno/.juno-ready ]] && echo 'ready (juno not started yet)' \
                     || tail -1 /var/log/juno-bootstrap.log 2>/dev/null || echo 'bootstrapping')" \

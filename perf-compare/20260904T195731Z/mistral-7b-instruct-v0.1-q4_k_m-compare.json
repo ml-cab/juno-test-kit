@@ -19,10 +19,10 @@
   "ratio_juno_over_llamacpp_pp": 0.08006589365755871,
   "ratio_juno_over_llamacpp_tg": 0.29372227885872093,
   "result_files": {
-    "llama_cpp_raw": "/home/medion/Repo/juno/target/perf-compare/20260904T195731Z/mistral-7b-instruct-v0.1-q4_k_m-llama-cpp.raw.json",
-    "juno_response": "/home/medion/Repo/juno/target/perf-compare/20260904T195731Z/mistral-7b-instruct-v0.1-q4_k_m-juno-response.json",
-    "llama_result": "/home/medion/Repo/juno/target/perf-compare/20260904T195731Z/mistral-7b-instruct-v0.1-q4_k_m-llama-cpp.json",
-    "juno_result": "/home/medion/Repo/juno/target/perf-compare/20260904T195731Z/mistral-7b-instruct-v0.1-q4_k_m-juno.json",
-    "juno_jfr": "/home/medion/Repo/juno/target/perf-compare/20260904T195731Z/mistral-7b-instruct-v0.1-q4_k_m-juno-jfr.json"
+    "llama_cpp_raw": "~/Repo/juno/target/perf-compare/20260904T195731Z/mistral-7b-instruct-v0.1-q4_k_m-llama-cpp.raw.json",
+    "juno_response": "~/Repo/juno/target/perf-compare/20260904T195731Z/mistral-7b-instruct-v0.1-q4_k_m-juno-response.json",
+    "llama_result": "~/Repo/juno/target/perf-compare/20260904T195731Z/mistral-7b-instruct-v0.1-q4_k_m-llama-cpp.json",
+    "juno_result": "~/Repo/juno/target/perf-compare/20260904T195731Z/mistral-7b-instruct-v0.1-q4_k_m-juno.json",
+    "juno_jfr": "~/Repo/juno/target/perf-compare/20260904T195731Z/mistral-7b-instruct-v0.1-q4_k_m-juno-jfr.json"
   }
 }

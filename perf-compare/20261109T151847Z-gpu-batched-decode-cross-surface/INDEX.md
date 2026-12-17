@@ -126,3 +126,7 @@ that standalone coordinator was not started on its own. No AMD card here.
 - `lora/`: per-run `current.json` and script log. `lora-play/`: `results.json`, `server.log`. `schedule/`: the script's tables and JSON.
 - `it-gpu/`, `it-stub/`: surefire-format reports. `kit/`: `SUMMARY.txt` and the results zip.
 - `vram/`: `run.sh`, `sample.sh`, per-run samples and the Maven summaries. `cluster-batch/`: per-jar results, logs, and each server's warning lines.
+
+## Tools (2026-12-14)
+
+The kit carries no Python. `cluster-ab.py`, `cluster-batch.py` and `lora-play-batch.py` removed (`drive.sh` and `final-drive.sh` now stop where they called them). The originals are in the `juno-test-kit` git history (before 2026-12-14); the published readings above are unchanged.

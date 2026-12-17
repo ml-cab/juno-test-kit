@@ -24,11 +24,7 @@ for model in tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf qwen2.5-3b-instruct-q4_k_m.ggu
     # Up to 8 rows the batch downloads its logits one row at a time; wider batches download one N-row block.
     if (( n <= 8 )); then split=(--logit-bytes $(( ${VOCAB[$model]} * 4 )) --every "$n")
     else split=(--logit-bytes $(( n * ${VOCAB[$model]} * 4 )) --every 1); fi
-    python3 -I "$T/batch_trace.py" "$p-traced.sqlite" "${LAYERS[$model]}" \
-      "${split[@]}" --json "$p-trace.json" > "$p-trace.txt" 2>&1 \
-      || echo "TRACE SPLIT FAILED $p"
-    python3 -I "$T/batch_jfr.py" "$p-untraced.jfr" "$n" --json "$p-step.json" > "$p-step.txt" 2>&1 \
-      || echo "JFR STEP FAILED $p"
+    echo "run-all.sh: the Python analysis tool batch_trace.py / batch_jfr.py was removed on 2026-12-14 (no Python in the kit; git history has it)" >&2; exit 2
     echo "$(date -u +%H:%M:%S) ${model%%-*} n=$n $(jq -c '{step_ms, tokens_per_s}' "$p-step.json" 2>/dev/null) $(jq -c '{wall_ms, device_busy_ms, kernel_ms, copy_ms}' "$p-trace.json" 2>/dev/null)" \
       | tee -a "$OUT/progress.txt"
   done

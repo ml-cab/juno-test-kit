@@ -67,3 +67,7 @@ at the start of the 508-token prompt's first 384-row window, and the process had
 is below the launcher's rule for this file (30 GiB). Whether the baseline, with one CPU layer fewer on
 the heap, would also run out at 22 GiB was not measured. Both builds were then measured at 30 GiB as
 above.
+
+## Tools (2026-12-14)
+
+The kit carries no Python. The prompt and VRAM-summary snippets in `measure-reserve.sh` are now `awk` (same text, same fields). The originals are in the `juno-test-kit` git history (before 2026-12-14); the published readings above are unchanged.

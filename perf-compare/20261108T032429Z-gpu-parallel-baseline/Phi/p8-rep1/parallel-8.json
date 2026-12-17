@@ -3,7 +3,7 @@
   "tool": "compare-parallel",
   "status": "success",
   "model": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
-  "model_path": "/home/medion/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
+  "model_path": "~/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
   "backend": "gpu",
   "parallel": 8,
   "batch_window_ms": 50,

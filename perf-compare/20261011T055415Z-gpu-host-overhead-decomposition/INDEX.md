@@ -130,3 +130,7 @@ decode step is kernel-bound at 93.7%, its largest non-kernel term is 0.60 ms (3.
 
 Local paths are replaced by `<run dir 512>`, `<run dir 2048>`, `<scratch>` and `<reference-tool-bin>`, and the
 repository root is stripped.
+
+## Tools (2026-12-14)
+
+The kit carries no Python. `tools/decode_jfr.py`, `tools/decode_trace.py` and `tools/residue_gaps.py` removed. The originals are in the `juno-test-kit` git history (before 2026-12-14); the published readings above are unchanged.

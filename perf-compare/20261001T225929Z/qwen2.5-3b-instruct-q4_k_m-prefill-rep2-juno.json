@@ -5,7 +5,7 @@
   "exit_code": 0,
   "http_code": "200",
   "model": "qwen2.5-3b-instruct-q4_k_m.gguf",
-  "model_path": "/home/medion/Repo/juno/models/qwen2.5-3b-instruct-q4_k_m.gguf",
+  "model_path": "~/Repo/juno/models/qwen2.5-3b-instruct-q4_k_m.gguf",
   "model_id": "qwen2.5-3b-instruct-q4_k_m.gguf",
   "n_gen": 1,
   "n_prompt": 128,
@@ -36,7 +36,7 @@
   "jfr_scoped_to_measured_request": 1,
   "jfr_duration": "30m",
   "jfr": {
-    "metrics_file": "/home/medion/Repo/juno/target/perf-compare/20261001T225929Z/qwen2.5-3b-instruct-q4_k_m-prefill-rep2-juno-jfr.json",
+    "metrics_file": "~/Repo/juno/target/perf-compare/20261001T225929Z/qwen2.5-3b-instruct-q4_k_m-prefill-rep2-juno-jfr.json",
     "jfr_file": "qwen2.5-3b-instruct-q4_k_m-prefill-rep2-measured.jfr",
     "prompt_eval_tps": 97.8191199691256,
     "prompt_eval_tps_source": "jfr_prefill_total_ms",
@@ -174,12 +174,12 @@
       }
     }
   },
-  "response_json": "/home/medion/Repo/juno/target/perf-compare/20261001T225929Z/qwen2.5-3b-instruct-q4_k_m-prefill-rep2-juno-response.json",
-  "log": "/home/medion/Repo/juno/target/perf-compare/20261001T225929Z/qwen2.5-3b-instruct-q4_k_m-prefill-rep2-juno.log",
+  "response_json": "~/Repo/juno/target/perf-compare/20261001T225929Z/qwen2.5-3b-instruct-q4_k_m-prefill-rep2-juno-response.json",
+  "log": "~/Repo/juno/target/perf-compare/20261001T225929Z/qwen2.5-3b-instruct-q4_k_m-prefill-rep2-juno.log",
   "host": {
     "run_id": "20261001T225929Z",
     "timestamp_utc": "2026-10-01T23:01:37Z",
-    "hostname": "medion-Precision-T3610",
+    "hostname": "Precision-T3610",
     "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
     "mem_total": "62.7 GiB",
     "n_threads": 12,
@@ -197,7 +197,7 @@
     "clock_pin_state": "not requested",
     "juno_commit": "c42de6e75497",
     "juno_tree_dirty": true,
-    "juno_jar": "/home/medion/Repo/juno/juno-player/target/juno-player-0.1.2-shaded.jar",
+    "juno_jar": "~/Repo/juno/juno-player/target/juno-player-0.1.2-shaded.jar",
     "juno_jar_sha256_16": "92643aec3c3b226a",
     "java_version": "OpenJDK Runtime Environment (build 25.0.3+9-2-24.04.2-Ubuntu)",
     "juno_jvm_flags": "-XX:+UseG1GC -XX:+AlwaysPreTouch -XX:+UnlockExperimentalVMOptions -XX:-UseFastUnorderedTimeStamps -Djava.util.concurrent.ForkJoinPool.common.parallelism=11 -Xms=-Xmx (fixed per model)",
@@ -227,6 +227,6 @@
     "juno_use_vector": 1,
     "juno_jfr": 1,
     "jfr_duration": "30m",
-    "llama_cpp_bin": "/home/medion/Repo/llama.cpp/build-cuda/bin"
+    "llama_cpp_bin": "~/Repo/llama.cpp/build-cuda/bin"
   }
 }

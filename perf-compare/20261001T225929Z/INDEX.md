@@ -45,7 +45,7 @@ Notes:
   measured request does not pay for the first recording's recompilation.
 - Build: Juno `c42de6e75497` plus uncommitted changes, jar sha256 `92643aec3c3b226a`,
   OpenJDK Runtime Environment (build 25.0.3+9-2-24.04.2-Ubuntu); JVM -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:+UnlockExperimentalVMOptions -XX:-UseFastUnorderedTimeStamps -Djava.util.concurrent.ForkJoinPool.common.parallelism=11, -Xms equal to -Xmx per model.
-  Reference tool build `ac4cdde` from /home/medion/Repo/llama.cpp/build-cuda/bin; GPU driver 580.173.02.
+  Reference tool build `ac4cdde` from ~/Repo/llama.cpp/build-cuda/bin; GPU driver 580.173.02.
   A different reference build is a measurement boundary: its ratios are not comparable with this run.
 - Clocks not pinned (not requested). This run can be read against the 15% noise floor
   only; it is not usable for a gate tighter than that (see --pin-clocks).

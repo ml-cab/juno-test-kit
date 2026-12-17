@@ -31,52 +31,101 @@ Maven repository and the model cache.
 
 ## Get the code
 
-The kit and Juno are two repositories, checked out side by side in one folder: the kit builds and tests the
-`juno` folder next to it. Use the exact Juno commit you were asked to test: results are compared with a
-reference run at that commit.
-
+Juno is developed in one workspace of side-by-side repositories:
+ 
+| Repository | What it is |
+|---|---|
+| `juno` | the engine the kit builds and tests |
+| `juno-test-kit` | this kit: everything we consider while testing Juno |
+| `juno-cookbook` | showcases |
+ 
+The kit is the only one you clone by hand. Its `workspace-checkout` script brings the rest.
+ 
+Linux and macOS:
+ 
 ```bash
-mkdir juno-test && cd juno-test
-git clone https://github.com/ml-cab/juno.git
-git -C juno checkout <commit>
+mkdir juno-ws && cd juno-ws
 git clone https://github.com/ml-cab/juno-test-kit.git
 cd juno-test-kit
+export JUNO_GIT_BASE=https://github.com/ml-cab GIT_TERMINAL_PROMPT=0   # members using SSH: skip
+./workspace-checkout.sh release-0.1.3
 ```
-
+ 
+Windows (Command Prompt):
+ 
+```bat
+mkdir juno-ws && cd juno-ws
+git clone https://github.com/ml-cab/juno-test-kit.git
+cd juno-test-kit
+set "JUNO_GIT_BASE=https://github.com/ml-cab"
+set "GIT_TERMINAL_PROMPT=0"
+workspace-checkout.bat release-0.1.3
+```
+ 
+In PowerShell, set the variables with `$env:JUNO_GIT_BASE="https://github.com/ml-cab"` and
+`$env:GIT_TERMINAL_PROMPT="0"`, then run `.\workspace-checkout.bat release-0.1.2`.
+ 
+- `release-0.1.3` is the project branch. Without a branch name, each repository goes to its
+  default branch (currently same `release-0.1.3`).
+- A branch that a repository does not have is created locally from its default branch, so check the
+  script's log for that message.
+- Without member access, the script reports `juno-planning`, `cab-web` and `links` as failed and exits
+  with code 1. That is expected: go on to the run.
+- For members, the script also links `CLAUDE.md`, `.claude/rules` and `.claude/skills` in the workspace
+  root to `juno-planning`.
+ 
+The suites, times and models in this README are those of `release-0.1.3`. On `release-0.1.2`, `quick`
+downloads 637 MiB and takes 32 to 45 min, and `all` downloads about 12 GiB and takes 11.5 to 16.5 h.
+ 
+If you were asked to test an exact Juno commit, check it out after the script, from `juno-test-kit`:
+`git -C ../juno checkout <commit>`. Results are compared with a reference run at that commit.
+ 
 Without git, download the Juno commit's archive from GitHub (the commit page, then "Browse files", then
 "Code", then "Download ZIP"), unpack it beside `juno-test-kit` and rename the folder to `juno`, or set
 `JUNO_ROOT` to the unpacked folder. The kit reads the commit from the unpacked folder's original name, so
 with a renamed folder the commit is recorded as unknown; setting `JUNO_ROOT` keeps it.
-
+ 
 The kit first installs Juno into your local Maven repository (`~/.m2`), then builds itself against it.
-
+ 
 ## Run it
-
+ 
 Linux and macOS:
-
+ 
 ```bash
 ./juno-kit.sh
 ```
-
+ 
 Windows (Command Prompt or PowerShell):
-
+ 
 ```bat
 juno-kit.bat
 ```
-
+ 
 With no options the kit asks what to run. To run the short suite without questions:
-
+ 
 ```bash
 ./juno-kit.sh --suite quick --yes
 ```
-
+ 
+`quick` is not as quick as its name: allow 34 to 47 minutes on the reference machine. Leave the computer
+and get some exercise once the measurements start.
+ 
+For a full run, which tests all the supported model families:
+ 
+```bash
+./juno-kit.sh --suite all --yes
+```
+ 
+It needs about 22 GiB of models plus 2 GiB for the build, and takes 19 to 26 h on the reference machine.
+Start it before a good night's sleep and expect it to continue into the next day.
+ 
 To see what a suite would run, how long it would take and what it would download, without running,
 downloading or building anything:
-
+ 
 ```bash
 ./juno-kit.sh --plan --suite all
 ```
-
+ 
 `--plan` needs the kit built once. Run the kit once without `--plan` to build it, then stop it at the
 confirmation prompt.
 

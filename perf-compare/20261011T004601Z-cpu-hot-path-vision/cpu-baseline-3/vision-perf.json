@@ -3,7 +3,7 @@
   "run_id": "20261011T003018Z",
   "git_ref": "HEAD",
   "git_commit": "aabc42cb",
-  "host": "medion-Precision-T3610",
+  "host": "Precision-T3610",
   "model": "moondream2-q5_k.llamafile",
   "model_path": "<repo>/dist/cpu-hot-path-close/baseline-tree/models/moondream2-q5_k.llamafile",
   "mmproj_path": null,

@@ -3,9 +3,9 @@
   "run_id": "20261003T010931Z",
   "git_ref": "HEAD",
   "git_commit": "1ac490a",
-  "host": "medion-Precision-T3610",
+  "host": "Precision-T3610",
   "model": "moondream2-q5_k.llamafile",
-  "model_path": "/home/medion/Repo/juno/models/moondream2-q5_k.llamafile",
+  "model_path": "~/Repo/juno/models/moondream2-q5_k.llamafile",
   "mmproj_path": null,
   "backend": "gpu",
   "heap": "5g",
@@ -17,7 +17,7 @@
     "max_tokens": 32,
     "temperature": 0,
     "prefill": "single",
-    "image_path": "/home/medion/Repo/juno/scripts/performance-tests/fixtures/vision-bench.jpg",
+    "image_path": "~/Repo/juno/scripts/performance-tests/fixtures/vision-bench.jpg",
     "expected_prompt_tokens": [
       700,
       800
@@ -38,7 +38,7 @@
   "tps": 1.4943677592038855,
   "tps_source": "TokenProduced.tps",
   "jfr": {
-    "metrics_file": "/home/medion/Repo/juno/target/tier01b-close/vision-head-2/current-jfr.json",
+    "metrics_file": "~/Repo/juno/target/tier01b-close/vision-head-2/current-jfr.json",
     "jfr_file": "juno-moondream2-q5_k-20261002-200932.jfr",
     "prompt_eval_tps": 868.2738435821873,
     "prompt_eval_tps_source": "jfr_prefill_total_ms",
@@ -485,8 +485,8 @@
       "jdk.ThreadPark.total_ms": 3094566.896731
     }
   },
-  "response_json": "/home/medion/Repo/juno/target/tier01b-close/vision-head-2/current-response.json",
-  "log": "/home/medion/Repo/juno/target/tier01b-close/vision-head-2/current.log",
+  "response_json": "~/Repo/juno/target/tier01b-close/vision-head-2/current-response.json",
+  "log": "~/Repo/juno/target/tier01b-close/vision-head-2/current.log",
   "status": "success",
   "jfr_timestamp_source": "os-clock (kernel clocksource hpet, PERF_JFR_OS_CLOCK=auto)"
 }

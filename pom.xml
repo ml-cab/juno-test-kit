@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>cab.ml</groupId>
 		<artifactId>juno</artifactId>
-		<version>0.1.2</version>
+		<version>0.1.3</version>
 		<!-- the Juno checkout beside this one; otherwise the local repository, which the launcher fills -->
 		<relativePath>../juno/pom.xml</relativePath>
 	</parent>

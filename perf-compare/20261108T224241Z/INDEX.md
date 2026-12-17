@@ -64,7 +64,7 @@ Notes:
   measured request does not pay for the first recording's recompilation.
 - Build: Juno `d8012b11f98f` plus uncommitted changes, jar sha256 `796de19984b3e9ae`,
   OpenJDK Runtime Environment (build 25.0.4.1+1-1-24.04.4-Ubuntu); JVM -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:+UnlockExperimentalVMOptions -XX:-UseFastUnorderedTimeStamps -Djuno.threads=12 -Djava.util.concurrent.ForkJoinPool.common.parallelism=11, -Xms equal to -Xmx per model.
-  Reference tool build `ac4cdde` from /home/medion/Repo/llama.cpp/build-cuda/bin; GPU driver 580.178.04.
+  Reference tool build `ac4cdde` from ~/Repo/llama.cpp/build-cuda/bin; GPU driver 580.178.04.
   A different reference build is a measurement boundary: its ratios are not comparable with this run.
 - Clocks pinned: cpu governor performance (was schedutil), turbo off, gpu graphics clock locked at 1911 MHz.
 - Clock state this run: CPU governor performance, turbo disabled,

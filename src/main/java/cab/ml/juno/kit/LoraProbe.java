@@ -28,6 +28,7 @@ import java.util.Map;
 import cab.ml.juno.node.LoraMerge;
 import cab.ml.juno.player.ChatModelType;
 import cab.ml.juno.player.LoraCliOptions;
+import cab.ml.juno.player.LoraProfile;
 import cab.ml.juno.player.LoraTrainer;
 import cab.ml.juno.player.LoraTrainingLoop;
 
@@ -38,6 +39,12 @@ import cab.ml.juno.player.LoraTrainingLoop;
  * into a copy of the model, by the launcher serving the merged file alone. Recall is the script's: the greedy
  * reply names Juno. Each server answers the question once untimed, then once timed; playback t/s is completion
  * tokens over the timed request. The GPU entry trains on the device Juno picks and serves with {@code --gpu}.
+ *
+ * <p>With {@code profileModel} (an embedding model of the kit's list, passed as {@code model.<id>}) training also
+ * profiles the adapter, and {@code <adapter>.profile.json} must name that encoder and hold the one trained example.
+ * With {@code serve=true} a server started with {@code --lora-serve kit=<adapter>} answers the question with
+ * {@code x_juno_loras} naming the adapter exactly as {@code --lora-play} did (greedy), without it from the base
+ * model, and refuses an adapter it does not serve with HTTP 400.
  */
 final class LoraProbe implements KitProbe {
 
@@ -67,7 +74,12 @@ final class LoraProbe implements KitProbe {
 
 		LoraTrainingLoop.TrainingResult tr;
 		double trainMs;
+		String profileModel = args.get("profileModel");
+		Path profile = LoraProfile.pathFor(adapter);
+		Files.deleteIfExists(profile);
 		try (LoraTrainer t = LoraTrainer.open(model, adapter, o.toTrainingConfig())) {
+			if (profileModel != null)
+				t.profileWith(Path.of(args.get("model." + profileModel)));
 			long t0 = System.nanoTime();
 			tr = t.trainQaPairUntilResult(QUESTION, ANSWER, ChatModelType.fromPath(model.toString()), lossTarget,
 					maxIters, o.earlyStop);
@@ -84,6 +96,8 @@ final class LoraProbe implements KitProbe {
 		facts.put("optimizerUpdates", tr.optimizerUpdateCount());
 		facts.put("finalLoss", (double) tr.finalTrainLoss());
 		facts.put("stopReason", tr.stopReason().name());
+		if (profileModel != null)
+			checks.add(profileCheck(profile, profileModel));
 
 		List<String> playArgs = JunoProcess.localArgs(model, maxTokens);
 		playArgs.addAll(List.of(gpu ? "--gpu" : "--cpu", "--lora-play", adapter.toAbsolutePath().toString()));
@@ -92,6 +106,8 @@ final class LoraProbe implements KitProbe {
 				play.detail()));
 		readings.add(new ProbeReport.Reading("playback t/s, --lora-play", "t/s", KitProbe.one(play.tps), true, false));
 		facts.put("reply.loraPlay", play.reply);
+		if (Boolean.parseBoolean(args.getOrDefault("serve", "false")))
+			serve(work.resolve("lora-serve"), heap, model, adapter, gpu, maxTokens, play, checks, facts);
 
 		LoraMerge.Result m = LoraMerge.merge(model, adapter, merged);
 		facts.put("mergeAdaptersApplied", m.adaptersApplied());
@@ -110,6 +126,51 @@ final class LoraProbe implements KitProbe {
 		facts.put("backend", gpu ? "gpu" : "cpu");
 		return new ProbeReport(id, ProbeKind.CHECK, checks.stream().allMatch(ProbeReport.Check::passed), checks,
 				readings, facts);
+	}
+
+	private static ProbeReport.Check profileCheck(Path profile, String encoderId) {
+		String name = "the adapter profile names the encoder and holds the trained example";
+		if (!Files.isRegularFile(profile))
+			return new ProbeReport.Check(name, false, "no " + profile.getFileName() + " after save");
+		try {
+			LoraProfile p = LoraProfile.read(profile);
+			return new ProbeReport.Check(name, p.encoderId().equals(encoderId) && p.exampleCount() == 1
+					&& p.dimensions() > 0, p.encoderId() + ", " + p.exampleCount() + " example, " + p.dimensions()
+							+ " dimensions");
+		} catch (Exception e) {
+			return new ProbeReport.Check(name, false, profile.getFileName() + " does not read: " + e.getMessage());
+		}
+	}
+
+	/** {@code --lora-serve kit=<adapter>}: the request's selection, the base model without one, an unknown name. */
+	private static void serve(Path dir, String heap, Path model, Path adapter, boolean gpu, int maxTokens,
+			Played play, List<ProbeReport.Check> checks, Map<String, Object> facts) {
+		List<String> a = JunoProcess.localArgs(model, maxTokens);
+		a.addAll(List.of(gpu ? "--gpu" : "--cpu", "--lora-serve", "kit=" + adapter.toAbsolutePath()));
+		try (JunoProcess s = JunoProcess.serve(dir, heap, a, START)) {
+			var picked = GrammarProbe.body(s.modelId(), QUESTION, maxTokens);
+			picked.putArray("x_juno_loras").addObject().put("name", "kit");
+			JunoProcess.Answer sel = s.post(GrammarProbe.PATH, picked.toString());
+			JunoProcess.Answer base = s.post(GrammarProbe.PATH, GrammarProbe.body(s.modelId(), QUESTION, maxTokens)
+					.toString());
+			var unknown = GrammarProbe.body(s.modelId(), QUESTION, maxTokens);
+			unknown.putArray("x_juno_loras").addObject().put("name", "absent");
+			JunoProcess.Answer bad = s.post(GrammarProbe.PATH, unknown.toString());
+			String selReply = sel.status() == 200 ? GrammarProbe.content(sel) : "";
+			String baseReply = base.status() == 200 ? GrammarProbe.content(base) : "";
+			facts.put("reply.loraServe", selReply);
+			facts.put("reply.loraServeBase", baseReply);
+			checks.add(new ProbeReport.Check("--lora-serve: x_juno_loras naming the adapter answers as --lora-play",
+					sel.status() == 200 && selReply.equals(play.reply), sel.status() == 200 ? "reply '" + selReply + "'"
+							: GrammarProbe.describe(sel)));
+			checks.add(new ProbeReport.Check("--lora-serve: a request without x_juno_loras gets the base model",
+					base.status() == 200 && !baseReply.equals(play.reply), "reply '" + baseReply + "'"));
+			checks.add(new ProbeReport.Check("--lora-serve: an adapter the server does not serve is HTTP 400",
+					bad.status() == 400 && bad.body().contains("absent"), bad.status() + " " + bad.body().strip()));
+		} catch (Exception e) {
+			checks.add(new ProbeReport.Check("--lora-serve: x_juno_loras naming the adapter answers as --lora-play",
+					false, "the server did not answer: " + e.getMessage()));
+		}
 	}
 
 	/** One server's answer to the question: status, greedy reply, timed t/s, or why it did not start. */

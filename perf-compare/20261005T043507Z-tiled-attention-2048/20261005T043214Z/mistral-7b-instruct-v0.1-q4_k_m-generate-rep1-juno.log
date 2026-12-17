@@ -36,9 +36,9 @@ Stopped recording "juno-compare-warmup".
 2309390:
 Started recording 2. The result will be written to:
 
-/home/medion/Repo/juno/target/perf-compare/20261005T043214Z/mistral-7b-instruct-v0.1-q4_k_m-generate-rep1-measured.jfr
+~/Repo/juno/target/perf-compare/20261005T043214Z/mistral-7b-instruct-v0.1-q4_k_m-generate-rep1-measured.jfr
 2309390:
 Stopped recording "juno-compare", 756,1 kB written to:
 
-/home/medion/Repo/juno/target/perf-compare/20261005T043214Z/mistral-7b-instruct-v0.1-q4_k_m-generate-rep1-measured.jfr
-Wrote metrics to /home/medion/Repo/juno/target/perf-compare/20261005T043214Z/mistral-7b-instruct-v0.1-q4_k_m-generate-rep1-juno-jfr.json
+~/Repo/juno/target/perf-compare/20261005T043214Z/mistral-7b-instruct-v0.1-q4_k_m-generate-rep1-measured.jfr
+Wrote metrics to ~/Repo/juno/target/perf-compare/20261005T043214Z/mistral-7b-instruct-v0.1-q4_k_m-generate-rep1-juno-jfr.json

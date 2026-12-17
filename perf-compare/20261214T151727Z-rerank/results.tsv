@@ -1,0 +1,13 @@
+label	engine	model	length	prompt_tokens	tps_median	tps_min	tps_max
+t16	juno	bge-reranker-base	short	760	988.3	954.1	1006.7
+t16	juno	bge-reranker-base	medium	2680	959.9	956.7	965.9
+t16	juno	bge-reranker-base	gate	3780	917.7	914.5	923.9
+t16	reference	bge-reranker-base	short	760	836.9	815.9	906.3
+t16	reference	bge-reranker-base	medium	2680	821.6	774.9	860.8
+t16	reference	bge-reranker-base	gate	3780	812.9	778.8	833.9
+t16-ac	juno	bge-reranker-base	short	760	1168.6	1162.3	1185.9
+t16-ac	juno	bge-reranker-base	medium	2680	1126.3	1118.0	1139.6
+t16-ac	juno	bge-reranker-base	gate	3780	1082.1	1073.5	1092.1
+t16-ac	reference	bge-reranker-base	short	760	1562.6	1542.6	1608.1
+t16-ac	reference	bge-reranker-base	medium	2680	1504.5	1499.2	1523.9
+t16-ac	reference	bge-reranker-base	gate	3780	1228.9	1213.6	1252.8

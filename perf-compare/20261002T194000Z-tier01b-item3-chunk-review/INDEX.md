@@ -56,3 +56,7 @@ long prompt's TTFT by 1.78x for about 13% more short-request TTFT.
   prompt's TTFT is a policy question left with the owner.
 - Cluster REPL and standalone coordinator: fixed 32 kept; the chunk size is inert there.
 - LoRA training REPL: fixed 32 kept; the LoRA handler's prefill does not speed up with window width.
+
+## Tools (2026-12-14)
+
+The kit carries no Python. `driver/ttft.py` removed (`driver/surface.sh` now stops where it called it). The originals are in the `juno-test-kit` git history (before 2026-12-14); the published readings above are unchanged.
