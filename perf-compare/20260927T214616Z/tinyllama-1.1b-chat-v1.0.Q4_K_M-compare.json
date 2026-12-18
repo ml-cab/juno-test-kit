@@ -139,10 +139,10 @@
   },
   "ratio_juno_over_llamacpp_tg": 0.3800831602482083,
   "result_files": {
-    "llama_cpp_raw": "/home/medion/Repo/juno/target/perf-compare/20260927T214616Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-llama-cpp.raw.json",
-    "juno_response": "/home/medion/Repo/juno/target/perf-compare/20260927T214616Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-generate-rep1-juno-response.json",
-    "llama_result": "/home/medion/Repo/juno/target/perf-compare/20260927T214616Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-llama-cpp.json",
-    "juno_result": "/home/medion/Repo/juno/target/perf-compare/20260927T214616Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-juno.json",
-    "juno_jfr": "/home/medion/Repo/juno/target/perf-compare/20260927T214616Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-juno-jfr.json"
+    "llama_cpp_raw": "~/Repo/juno/target/perf-compare/20260927T214616Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-llama-cpp.raw.json",
+    "juno_response": "~/Repo/juno/target/perf-compare/20260927T214616Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-generate-rep1-juno-response.json",
+    "llama_result": "~/Repo/juno/target/perf-compare/20260927T214616Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-llama-cpp.json",
+    "juno_result": "~/Repo/juno/target/perf-compare/20260927T214616Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-juno.json",
+    "juno_jfr": "~/Repo/juno/target/perf-compare/20260927T214616Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-juno-jfr.json"
   }
 }

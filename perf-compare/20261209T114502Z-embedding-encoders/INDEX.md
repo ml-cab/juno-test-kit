@@ -31,3 +31,7 @@ Reading: the 384-wide models (MiniLM, bge) run their Q, K, V, O and up projectio
 Q8_0 matmul because the CPU integer GEMM requires a multiple of 256 columns; the 768-wide nomic model takes
 the integer GEMM. Stacking 4096 rows per pass halves medium and long inputs on the 384-wide models; 512 is
 the default. Raw rows: `results.tsv`; server logs beside it.
+
+## Tools (2026-12-14)
+
+The kit carries no Python. `embedding-throughput.py` removed; its successor is `scripts/embeddings/EncoderThroughput.java` (same method, also `/v1/rerank`). The originals are in the `juno-test-kit` git history (before 2026-12-14); the published readings above are unchanged.

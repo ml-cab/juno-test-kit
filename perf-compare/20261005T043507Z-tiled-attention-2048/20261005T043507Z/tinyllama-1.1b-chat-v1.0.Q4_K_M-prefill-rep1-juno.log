@@ -36,9 +36,9 @@ Stopped recording "juno-compare-warmup".
 2314278:
 Started recording 2. The result will be written to:
 
-/home/medion/Repo/juno/target/perf-compare/20261005T043507Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-prefill-rep1-measured.jfr
+~/Repo/juno/target/perf-compare/20261005T043507Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-prefill-rep1-measured.jfr
 2314278:
 Stopped recording "juno-compare", 326,5 kB written to:
 
-/home/medion/Repo/juno/target/perf-compare/20261005T043507Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-prefill-rep1-measured.jfr
-Wrote metrics to /home/medion/Repo/juno/target/perf-compare/20261005T043507Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-prefill-rep1-juno-jfr.json
+~/Repo/juno/target/perf-compare/20261005T043507Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-prefill-rep1-measured.jfr
+Wrote metrics to ~/Repo/juno/target/perf-compare/20261005T043507Z/tinyllama-1.1b-chat-v1.0.Q4_K_M-prefill-rep1-juno-jfr.json

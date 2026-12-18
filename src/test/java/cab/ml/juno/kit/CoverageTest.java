@@ -100,10 +100,11 @@ class CoverageTest {
 		return Coverage.parse(all).problems(probes, Set.of(), Set.of());
 	}
 
-	/** Every architecture Juno loads: the text-generation handlers and the embedding encoders. */
+	/** Every architecture Juno loads: the text-generation handlers, the embedding encoders and the rerank-only encoders. */
 	private static java.util.Set<String> architectures() {
 		java.util.Set<String> all = new java.util.TreeSet<>(ForwardPassHandlerLoader.supportedArchitectures());
 		all.addAll(cab.ml.juno.node.TextEncoders.supportedArchitectures());
+		all.addAll(cab.ml.juno.node.Rerankers.rerankOnlyArchitectures());
 		return all;
 	}
 }

@@ -5,7 +5,7 @@
   "exit_code": 0,
   "http_code": "200",
   "model": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
-  "model_path": "/home/medion/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
+  "model_path": "~/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
   "model_id": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
   "n_gen": 64,
   "prompt_tokens": 21,
@@ -25,7 +25,7 @@
   "use_jfr": 1,
   "jfr_duration": "30m",
   "jfr": {
-    "metrics_file": "/tmp/claude-1000/-home-medion-Repo-juno/6249368c-8180-4291-bac7-50959b27ed29/scratchpad/item8-bakeoff/Phi-3.5-mini-instruct-Q4_K_M-juno-jfr.json",
+    "metrics_file": "<scratch>/item8-bakeoff/Phi-3.5-mini-instruct-Q4_K_M-juno-jfr.json",
     "jfr_file": "juno-Phi-3.5-mini-instruct-Q4_K_M-20260915-173132.jfr",
     "prompt_eval_tps": 31.18282685460832,
     "prompt_eval_tps_source": "jfr_prefill_total_ms",
@@ -42,12 +42,12 @@
     "token_produced_tps": 11.819042214739563,
     "token_produced_elapsed_s": 5.414990389
   },
-  "response_json": "/tmp/claude-1000/-home-medion-Repo-juno/6249368c-8180-4291-bac7-50959b27ed29/scratchpad/item8-bakeoff/Phi-3.5-mini-instruct-Q4_K_M-juno-response.json",
-  "log": "/tmp/claude-1000/-home-medion-Repo-juno/6249368c-8180-4291-bac7-50959b27ed29/scratchpad/item8-bakeoff/Phi-3.5-mini-instruct-Q4_K_M-juno.log",
+  "response_json": "<scratch>/item8-bakeoff/Phi-3.5-mini-instruct-Q4_K_M-juno-response.json",
+  "log": "<scratch>/item8-bakeoff/Phi-3.5-mini-instruct-Q4_K_M-juno.log",
   "host": {
     "run_id": "20260915T223032Z",
     "timestamp_utc": "2026-09-15T22:32:11Z",
-    "hostname": "medion-Precision-T3610",
+    "hostname": "Precision-T3610",
     "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
     "mem_total": "62.7 GiB",
     "n_threads": 12,
@@ -68,6 +68,6 @@
     "juno_use_vector": 1,
     "juno_jfr": 1,
     "jfr_duration": "30m",
-    "llama_cpp_bin": "/home/medion/Repo/llama.cpp/build-cuda/bin"
+    "llama_cpp_bin": "~/Repo/llama.cpp/build-cuda/bin"
   }
 }

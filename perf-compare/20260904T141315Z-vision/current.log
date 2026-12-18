@@ -67,5 +67,5 @@
 }
 [0m
 [0;32m  ✔ Metrics written → target/metrics/metrics.json[0m
-[2m  JFR file         → /home/medion/Repo/juno/target/vision-perf-wt-viQjtA/juno-moondream2-q5_k-20260904-091347.jfr[0m
+[2m  JFR file         → ~/Repo/juno/target/vision-perf-wt-viQjtA/juno-moondream2-q5_k-20260904-091347.jfr[0m
 

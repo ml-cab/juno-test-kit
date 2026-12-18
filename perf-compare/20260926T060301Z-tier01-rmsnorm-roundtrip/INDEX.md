@@ -1,6 +1,6 @@
 # RMS-norm host-round-trip baseline — 20260926T060301Z
 
-Host: **medion-Precision-T3610** · Intel Xeon E5-1650 v2 (12 threads) · NVIDIA GeForce GTX 1080
+Host: **Precision-T3610** · Intel Xeon E5-1650 v2 (12 threads) · NVIDIA GeForce GTX 1080
 (SM 1911 MHz, mem 5005 MHz) · CPU governor `schedutil`.
 
 Harness: `scripts/performance-tests/rmsnorm-roundtrip-microbench.sh` (dim 2048, batches 1 and 512,

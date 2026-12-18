@@ -4,7 +4,7 @@
   "status": "success",
   "exit_code": 0,
   "model": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
-  "model_path": "/home/medion/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
+  "model_path": "~/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
   "model_type": "phi3 3B Q4_K - Medium",
   "build_number": 1,
   "n_prompt": 128,
@@ -15,12 +15,12 @@
   "prompt_eval_tps": 1168.385823,
   "token_gen_tps": 59.128552,
   "wall_ms": 4945,
-  "raw_json": "/home/medion/Repo/juno/target/perf-compare/20260927T093054Z/Phi-3.5-mini-instruct-Q4_K_M-llama-cpp.raw.json",
-  "log": "/home/medion/Repo/juno/target/perf-compare/20260927T093054Z/Phi-3.5-mini-instruct-Q4_K_M-llama-cpp.log",
+  "raw_json": "~/Repo/juno/target/perf-compare/20260927T093054Z/Phi-3.5-mini-instruct-Q4_K_M-llama-cpp.raw.json",
+  "log": "~/Repo/juno/target/perf-compare/20260927T093054Z/Phi-3.5-mini-instruct-Q4_K_M-llama-cpp.log",
   "host": {
     "run_id": "20260927T093054Z",
     "timestamp_utc": "2026-09-27T09:38:09Z",
-    "hostname": "medion-Precision-T3610",
+    "hostname": "Precision-T3610",
     "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
     "mem_total": "62.7 GiB",
     "n_threads": 12,
@@ -54,7 +54,7 @@
     "juno_use_vector": 1,
     "juno_jfr": 1,
     "jfr_duration": "30m",
-    "llama_cpp_bin": "/home/medion/Repo/llama.cpp/build-cuda/bin"
+    "llama_cpp_bin": "~/Repo/llama.cpp/build-cuda/bin"
   },
   "llama_bench": [
     {
@@ -63,7 +63,7 @@
       "cpu_info": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
       "gpu_info": "NVIDIA GeForce GTX 1080",
       "backends": "CUDA",
-      "model_filename": "/home/medion/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
+      "model_filename": "~/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
       "model_type": "phi3 3B Q4_K - Medium",
       "model_size": 2392493952,
       "model_n_params": 3821079648,
@@ -116,7 +116,7 @@
       "cpu_info": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
       "gpu_info": "NVIDIA GeForce GTX 1080",
       "backends": "CUDA",
-      "model_filename": "/home/medion/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
+      "model_filename": "~/Repo/juno/models/Phi-3.5-mini-instruct-Q4_K_M.gguf",
       "model_type": "phi3 3B Q4_K - Medium",
       "model_size": 2392493952,
       "model_n_params": 3821079648,

@@ -3,7 +3,7 @@
   "tool": "compare-parallel",
   "status": "success",
   "model": "qwen2.5-3b-instruct-q4_k_m.gguf",
-  "model_path": "/home/medion/Repo/juno/models/qwen2.5-3b-instruct-q4_k_m.gguf",
+  "model_path": "~/Repo/juno/models/qwen2.5-3b-instruct-q4_k_m.gguf",
   "backend": "gpu",
   "parallel": 8,
   "batch_window_ms": 50,

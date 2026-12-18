@@ -53,3 +53,7 @@ with the same prompt's single-request reply.
 - `<model>/p<P>-rep<N>/`: each run's `compare-parallel.sh` output (`parallel-<P>.json`, its log, the 8 replies).
 - `rest-consistency/`: the driver (`rest-consistency.py`), each model's server log, `results.json`.
 - `gpu-before.txt`: the GPU's driver, maximum SM clock and power limit before the runs. `started.txt`: start and end.
+
+## Tools (2026-12-14)
+
+The kit carries no Python. `rest-consistency/rest-consistency.py` removed. The originals are in the `juno-test-kit` git history (before 2026-12-14); the published readings above are unchanged.

@@ -19,10 +19,10 @@
   "ratio_juno_over_llamacpp_pp": 0.033741297358444715,
   "ratio_juno_over_llamacpp_tg": 0.44406815388082305,
   "result_files": {
-    "llama_cpp_raw": "/tmp/claude-1000/-home-medion-Repo-juno/6249368c-8180-4291-bac7-50959b27ed29/scratchpad/item8-bakeoff/mistral-7b-instruct-v0.1-q4_k_m-llama-cpp.raw.json",
-    "juno_response": "/tmp/claude-1000/-home-medion-Repo-juno/6249368c-8180-4291-bac7-50959b27ed29/scratchpad/item8-bakeoff/mistral-7b-instruct-v0.1-q4_k_m-tuned-juno-response.json",
-    "llama_result": "/tmp/claude-1000/-home-medion-Repo-juno/6249368c-8180-4291-bac7-50959b27ed29/scratchpad/item8-bakeoff/mistral-7b-instruct-v0.1-q4_k_m-tuned-llama-cpp.json",
-    "juno_result": "/tmp/claude-1000/-home-medion-Repo-juno/6249368c-8180-4291-bac7-50959b27ed29/scratchpad/item8-bakeoff/mistral-7b-instruct-v0.1-q4_k_m-tuned-juno.json",
-    "juno_jfr": "/tmp/claude-1000/-home-medion-Repo-juno/6249368c-8180-4291-bac7-50959b27ed29/scratchpad/item8-bakeoff/mistral-7b-instruct-v0.1-q4_k_m-tuned-juno-jfr.json"
+    "llama_cpp_raw": "<scratch>/item8-bakeoff/mistral-7b-instruct-v0.1-q4_k_m-llama-cpp.raw.json",
+    "juno_response": "<scratch>/item8-bakeoff/mistral-7b-instruct-v0.1-q4_k_m-tuned-juno-response.json",
+    "llama_result": "<scratch>/item8-bakeoff/mistral-7b-instruct-v0.1-q4_k_m-tuned-llama-cpp.json",
+    "juno_result": "<scratch>/item8-bakeoff/mistral-7b-instruct-v0.1-q4_k_m-tuned-juno.json",
+    "juno_jfr": "<scratch>/item8-bakeoff/mistral-7b-instruct-v0.1-q4_k_m-tuned-juno-jfr.json"
   }
 }

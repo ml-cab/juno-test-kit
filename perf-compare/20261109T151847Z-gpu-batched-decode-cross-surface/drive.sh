@@ -17,7 +17,7 @@ for i in 1 2 3; do
 done
 playadapter=$(find "$X/lora/candidate-1" -name '*.lora' | head -1)
 echo "adapter: $playadapter" >> "$P"
-step lora-play-batch python3 -I "$X/lora-play-batch.py" "$R" "$R/juno-player/target/juno-player-0.1.2-shaded.jar" "$playadapter" "$X/lora-play" 18095
+echo "drive.sh: the Python analysis tool lora-play-batch.py was removed on 2026-12-14 (no Python in the kit; git history has it)" >&2; exit 2
 schedrun() { scripts/performance-tests/compare-schedule.sh --gpu --no-publish --out "$X/schedule" > "$X/schedule.log" 2>&1; }
 step schedule schedrun
 gpuit() { mvn -o verify -pl juno-master -am -Pgpu -Dit.model.path="$MODEL" -Dtest=NoSuchUnitTest -Dsurefire.failIfNoSpecifiedTests=false > "$X/it-gpu.log" 2>&1; }

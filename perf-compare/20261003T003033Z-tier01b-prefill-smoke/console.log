@@ -1,5 +1,5 @@
-[prefill-smoke] candidate jar: /home/medion/Repo/juno/juno-player/target/juno-player-0.1.2-shaded.jar (66f02ee7c2908f78)
-[prefill-smoke] baseline jar: /home/medion/Repo/juno/dist/tier01b-close/baseline-shaded.jar (bd19a9306ea7901f)
+[prefill-smoke] candidate jar: ~/Repo/juno/juno-player/target/juno-player-0.1.2-shaded.jar (66f02ee7c2908f78)
+[prefill-smoke] baseline jar: ~/Repo/juno/dist/tier01b-close/baseline-shaded.jar (bd19a9306ea7901f)
 [prefill-smoke] up: tinyllama-static-candidate (pid 417731)
 [prefill-smoke] tinyllama: 128 -> 2 notes + 19 filler words (target 128 prompt tokens)
 [prefill-smoke] tinyllama: 512 -> 17 notes + 21 filler words (target 512 prompt tokens)
@@ -89,4 +89,4 @@ mistral    continuous  candidate     2048     2044      51826    true
 mistral    continuous  baseline       128      128       3429   false
 mistral    continuous  baseline       512      512      14183   false
 mistral    continuous  baseline      2048     2044      68192    true
-[prefill-smoke] all checks passed. Output: /home/medion/Repo/juno/target/prefill-smoke/20261003T003033Z
+[prefill-smoke] all checks passed. Output: ~/Repo/juno/target/prefill-smoke/20261003T003033Z

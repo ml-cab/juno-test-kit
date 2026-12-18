@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # embedding-reference.sh -- reference token ids and pooled vectors for the embedding models
 #
-# Maintainer tool. For every model below, runs llama.cpp's llama-tokenize and llama-embedding on the fixed
+# Maintainer tool (needs jq). For every model below, runs llama.cpp's llama-tokenize and llama-embedding on the fixed
 # corpus in juno-test-kit/fixtures/embeddings/ and writes two TSV files per model:
 #   <model-id>.ids.tsv       text_id <TAB> comma-separated token ids ([CLS] ... [SEP] included)
 #   <model-id>.vectors.tsv   text_id <TAB> pooling <TAB> comma-separated raw pooled vector (not normalized)
@@ -84,15 +84,12 @@ for spec in "${MODELS[@]}"; do
   "${BIN}/llama-embedding" -m "${model}" -f "${WORK}/texts.txt" -c "${ctx}" -b "${ctx}" -ub "${ctx}" \
     --embd-normalize -1 --embd-output-format array -t 4 ${LLAMA_EMBD_ARGS:-} 2>"${WORK}/embd.log" > "${WORK}/embd.json" \
     || { cat "${WORK}/embd.log" >&2; exit 1; }
-  python3 -I - "${WORK}/embd.json" "${WORK}/texts.tsv" "${pooling}" > "${OUT}/${id}.vectors.tsv" <<'PY'
-import json, sys
-vectors = json.load(open(sys.argv[1]))
-ids = [line.split("\t", 1)[0] for line in open(sys.argv[2], encoding="utf-8")]
-if len(vectors) != len(ids):
-    sys.exit(f"expected {len(ids)} vectors, got {len(vectors)}")
-for tid, v in zip(ids, vectors):
-    print(tid + "\t" + sys.argv[3] + "\t" + ",".join(repr(float(x)) for x in v))
-PY
+  # text ids from texts.tsv, in order, beside the engine's vectors; a count mismatch stops the script
+  jq -r --rawfile ids "${WORK}/texts.tsv" --arg pooling "${pooling}" '
+    ($ids | split("\n") | map(select(length > 0) | split("\t")[0])) as $tid
+    | if length != ($tid | length) then error("expected \($tid | length) vectors, got \(length)") else . end
+    | to_entries[] | "\($tid[.key])\t\($pooling)\t\(.value | map(tostring) | join(","))"' \
+    "${WORK}/embd.json" > "${OUT}/${id}.vectors.tsv"
   echo "   $(wc -l < "${OUT}/${id}.ids.tsv") texts, dim $(head -1 "${OUT}/${id}.vectors.tsv" | cut -f3 | tr ',' '\n' | wc -l)"
 done
 

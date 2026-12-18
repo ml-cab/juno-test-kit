@@ -5,7 +5,7 @@
   "exit_code": 0,
   "http_code": "200",
   "model": "qwen2.5-3b-instruct-q4_k_m.gguf",
-  "model_path": "/home/medion/Repo/juno/models/qwen2.5-3b-instruct-q4_k_m.gguf",
+  "model_path": "~/Repo/juno/models/qwen2.5-3b-instruct-q4_k_m.gguf",
   "model_id": "qwen2.5-3b-instruct-q4_k_m.gguf",
   "n_gen": 64,
   "prompt_tokens": 20,
@@ -25,7 +25,7 @@
   "use_jfr": 1,
   "jfr_duration": "30m",
   "jfr": {
-    "metrics_file": "/home/medion/Repo/juno/target/perf-compare/20260918T024641Z/qwen2.5-3b-instruct-q4_k_m-tuned-juno-jfr.json",
+    "metrics_file": "~/Repo/juno/target/perf-compare/20260918T024641Z/qwen2.5-3b-instruct-q4_k_m-tuned-juno-jfr.json",
     "jfr_file": "juno-qwen2.5-3b-instruct-q4_k_m-20260917-214748.jfr",
     "prompt_eval_tps": 29.729447018758556,
     "prompt_eval_tps_source": "jfr_prefill_total_ms",
@@ -42,12 +42,12 @@
     "token_produced_tps": 20.26254718073165,
     "token_produced_elapsed_s": 3.158536754
   },
-  "response_json": "/home/medion/Repo/juno/target/perf-compare/20260918T024641Z/qwen2.5-3b-instruct-q4_k_m-tuned-juno-response.json",
-  "log": "/home/medion/Repo/juno/target/perf-compare/20260918T024641Z/qwen2.5-3b-instruct-q4_k_m-tuned-juno.log",
+  "response_json": "~/Repo/juno/target/perf-compare/20260918T024641Z/qwen2.5-3b-instruct-q4_k_m-tuned-juno-response.json",
+  "log": "~/Repo/juno/target/perf-compare/20260918T024641Z/qwen2.5-3b-instruct-q4_k_m-tuned-juno.log",
   "host": {
     "run_id": "20260918T024641Z",
     "timestamp_utc": "2026-09-18T02:48:07Z",
-    "hostname": "medion-Precision-T3610",
+    "hostname": "Precision-T3610",
     "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
     "mem_total": "62.7 GiB",
     "n_threads": 12,
@@ -69,6 +69,6 @@
     "juno_use_vector": 1,
     "juno_jfr": 1,
     "jfr_duration": "30m",
-    "llama_cpp_bin": "/home/medion/Repo/llama.cpp/build-cuda/bin"
+    "llama_cpp_bin": "~/Repo/llama.cpp/build-cuda/bin"
   }
 }

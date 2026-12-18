@@ -5,8 +5,8 @@
   "error": "api_health_timeout_or_crash",
   "error_detail": "Exception in thread \"main\" java.lang.UnsupportedOperationException: No byte-size formula for GGML type 16 ",
   "model": "Devstral-Small-2-24B-Instruct-2512-UD-IQ1_S.gguf",
-  "model_path": "/home/medion/Repo/juno/models/Devstral-Small-2-24B-Instruct-2512-UD-IQ1_S.gguf",
-  "log": "/home/medion/Repo/juno/target/perf-compare/20260915T034519Z/Devstral-Small-2-24B-Instruct-2512-UD-IQ1_S-juno.log",
+  "model_path": "~/Repo/juno/models/Devstral-Small-2-24B-Instruct-2512-UD-IQ1_S.gguf",
+  "log": "~/Repo/juno/target/perf-compare/20260915T034519Z/Devstral-Small-2-24B-Instruct-2512-UD-IQ1_S-juno.log",
   "juno_use_vector": 1,
   "backend": "gpu",
   "use_gpu": 1,
@@ -14,7 +14,7 @@
   "host": {
   "run_id": "20260915T034519Z",
   "timestamp_utc": "2026-09-15T03:45:57Z",
-  "hostname": "medion-Precision-T3610",
+  "hostname": "Precision-T3610",
   "cpu": "Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz",
   "mem_total": "62.7 GiB",
   "n_threads": 12,
@@ -30,6 +30,6 @@
   "juno_use_vector": 1,
   "juno_jfr": 1,
   "jfr_duration": "30m",
-  "llama_cpp_bin": "/home/medion/Repo/llama.cpp/build-cuda/bin"
+  "llama_cpp_bin": "~/Repo/llama.cpp/build-cuda/bin"
 }
 }

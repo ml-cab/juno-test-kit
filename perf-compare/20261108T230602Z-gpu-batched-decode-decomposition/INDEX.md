@@ -112,3 +112,7 @@ single-row kernel's per-row arithmetic exactly, or the single step takes the sam
   `dist/batched-gpu-decode-baseline/decomposition-raw/`.
 - `progress.txt`: one line per configuration (its N = 9 and 16 trace columns predate the corrected split; the
   `-trace.json` files are the corrected ones).
+
+## Tools (2026-12-14)
+
+The kit carries no Python. `tools/batch_jfr.py` and `tools/batch_trace.py` removed (`tools/run-all.sh` now stops where it called them). The originals are in the `juno-test-kit` git history (before 2026-12-14); the published readings above are unchanged.

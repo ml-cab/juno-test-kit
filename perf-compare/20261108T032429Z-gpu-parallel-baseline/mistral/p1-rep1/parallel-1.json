@@ -3,7 +3,7 @@
   "tool": "compare-parallel",
   "status": "success",
   "model": "mistral-7b-instruct-v0.1-q4_k_m.gguf",
-  "model_path": "/home/medion/Repo/juno/models/mistral-7b-instruct-v0.1-q4_k_m.gguf",
+  "model_path": "~/Repo/juno/models/mistral-7b-instruct-v0.1-q4_k_m.gguf",
   "backend": "gpu",
   "parallel": 1,
   "batch_window_ms": 50,

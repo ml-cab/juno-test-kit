@@ -1,6 +1,6 @@
 # Resident RMS-norm + RoPE chain — 20260927T025430Z
 
-Host: **medion-Precision-T3610** · Intel Xeon E5-1650 v2 (12 threads) · NVIDIA GeForce GTX 1080
+Host: **Precision-T3610** · Intel Xeon E5-1650 v2 (12 threads) · NVIDIA GeForce GTX 1080
 (SM 1607 MHz and memory 5005 MHz read at idle just before the run) · CPU governor `schedutil`.
 
 Harness: `scripts/performance-tests/resident-chain-microbench.sh` (dim 2048 as 32 heads of 64, RoPE

@@ -47,7 +47,7 @@ Notes:
   measured request does not pay for the first recording's recompilation.
 - Build: Juno `807bfea458e8` plus uncommitted changes, jar sha256 `30d4d4937d1e3994`,
   OpenJDK Runtime Environment (build 25.0.3+9-2-24.04.2-Ubuntu); JVM -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:+UnlockExperimentalVMOptions -XX:-UseFastUnorderedTimeStamps -Djava.util.concurrent.ForkJoinPool.common.parallelism=11, -Xms equal to -Xmx per model.
-  Reference tool build `379ac6673` from /home/medion/Repo/llama.cpp-bin/llama-b9551; GPU driver 580.173.02.
+  Reference tool build `379ac6673` from ~/Repo/llama.cpp-bin/llama-b9551; GPU driver 580.173.02.
   A different reference build is a measurement boundary: its ratios are not comparable with this run.
 - Clocks pinned: cpu governor performance (was schedutil), turbo off.
 - Clock state this run: CPU governor performance, turbo disabled,
