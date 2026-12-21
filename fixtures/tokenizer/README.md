@@ -5,7 +5,7 @@ ids the models were trained on, so none of them comes from Juno.
 
 | File | Holds |
 |---|---|
-| `corpus.tsv` | 65 texts: id, tab, text with the escapes of Java's `String.translateEscapes`. Written by hand |
+| `corpus.tsv` | 66 texts: id, tab, text with the escapes of Java's `String.translateEscapes`. Written by hand |
 | `files.tsv` | every model file in the model directory: its vocabulary here, and what its metadata declares |
 | `oracles.tsv` | per vocabulary, where its expected ids come from; the reference tool's build |
 | `expected/<vocabulary>.ids.tsv` | the expected ids, one line per text |
@@ -24,7 +24,7 @@ No line carries the opening BOS; `files.tsv` says whether a file asks for one.
   by name, whatever the file declares (`</s>` is ordinary text in Qwen's vocabulary), so a text without any piece the file
   declares special is run as plain text.
 - **The reference tool on the same model's F16 file**, for the TinyLlama files whose merge scores are all zero: without
-  scores the tool breaks ties as they come, and gives 24 of the 65 lines other ids.
+  scores the tool breaks ties as they come, and gives 24 of the 66 lines other ids.
 - **The reference tool with the leading space declared**, for Mistral 7B v0.1. Its GGUF declares
   `add_space_prefix = false`, but the model's own `tokenizer.model` adds the word-boundary mark to every text
   (`add_dummy_prefix = true`, no whitespace removed).

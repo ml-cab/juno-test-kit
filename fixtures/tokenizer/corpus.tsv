@@ -53,6 +53,7 @@ boundary-eos	one</s>two
 boundary-start-of-turn	one<start_of_turn>two
 boundary-end-of-turn	one<end_of_turn>two
 literal-unk	one<unk>two
+literal-pad	one[PAD]two
 sweep-x128	x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x
 sweep-hi	Hi
 sweep-hi-tinyllama	<|user|>\nHi</s>\n<|assistant|>\n

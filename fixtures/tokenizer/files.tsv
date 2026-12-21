@@ -28,7 +28,7 @@ bge-small-en-v1.5-q8_0.gguf	-	afb633964faac8d5	bert	bert	-	30522	set	0	-	-	101
 gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf	-	ae7839b1fc92c350	gemma4	gemma4	-	262144	set	514906	false	true	2
 ggml-model-f16.gguf	-	55c46f40110de9f9	jina-bert-v2	gpt2	jina-v1-en	61056	none	39382	-	true	0
 gte-multilingual-reranker-base-Q8_0.gguf	-	7a8f8b502227c78c	new	t5	default	250048	set	0	true	true	0
-gte-reranker-modernbert-base-Q8_0.gguf	-	b845e1ddfd36d0d3	modern-bert	gpt2	modern-bert	50368	none	50009	-	true	50281
+gte-reranker-modernbert-base-Q8_0.gguf	modern-bert	b845e1ddfd36d0d3	modern-bert	gpt2	modern-bert	50368	none	50009	-	true	50281
 jina-reranker-v2-base-multilingual-Q8_0.gguf	-	18e759e2c41021ed	bert	t5	default	250002	set	0	false	true	0
 llama-1-30b.Q4_K_M.gguf	llama-1-30b	9007d2e4e42fa1f2	llama	llama	default	32000	set	0	-	true	1
 llava-v1.6-mistral-7b.Q4_K_M.gguf	llava-1.6-mistral-7b	5e5889a1aa11cd76	llama	llama	-	32000	set	0	-	true	1

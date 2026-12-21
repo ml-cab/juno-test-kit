@@ -1,0 +1,54 @@
+{
+  "id" : "gpu.lora.tinyllama",
+  "kind" : "CHECK",
+  "passed" : false,
+  "checks" : [ {
+    "name" : "training reaches the loss target",
+    "passed" : true,
+    "detail" : "TARGET_REACHED after 10 passes, loss 1.1254 (target 1.20)"
+  }, {
+    "name" : "--lora-play: the adapter answers with the trained reply",
+    "passed" : false,
+    "detail" : "reply 'My name is AI.'"
+  }, {
+    "name" : "the merged model loads and answers",
+    "passed" : true,
+    "detail" : "HTTP 200, 14 characters"
+  }, {
+    "name" : "the merged model answers with the trained reply",
+    "passed" : false,
+    "detail" : "reply 'My name is AI.'"
+  } ],
+  "readings" : [ {
+    "name" : "training time per pass",
+    "unit" : "ms",
+    "values" : [ 2838.7723113 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "playback t/s, --lora-play",
+    "unit" : "t/s",
+    "values" : [ 10.813229701069995 ],
+    "higherIsBetter" : true,
+    "scored" : false
+  }, {
+    "name" : "playback t/s, merged model",
+    "unit" : "t/s",
+    "values" : [ 27.692059188028853 ],
+    "higherIsBetter" : true,
+    "scored" : false
+  } ],
+  "facts" : {
+    "reply.loraPlay" : "My name is AI.",
+    "optimizerUpdates" : 60,
+    "mergeSkipped" : 0,
+    "trainDevice" : "cuda",
+    "mergeAdaptersApplied" : 44,
+    "backend" : "gpu",
+    "finalLoss" : 1.125428557395935,
+    "mergeTensorsPatched" : 44,
+    "passes" : 10,
+    "reply.merged" : "My name is AI.",
+    "stopReason" : "TARGET_REACHED"
+  }
+}

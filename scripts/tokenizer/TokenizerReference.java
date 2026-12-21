@@ -105,6 +105,8 @@ public final class TokenizerReference {
 			byTool("qwen2.5", "qwen2.5-3b-instruct-q4_k_m.gguf"),
 			byTool("qwen3", "Qwen3-1.7B-Q4_K_M.gguf"),
 			byTool("qwen3-reranker", "qwen3-reranker-0.6b-q8_0.gguf"),
+			// a reranker, held here for its added pieces: runs of spaces, as in Phi-2's vocabulary
+			byTool("modern-bert", "gte-reranker-modernbert-base-Q8_0.gguf"),
 			// GPT-2's vocabulary with 38 added tokens for runs of spaces and tabs; the files declare no split
 			new Vocabulary("phi-2", "phi-2.Q4_K_M.gguf", "microsoft_phi-2", null,
 					List.of(new ToolRun("phi-2.tool", MODELS.resolve("phi-2.Q4_K_M.gguf"), null),
