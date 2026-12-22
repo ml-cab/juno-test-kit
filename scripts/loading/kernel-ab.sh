@@ -5,7 +5,7 @@
 # Runs A B A B ... for ROUNDS rounds: CpuDecodeBatchMicrobench (the microbench's five shapes, then Q5_K and Q8_0, in
 # that fixed order: the integer gemm's JIT profile depends on which format ran first), CpuPrefillKernelVariantMicrobench
 # (both from the jar) and FloatPathBench.java (beside this script); --decode-only runs the first alone. Every JSON line
-# goes to OUT/results.jsonl tagged with side and round; score-kernel-ab.py scores it. Clocks must be pinned
+# goes to OUT/results.jsonl tagged with side and round; ScoreKernelAb.java scores it. Clocks must be pinned
 # (performance governor, turbo off) unless --unpinned, which makes the run a reading. --threads N (or JUNO_THREADS)
 # sets the thread count (default: all). Each round's header line on stderr carries the clock state and load average.
 #
@@ -53,4 +53,4 @@ for r in $(seq 1 "$ROUNDS"); do
 	done
 done
 echo "pinned=$(( ! UNPINNED )) threads=$THREADS rounds=$ROUNDS decode_only=$DECODE_ONLY" > "$OUT/run.txt"
-python3 "$HERE/score-kernel-ab.py" "$OUT/results.jsonl" | tee "$OUT/score.md"
+java "$HERE/ScoreKernelAb.java" "$OUT/results.jsonl" | tee "$OUT/score.md"

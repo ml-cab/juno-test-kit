@@ -4,7 +4,7 @@
 # Runs REPS processes of PackedMmqMicrobench from a Juno jar. Each process times every type on the same shapes in
 # four modes (gemv: decode, 1 row; rows8: the decode batch, 8 rows; gemm64 and gemm512: the tiled GEMM of prefill),
 # in rounds whose order rotates by one type each round; process i starts its rotation at i * TYPES / REPS. Every JSON
-# line goes to OUT/results.jsonl tagged with its process (rep); score-mmq-microbench.py scores each type's speed
+# line goes to OUT/results.jsonl tagged with its process (rep); ScoreMmqMicrobench.java scores each type's speed
 # relative to Q4_K within each process, then the median over processes (PASS at >= THRESHOLD, NOISY when the
 # processes spread more than 15% of their median). OUT/run.txt records the jar, the GPU, its clocks and the host's
 # CPU state before each process; OUT/score.md is the score. Needs CUDA. Pinned CPU clocks are recorded, not required:
@@ -29,7 +29,7 @@ while [[ $# -gt 0 ]]; do
 	--target-ms) TARGET_MS="$2"; shift 2 ;;
 	--shapes) SHAPES="$2"; shift 2 ;;
 	--types) TYPES="$2"; shift 2 ;;
-	--selftest) exec python3 -I "$HERE/score-mmq-microbench.py" --selftest ;;
+	--selftest) exec java "$HERE/ScoreMmqMicrobench.java" --selftest ;;
 	-h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) echo "unknown argument: $1" >&2; exit 2 ;;
 	esac
@@ -64,7 +64,7 @@ for rep in $(seq 1 "$REPS"); do
 done
 state "done"
 set +e
-python3 -I "$HERE/score-mmq-microbench.py" "$OUT/results.jsonl" --threshold "$THRESHOLD" > "$OUT/score.md"
+java "$HERE/ScoreMmqMicrobench.java" "$OUT/results.jsonl" --threshold "$THRESHOLD" > "$OUT/score.md"
 rc=$?
 set -e
 cat "$OUT/score.md"
