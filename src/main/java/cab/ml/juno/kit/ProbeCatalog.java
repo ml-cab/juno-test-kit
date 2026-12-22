@@ -199,6 +199,11 @@ final class ProbeCatalog {
 								+ "and dimensions, CPU",
 						ProbeKind.CHECK, CPU, Requirements.cpu(4L << 30), List.of("nomic-embed-text-v1.5"), 60, 2,
 						"EmbeddingProbe", Map.of("modelId", "nomic-embed-text-v1.5", "dimensions", "256"), 1200, "512m"),
+				new Probe("retrieval.all-minilm-l6-v2",
+						"Retrieval evaluation (juno ret-eval) with all-minilm-l6-v2 on a fixture corpus: the question check, "
+								+ "the report files, the automatic mode on a code question, the exit codes, CPU",
+						ProbeKind.CHECK, QUICK_CPU, Requirements.cpu(4L << 30), List.of("all-minilm-l6-v2"), 30, 2,
+						"RetrievalProbe", Map.of(), 600, "512m"),
 				new Probe("rerank.bge-reranker-base",
 						"Reranker bge-reranker-base (bert, XLM-R): scores against the oracle, the order of each query, "
 								+ "top_n, the REST refusals, the rerank console and the CLI refusals, CPU",

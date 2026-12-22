@@ -1,0 +1,103 @@
+corpus: 617 passages from juno-documentation
+  prose         2 answering  Which Java version do I need installed first?
+  prose         4 answering  Can I use my graphics card when the engine runs on a Windows PC?
+  prose         1 answering  If one machine in my group of servers crashes during an answer, what happens to that answer?
+  prose        12 answering  How can I teach a model my company's writing style without retraining all of it?
+  prose         3 answering  Can the trained changes be folded into the model file so nothing extra has to ship?
+  prose        10 answering  Can it describe what is in a photo?
+  prose         2 answering  How do I force replies to come back as valid JSON that follows my structure?
+  prose         2 answering  Who owns a model that I fine-tuned and then combined into one file, legally?
+  prose         9 answering  How can I see where the time goes inside a single request?
+  prose         6 answering  How does it make sure a downloaded model file is not corrupted or swapped?
+  prose         7 answering  Do the answers tell people that a machine wrote them, as European rules expect?
+  prose         2 answering  Where do I report a security hole I found?
+  prose         1 answering  Can I get a few different drafts for the same request and pick one?
+  prose         5 answering  Can I run the model inside my own Java program without starting a separate server?
+  prose         4 answering  How can I answer questions from my own folder of documents without sending them anywhere?
+  prose         9 answering  Can incoming support requests be sorted into the right team automatically?
+  prose         7 answering  How do I check that my computer runs everything correctly before I rely on it?
+  prose         5 answering  What happens when a conversation grows longer than the model can hold?
+  prose        14 answering  Why does a follow-up message in a chat come back faster than the first one?
+  prose         3 answering  Can one large model be spread over several computers?
+  identifiers   1 answering  What is the default of --max-choices?
+  identifiers   3 answering  What does JUNO_JFR_SETTINGS change?
+  identifiers   4 answering  What happens if a request sends x_juno_session_id together with n above 1?
+  identifiers   5 answering  What does --ggufRopeFix change when a model loads?
+  identifiers   4 answering  Does --pType tensor split the weights between the nodes?
+  identifiers   3 answering  Can --schedule continuous run in a cluster?
+  identifiers   7 answering  What is x_juno_normalize for on /v1/embeddings?
+  identifiers   2 answering  What does top_n do on /v1/rerank?
+  identifiers   3 answering  Which values of dimensions does nomic-embed-text accept?
+  identifiers   5 answering  When is /v1/vision/chat not registered?
+  identifiers   3 answering  What does --prefill-batch 1 fix on a GPU?
+  identifiers   4 answering  Which adapters can x_juno_loras select?
+  identifiers   3 answering  Where does JUNO_MODELS_DIR move the downloaded models?
+  identifiers   3 answering  How many logit_bias entries does --max-bias-entries allow by default?
+  identifiers   3 answering  What does --hf org/repo:quant download?
+  identifiers   6 answering  Is draft-simple faster than plain decoding?
+  identifiers   4 answering  What do --cache-type-k q8_0 and --cache-type-v q8_0 change?
+  identifiers   5 answering  What does --gpu-layers auto decide?
+  identifiers   4 answering  Where does POST /v1/sessions/{id}/save write the session?
+  identifiers  10 answering  Does --lora-play use the GPU decode region?
+fitted to all-minilm-l6-v2: 617 -> 627 passages
+fitted to bge-reranker-base beside the longest question: 627 -> 634 passages
+  prose         2 answering  Which Java version do I need installed first?
+  prose         4 answering  Can I use my graphics card when the engine runs on a Windows PC?
+  prose         1 answering  If one machine in my group of servers crashes during an answer, what happens to that answer?
+  prose        13 answering  How can I teach a model my company's writing style without retraining all of it?
+  prose         3 answering  Can the trained changes be folded into the model file so nothing extra has to ship?
+  prose        10 answering  Can it describe what is in a photo?
+  prose         2 answering  How do I force replies to come back as valid JSON that follows my structure?
+  prose         2 answering  Who owns a model that I fine-tuned and then combined into one file, legally?
+  prose         9 answering  How can I see where the time goes inside a single request?
+  prose         6 answering  How does it make sure a downloaded model file is not corrupted or swapped?
+  prose         7 answering  Do the answers tell people that a machine wrote them, as European rules expect?
+  prose         2 answering  Where do I report a security hole I found?
+  prose         1 answering  Can I get a few different drafts for the same request and pick one?
+  prose         5 answering  Can I run the model inside my own Java program without starting a separate server?
+  prose         4 answering  How can I answer questions from my own folder of documents without sending them anywhere?
+  prose         9 answering  Can incoming support requests be sorted into the right team automatically?
+  prose         7 answering  How do I check that my computer runs everything correctly before I rely on it?
+  prose         5 answering  What happens when a conversation grows longer than the model can hold?
+  prose        14 answering  Why does a follow-up message in a chat come back faster than the first one?
+  prose         3 answering  Can one large model be spread over several computers?
+  identifiers   1 answering  What is the default of --max-choices?
+  identifiers   3 answering  What does JUNO_JFR_SETTINGS change?
+  identifiers   4 answering  What happens if a request sends x_juno_session_id together with n above 1?
+  identifiers   5 answering  What does --ggufRopeFix change when a model loads?
+  identifiers   4 answering  Does --pType tensor split the weights between the nodes?
+  identifiers   3 answering  Can --schedule continuous run in a cluster?
+  identifiers   7 answering  What is x_juno_normalize for on /v1/embeddings?
+  identifiers   2 answering  What does top_n do on /v1/rerank?
+  identifiers   3 answering  Which values of dimensions does nomic-embed-text accept?
+  identifiers   5 answering  When is /v1/vision/chat not registered?
+  identifiers   3 answering  What does --prefill-batch 1 fix on a GPU?
+  identifiers   4 answering  Which adapters can x_juno_loras select?
+  identifiers   3 answering  Where does JUNO_MODELS_DIR move the downloaded models?
+  identifiers   3 answering  How many logit_bias entries does --max-bias-entries allow by default?
+  identifiers   3 answering  What does --hf org/repo:quant download?
+  identifiers   6 answering  Is draft-simple faster than plain decoding?
+  identifiers   4 answering  What do --cache-type-k q8_0 and --cache-type-v q8_0 change?
+  identifiers   5 answering  What does --gpu-layers auto decide?
+  identifiers   4 answering  Where does POST /v1/sessions/{id}/save write the session?
+  identifiers  10 answering  Does --lora-play use the GPU decode region?
+
+all-minilm-l6-v2, prose, reranked (20 questions; rank of the first answering passage, 0 = not in 20)
+  arm   top-1  top-5    MRR   ranks
+  A      4/20  14/20  0.397   8 1 - 5 6 1 1 7 4 1 6 2 2 3 3 4 3 3 4 20
+  A+R    7/20  15/20  0.534   4 1 - 7 1 1 2 5 8 1 5 2 1 9 2 1 2 1 2 7
+
+all-minilm-l6-v2, identifiers, reranked (20 questions; rank of the first answering passage, 0 = not in 20)
+  arm   top-1  top-5    MRR   ranks
+  A     12/20  20/20  0.752   2 1 3 1 1 5 1 4 2 1 4 2 1 1 1 1 1 1 1 2
+  A+R   13/20  20/20  0.802   2 1 3 1 1 5 1 2 1 1 1 2 1 2 1 1 1 1 1 2
+
+nomic-embed-text-v1.5, prose, reranked (20 questions; rank of the first answering passage, 0 = not in 20)
+  arm   top-1  top-5    MRR   ranks
+  A      7/20  13/20  0.485   5 1 9 3 - 1 8 1 1 1 3 1 2 8 2 1 4 13 7 -
+  A+R    5/20  13/20  0.441   2 2 14 2 - 1 7 3 6 1 1 1 2 14 2 1 4 13 5 -
+
+nomic-embed-text-v1.5, identifiers, reranked (20 questions; rank of the first answering passage, 0 = not in 20)
+  arm   top-1  top-5    MRR   ranks
+  A     12/20  20/20  0.763   3 1 2 1 1 2 1 3 3 1 4 1 1 2 1 1 1 1 1 2
+  A+R   13/20  20/20  0.796   4 1 3 1 1 3 1 1 2 1 1 2 1 2 1 1 1 1 1 2

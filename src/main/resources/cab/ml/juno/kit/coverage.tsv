@@ -5,7 +5,7 @@
 # architecture or a cross-surface row has no line. A change that adds one of these adds its line here. A feature is
 # checked by a probe, never by a smoke script.
 
-surface:1	CPU inference	cpu.live.*, cpu.throughput.*, cpu.hot-path.*, quality.*, cpu.kernel-width, cpu.unit-tests, embed.*, rerank.*	the integer kernels by default; the width comparison only on 256-bit integer hosts
+surface:1	CPU inference	cpu.live.*, cpu.throughput.*, cpu.hot-path.*, quality.*, cpu.kernel-width, cpu.unit-tests, embed.*, rerank.*, retrieval.*	the integer kernels by default; the width comparison only on 256-bit integer hosts
 surface:2	CUDA GPU inference	gpu.live.*, gpu.throughput.*, gpu.residency.tinyllama, gpu.packed-kquant.*, gpu.kernel-timing, gpu.unit-tests, gpu.sampling-fields.tinyllama
 surface:3	ROCm GPU inference	rocm.unit-tests, gpu.throughput.*, gpu.consistency.tinyllama, gpu.long-prompt.*, gpu.lora.tinyllama	the live, residency, packed K-quant and CUDA unit-test probes need CUDA; the other GPU probes run on the backend that loads
 surface:4	Static schedule	consistency.tinyllama, gpu.consistency.tinyllama, parallel.tinyllama, gpu.parallel.tinyllama, schedule.tinyllama, gpu.schedule.tinyllama, gpu.packed-kquant.tinyllama.static, embed.*, sampling-fields.tinyllama, rerank.*	the default of every other probe; rerankers score outside the scheduler, like the embedding models
@@ -18,7 +18,7 @@ surface:10	LoRA playback	lora.tinyllama, gpu.lora.tinyllama, grammar.tinyllama	t
 surface:11	Vision	vision.moondream2, vision.content.moondream2, gpu.vision.moondream2	phi2 has no device path: the GPU entry checks captions and gives no readings
 surface:12	OpenAI-compatible REST surface	grammar.tinyllama, tools.qwen2.5-3b, launcher.tinyllama, context-policy.*, gpu.context-policy.*, long-prompt.*, gpu.long-prompt.*, schedule.tinyllama, gpu.schedule.tinyllama, embed.*, sampling-fields.tinyllama, rerank.*	streaming in the long-prompt and schedule probes; POST /v1/rerank
 surface:13	Native REST surface	consistency.tinyllama, gpu.consistency.tinyllama, store.tinyllama, embed.*, rerank.*	POST /v1/inference under static batching; /v1/inference/stream joined and compared with the blocking answer; /v1/store/models (Juno's model store); /v1/inference on a reranker is HTTP 400 MODEL_IS_RERANK_ONLY
-surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama, embed.all-minilm-l6-v2, sampling-fields.tinyllama, rerank.bge-reranker-base, quantize.tinyllama-1.1b	juno or juno.bat local mode, juno lora --help; the kit's own CLI; the rerank console; cluster, lora and merge refuse a reranker
+surface:14	CLI direct usage	launcher.tinyllama, grammar.tinyllama, embed.all-minilm-l6-v2, sampling-fields.tinyllama, rerank.bge-reranker-base, quantize.tinyllama-1.1b, retrieval.all-minilm-l6-v2	juno or juno.bat local mode, juno lora --help; the kit's own CLI; the rerank console; cluster, lora and merge refuse a reranker
 surface:15	JVM embedding facade	cpu.throughput.*, gpu.throughput.*, lora.tinyllama, gpu.lora.tinyllama, consistency.tinyllama, schedule.tinyllama, long-prompt.*	JunoPlayer (throughput), LoraTrainer (LoRA), JunoHttpClient (consistency, schedule, long prompt)
 
 family:llama	Llama family	cpu.live.tinyllama, gpu.live.tinyllama, cpu.live.mistral-7b, gpu.live.mistral-7b, quality.tinyllama-1.1b, quality.mistral-7b	TinyLlama 1.1B and Mistral 7B declare llama
@@ -43,6 +43,7 @@ script:compare-vision.sh	Vision latency and decode	vision.moondream2, gpu.vision
 
 feature:grammar	Constrained decoding: response_format, x_juno_grammar, the CLI grammar file	grammar.tinyllama
 feature:sampling-fields	OpenAI logit_bias and n: token bias, several choices, their limits and stream order	sampling-fields.tinyllama, gpu.sampling-fields.tinyllama	local, pipeline cluster and tensor cluster run the same request checks; the fan-out timing (n = 4 against four sequential requests) is the threshold reading: <= 0.95x on the CPU, <= 0.6x on the GPU
+feature:retrieval	Retrieval evaluation from the command line: modes scored on a corpus, the report files, the exit codes	retrieval.all-minilm-l6-v2
 feature:tools	Tool calling, and its refusal on templates without tool support	tools.qwen2.5-3b
 feature:vision-chunked-prefill	Vision prompts prefilled in --prefill-batch windows: the caption names what the image shows	vision.content.moondream2
 feature:context-shift	Context shift opt-in, decode-time shift and the limit error	context-policy.*, gpu.context-policy.*
