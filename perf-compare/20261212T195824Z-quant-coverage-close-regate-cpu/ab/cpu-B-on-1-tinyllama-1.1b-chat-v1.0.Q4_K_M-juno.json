@@ -5,7 +5,7 @@
   "exit_code": 0,
   "http_code": "200",
   "model": "tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
-  "model_path": "/home/medion/Repo/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
+  "model_path": "<repo>/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
   "model_id": "tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
   "n_gen": 64,
   "n_prompt": 128,
@@ -37,7 +37,7 @@
   "jfr_scoped_to_measured_request": 1,
   "jfr_duration": "30m",
   "jfr": {
-    "metrics_file": "/home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-1/tinyllama-1.1b-chat-v1.0.Q4_K_M-generate-rep1-juno-jfr.json",
+    "metrics_file": "<repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-1/tinyllama-1.1b-chat-v1.0.Q4_K_M-generate-rep1-juno-jfr.json",
     "jfr_file": "tinyllama-1.1b-chat-v1.0.Q4_K_M-generate-rep1-measured.jfr",
     "prompt_eval_tps": 31.189256460733002,
     "prompt_eval_tps_source": "jfr_prefill_total_ms",
@@ -155,8 +155,8 @@
     "thread_park_total_ms": 29043.733241,
     "device_staging": null
   },
-  "response_json": "/home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-1/tinyllama-1.1b-chat-v1.0.Q4_K_M-generate-rep1-juno-response.json",
-  "log": "/home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-1/tinyllama-1.1b-chat-v1.0.Q4_K_M-generate-rep1-juno.log",
+  "response_json": "<repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-1/tinyllama-1.1b-chat-v1.0.Q4_K_M-generate-rep1-juno-response.json",
+  "log": "<repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-1/tinyllama-1.1b-chat-v1.0.Q4_K_M-generate-rep1-juno.log",
   "host": {
     "run_id": "20261212T201927Z",
     "timestamp_utc": "2026-12-12T20:20:31Z",
@@ -178,9 +178,9 @@
     "clock_pin_state": "pinned: cpu governor performance (was schedutil), turbo off",
     "juno_commit": "195cc1e8c35c",
     "juno_tree_dirty": true,
-    "juno_jar": "/home/medion/Repo/dist/tier04-close-2/juno-player-0.1.2-shaded.jar",
+    "juno_jar": "<repo>/dist/tier04-close-2/juno-player-0.1.2-shaded.jar",
     "juno_jar_sha256_16": "4f1613ff03e0949f",
-    "jfr_extractor_jar": "/home/medion/Repo/juno/juno-player/target/juno-player-0.1.2-shaded.jar",
+    "jfr_extractor_jar": "<repo>/juno/juno-player/target/juno-player-0.1.2-shaded.jar",
     "jfr_extractor_jar_sha256_16": "4f1613ff03e0949f",
     "java_version": "OpenJDK Runtime Environment (build 25.0.5.1+2-1-24.04.1-Ubuntu)",
     "juno_jvm_flags": "-XX:+UseG1GC -XX:+AlwaysPreTouch -XX:+UnlockExperimentalVMOptions -XX:-UseFastUnorderedTimeStamps -Djuno.threads=12 -Djava.util.concurrent.ForkJoinPool.common.parallelism=11 -Xms=-Xmx (fixed per model)",
@@ -216,7 +216,7 @@
     "juno_use_vector": 1,
     "juno_jfr": 1,
     "jfr_duration": "30m",
-    "llama_cpp_bin": "/home/medion/Repo/llama.cpp-bin/llama-b9551"
+    "llama_cpp_bin": "<repo>/llama.cpp-bin/llama-b9551"
   },
   "juno_reps": 1,
   "rep_status": [

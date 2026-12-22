@@ -1,7 +1,7 @@
-Gate: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate
-  side A: /home/medion/Repo/dist/mmap-baseline/juno-player-0.1.2-shaded.jar (sha256 4ac439802924c810)
-  side B-off: /home/medion/Repo/dist/tier04-close/juno-player-0.1.2-shaded.jar (sha256 b56812dcdd56f105), flags: --mmap-weights off
-  side B-on: /home/medion/Repo/dist/tier04-close/juno-player-0.1.2-shaded.jar (sha256 b56812dcdd56f105), flags: --mmap-weights on
+Gate: <repo>/dist/tier04-close/run-20261212T104504Z/gate
+  side A: <repo>/dist/mmap-baseline/juno-player-0.1.2-shaded.jar (sha256 4ac439802924c810)
+  side B-off: <repo>/dist/tier04-close/juno-player-0.1.2-shaded.jar (sha256 b56812dcdd56f105), flags: --mmap-weights off
+  side B-on: <repo>/dist/tier04-close/juno-player-0.1.2-shaded.jar (sha256 b56812dcdd56f105), flags: --mmap-weights on
 
 == gpu lane: medians of 3 rounds, baseline A
 -- B-off against A
