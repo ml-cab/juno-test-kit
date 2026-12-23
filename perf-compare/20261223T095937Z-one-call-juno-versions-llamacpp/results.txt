@@ -1,0 +1,12 @@
+1 0.1.1 ready=1.964820 http/total=200 34.518206 {"u":{"p":25,"c":200},"f":"length","t":{"prompt_per_second":null,"predicted_per_second":null}}
+1 0.1.2 ready=2.574598 http/total=200 11.907927 {"u":{"p":25,"c":200},"f":"length","t":{"prompt_per_second":null,"predicted_per_second":null}}
+1 0.1.3 ready=1.941098 http/total=200 11.287297 {"u":{"p":25,"c":200},"f":"length","t":{"prompt_per_second":null,"predicted_per_second":null}}
+1 llamacpp ready=.656000 http/total=200 3.717184 {"u":{"p":24,"c":200},"f":"length","t":{"prompt_per_second":226.95250073286746,"predicted_per_second":55.134733774041784}}
+2 0.1.3 ready=1.944585 http/total=200 11.510063 {"u":{"p":25,"c":200},"f":"length","t":{"prompt_per_second":null,"predicted_per_second":null}}
+2 llamacpp ready=.647656 http/total=200 3.755764 {"u":{"p":24,"c":200},"f":"length","t":{"prompt_per_second":170.47391749062393,"predicted_per_second":55.090134658006534}}
+2 0.1.1 ready=2.174500 http/total=200 34.331314 {"u":{"p":25,"c":200},"f":"length","t":{"prompt_per_second":null,"predicted_per_second":null}}
+2 0.1.2 ready=2.558106 http/total=200 11.929629 {"u":{"p":25,"c":200},"f":"length","t":{"prompt_per_second":null,"predicted_per_second":null}}
+3 0.1.1 ready=1.953576 http/total=200 36.132341 {"u":{"p":25,"c":200},"f":"length","t":{"prompt_per_second":null,"predicted_per_second":null}}
+3 0.1.2 ready=2.801890 http/total=200 11.854531 {"u":{"p":25,"c":200},"f":"length","t":{"prompt_per_second":null,"predicted_per_second":null}}
+3 0.1.3 ready=1.934368 http/total=200 11.361613 {"u":{"p":25,"c":200},"f":"length","t":{"prompt_per_second":null,"predicted_per_second":null}}
+3 llamacpp ready=.648557 http/total=200 3.773558 {"u":{"p":24,"c":200},"f":"length","t":{"prompt_per_second":191.48223204455155,"predicted_per_second":54.58910587982277}}
