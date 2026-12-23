@@ -1,0 +1,45 @@
+{
+  "id" : "tokenizer.parity",
+  "kind" : "CHECK",
+  "passed" : true,
+  "checks" : [ {
+    "name" : "token ids of tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf equal the trained ones",
+    "passed" : true,
+    "detail" : "59 of 66 texts equal, 7 different on purpose"
+  }, {
+    "name" : "token ids of qwen2.5-3b-instruct-q4_k_m.gguf equal the trained ones",
+    "passed" : true,
+    "detail" : "66 of 66 texts equal, 0 different on purpose"
+  }, {
+    "name" : "token ids of Phi-3.5-mini-instruct-Q4_K_M.gguf equal the trained ones",
+    "passed" : true,
+    "detail" : "59 of 66 texts equal, 7 different on purpose"
+  }, {
+    "name" : "token ids of mistral-7b-instruct-v0.1-q4_k_m.gguf equal the trained ones",
+    "passed" : true,
+    "detail" : "59 of 66 texts equal, 7 different on purpose"
+  }, {
+    "name" : "token ids of Llama-3.2-1B-Instruct.Q4_0.gguf equal the trained ones",
+    "passed" : true,
+    "detail" : "66 of 66 texts equal, 0 different on purpose"
+  }, {
+    "name" : "token ids of moondream2-q5_k.llamafile equal the trained ones",
+    "passed" : true,
+    "detail" : "66 of 66 texts equal, 0 different on purpose"
+  }, {
+    "name" : "token ids of TinyLlama-1.1B-Chat-v1.0.f16.gguf equal the trained ones",
+    "passed" : true,
+    "detail" : "59 of 66 texts equal, 7 different on purpose"
+  } ],
+  "readings" : [ ],
+  "facts" : {
+    "moondream2-q5_k.llamafile" : "GPT-2 BPE, merges=50000, pre-split=gpt-2",
+    "mistral-7b-instruct-v0.1-q4_k_m.gguf" : "SentencePiece, merges ranked by score; a text starts with the word-boundary mark although the file declares tokenizer.ggml.add_space_prefix = false",
+    "tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf" : "SentencePiece, merges ranked by tokenizer.ggml.merges: every score is zero",
+    "qwen2.5-3b-instruct-q4_k_m.gguf" : "GPT-2 BPE, merges=151387, pre-split=qwen2",
+    "TinyLlama-1.1B-Chat-v1.0.f16.gguf" : "SentencePiece, merges ranked by score",
+    "Phi-3.5-mini-instruct-Q4_K_M.gguf" : "SentencePiece, merges ranked by score",
+    "texts" : 66,
+    "Llama-3.2-1B-Instruct.Q4_0.gguf" : "GPT-2 BPE, merges=127744, pre-split=llama-bpe"
+  }
+}

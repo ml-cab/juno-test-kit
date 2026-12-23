@@ -1,0 +1,93 @@
+{
+  "id" : "tokenizer.encode-time",
+  "kind" : "READING",
+  "passed" : null,
+  "checks" : [ ],
+  "readings" : [ {
+    "name" : "encode 2048 words, tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
+    "unit" : "ms",
+    "values" : [ 7.191757, 6.648048, 6.831939, 6.804002, 6.890255 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 8192 words, tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
+    "unit" : "ms",
+    "values" : [ 28.183298, 27.290247, 25.808651, 24.264827, 21.459822 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 8192 words in 100-word turns, tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
+    "unit" : "ms",
+    "values" : [ 27.108663, 23.683056, 21.557878, 24.113203, 21.753712 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 2048 words, Phi-3.5-mini-instruct-Q4_K_M.gguf",
+    "unit" : "ms",
+    "values" : [ 5.208496, 5.407471, 5.32478, 5.056244, 4.934022 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 8192 words, Phi-3.5-mini-instruct-Q4_K_M.gguf",
+    "unit" : "ms",
+    "values" : [ 21.922167, 20.803322, 23.678027, 26.407744, 19.930246 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 8192 words in 100-word turns, Phi-3.5-mini-instruct-Q4_K_M.gguf",
+    "unit" : "ms",
+    "values" : [ 25.322282, 23.627463, 25.552965, 22.153549, 19.763048 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 2048 words, mistral-7b-instruct-v0.1-q4_k_m.gguf",
+    "unit" : "ms",
+    "values" : [ 4.84323, 4.812151, 5.197041, 5.411312, 4.887858 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 8192 words, mistral-7b-instruct-v0.1-q4_k_m.gguf",
+    "unit" : "ms",
+    "values" : [ 23.464944, 26.495533, 25.456656, 25.652279, 25.332828 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 8192 words in 100-word turns, mistral-7b-instruct-v0.1-q4_k_m.gguf",
+    "unit" : "ms",
+    "values" : [ 41.191163, 28.246085, 21.830885, 20.678099, 21.28173 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 2048 words, Llama-3.2-1B-Instruct.Q4_0.gguf",
+    "unit" : "ms",
+    "values" : [ 7.085389, 7.003606, 7.196157, 6.971619, 6.543218 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 8192 words, Llama-3.2-1B-Instruct.Q4_0.gguf",
+    "unit" : "ms",
+    "values" : [ 25.584184, 21.730944, 17.791032, 17.743819, 17.563422 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "encode 8192 words in 100-word turns, Llama-3.2-1B-Instruct.Q4_0.gguf",
+    "unit" : "ms",
+    "values" : [ 25.645924, 20.237894, 19.362373, 18.918188, 19.742655 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  } ],
+  "facts" : {
+    "tokens, 8192 words in 100-word turns, Phi-3.5-mini-instruct-Q4_K_M.gguf" : 14838,
+    "tokens, 8192 words, Phi-3.5-mini-instruct-Q4_K_M.gguf" : 14720,
+    "tokens, 2048 words, Phi-3.5-mini-instruct-Q4_K_M.gguf" : 3519,
+    "tokens, 2048 words, Llama-3.2-1B-Instruct.Q4_0.gguf" : 3050,
+    "tokens, 2048 words, mistral-7b-instruct-v0.1-q4_k_m.gguf" : 3516,
+    "tokens, 8192 words in 100-word turns, Llama-3.2-1B-Instruct.Q4_0.gguf" : 13056,
+    "tokens, 8192 words, Llama-3.2-1B-Instruct.Q4_0.gguf" : 12695,
+    "tokens, 8192 words in 100-word turns, mistral-7b-instruct-v0.1-q4_k_m.gguf" : 14731,
+    "tokens, 8192 words, mistral-7b-instruct-v0.1-q4_k_m.gguf" : 14728,
+    "tokens, 8192 words, tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf" : 14721,
+    "tokens, 2048 words, tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf" : 3520,
+    "tokens, 8192 words in 100-word turns, tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf" : 15209
+  }
+}

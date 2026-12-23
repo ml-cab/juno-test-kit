@@ -1,0 +1,60 @@
+# juno-cookbook lora-tuner, LoraTrainThenPlayTest and LoRATunerTest, default targets (QA 1.2, text 1.8)
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 75.17 s -- in cab.ml.juno.cookbook.LoRATunerTest
+[train-qa] iter= 1  loss=5.0697  target=1.20
+[train-qa] iter= 2  loss=4.7483  target=1.20
+[train-qa] iter= 3  loss=4.2154  target=1.20
+[train-qa] iter= 4  loss=3.5950  target=1.20
+[train-qa] iter= 5  loss=3.0569  target=1.20
+[train-qa] iter= 6  loss=2.7442  target=1.20
+[train-qa] iter= 7  loss=2.5317  target=1.20
+[train-qa] iter= 8  loss=2.3653  target=1.20
+[train-qa] iter= 9  loss=2.1830  target=1.20
+[train-qa] iter=10  loss=1.9493  target=1.20
+[train-qa] iter=11  loss=1.6935  target=1.20
+[train-qa] iter=12  loss=1.5265  target=1.20
+[train-qa] iter=13  loss=1.3988  target=1.20
+[train-qa] iter=14  loss=1.2733  target=1.20
+[train-qa] iter=15  loss=1.1341  target=1.20
+[train-qa] final loss=1.1341
+[train-qa] inference reply: Orion.
+[train-text] iter= 1  loss=3.3309  target=1.80
+[train-text] iter= 2  loss=3.3197  target=1.80
+[train-text] iter= 3  loss=3.3070  target=1.80
+[train-text] iter= 4  loss=3.2925  target=1.80
+[train-text] iter= 5  loss=3.2760  target=1.80
+[train-text] iter= 6  loss=3.2576  target=1.80
+[train-text] iter= 7  loss=3.2369  target=1.80
+[train-text] iter= 8  loss=3.2141  target=1.80
+[train-text] iter= 9  loss=3.1890  target=1.80
+[train-text] iter=10  loss=3.1616  target=1.80
+[train-text] iter=11  loss=3.1317  target=1.80
+[train-text] iter=12  loss=3.0994  target=1.80
+[train-text] iter=13  loss=3.0646  target=1.80
+[train-text] iter=14  loss=3.0274  target=1.80
+[train-text] iter=15  loss=2.9877  target=1.80
+[train-text] iter=16  loss=2.9456  target=1.80
+[train-text] iter=17  loss=2.9011  target=1.80
+[train-text] iter=18  loss=2.8544  target=1.80
+[train-text] iter=19  loss=2.8056  target=1.80
+[train-text] iter=20  loss=2.7548  target=1.80
+[train-text] iter=21  loss=2.7023  target=1.80
+[train-text] iter=22  loss=2.6483  target=1.80
+[train-text] iter=23  loss=2.5933  target=1.80
+[train-text] iter=24  loss=2.5375  target=1.80
+[train-text] iter=25  loss=2.4813  target=1.80
+[train-text] iter=26  loss=2.4245  target=1.80
+[train-text] iter=27  loss=2.3672  target=1.80
+[train-text] iter=28  loss=2.3089  target=1.80
+[train-text] iter=29  loss=2.2496  target=1.80
+[train-text] iter=30  loss=2.1890  target=1.80
+[train-text] iter=31  loss=2.1272  target=1.80
+[train-text] iter=32  loss=2.0642  target=1.80
+[train-text] iter=33  loss=2.0000  target=1.80
+[train-text] iter=34  loss=1.9345  target=1.80
+[train-text] iter=35  loss=1.8673  target=1.80
+[train-text] iter=36  loss=1.7978  target=1.80
+[train-text] final loss=1.7978
+[train-text] inference reply: Helixa is a cloud-based customer support platform that provides a range of features to help businesses manage customer interactions. Helixa supports a variety of customer support channels, including email, chat, and
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 162.7 s -- in cab.ml.juno.cookbook.LoraTrainThenPlayTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

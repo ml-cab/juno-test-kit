@@ -1,0 +1,16 @@
+# llama-tokenize b9551-379ac6673
+# vocabulary	oracle	readings, not the oracle
+tinyllama	llama-tokenize on TinyLlama-1.1B-Chat-v1.0.f16.gguf	-
+tinyllama-zero-scores	llama-tokenize on TinyLlama-1.1B-Chat-v1.0.f16.gguf	tinyllama-zero-scores.tool: llama-tokenize on tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf
+llama-1-30b	llama-tokenize on llama-1-30b.Q4_K_M.gguf	-
+llava-1.6-mistral-7b	llama-tokenize on llava-v1.6-mistral-7b.Q4_K_M.gguf	-
+mistral-7b-v0.1	llama-tokenize on mistral-7b-instruct-v0.1-q4_k_m.gguf, add_space_prefix declared true	mistral-7b-v0.1.published: published tokenizer.json, mistralai_Mistral-7B-Instruct-v0.1; mistral-7b-v0.1.tool: llama-tokenize on mistral-7b-instruct-v0.1-q4_k_m.gguf
+mistral-7b-v0.2	llama-tokenize on mistral-7b-instruct-v0.2.Q2_K.llamafile	-
+phi-3	llama-tokenize on Phi-3.5-mini-instruct-Q4_K_M.gguf	-
+tinymixtral	llama-tokenize on TinyMixtral-4x248M-MoE.Q4_K_M.gguf	-
+llama-3.2	llama-tokenize on Llama-3.2-1B-Instruct.Q4_0.gguf	-
+qwen2.5	llama-tokenize on qwen2.5-3b-instruct-q4_k_m.gguf	-
+qwen3	llama-tokenize on Qwen3-1.7B-Q4_K_M.gguf	-
+qwen3-reranker	llama-tokenize on qwen3-reranker-0.6b-q8_0.gguf	-
+modern-bert	llama-tokenize on gte-reranker-modernbert-base-Q8_0.gguf	-
+phi-2	published tokenizer.json, microsoft_phi-2	phi-2.tool: llama-tokenize on phi-2.Q4_K_M.gguf; phi-2.tool-gpt-2-vocabulary: llama-tokenize on ggml-vocab-gpt-2.gguf

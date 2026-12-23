@@ -11,8 +11,13 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-core-i5-1240p",
       "backend" : "cpu",
-      "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
-      "run" : "20261215T074632Z"
+      "junoCommit" : "17b26a140ae2a678c417ceefd675c3d1f45bb933",
+      "run" : "20261222T231205Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261221T154629Z"
     } ]
   }, {
     "id" : "bge-reranker-base",
@@ -26,8 +31,13 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-core-i5-1240p",
       "backend" : "cpu",
-      "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
-      "run" : "20261215T074632Z"
+      "junoCommit" : "17b26a140ae2a678c417ceefd675c3d1f45bb933",
+      "run" : "20261222T223409Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "bge-reranker-v2-m3",
@@ -43,6 +53,11 @@
       "backend" : "cpu",
       "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
       "run" : "20261215T074632Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "bge-small-en-v1.5",
@@ -58,6 +73,11 @@
       "backend" : "cpu",
       "junoCommit" : "4aa88ca4e642fab9d74958aad884d14d3b0923f7",
       "run" : "20261209T105622Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "gte-multilingual-reranker-base",
@@ -73,6 +93,11 @@
       "backend" : "cpu",
       "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
       "run" : "20261215T074632Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "gte-reranker-modernbert-base",
@@ -88,6 +113,11 @@
       "backend" : "cpu",
       "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
       "run" : "20261215T074632Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     } ]
   }, {
     "id" : "jina-reranker-v1-tiny-en",
@@ -103,6 +133,11 @@
       "backend" : "cpu",
       "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
       "run" : "20261215T074632Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "jina-reranker-v1-turbo-en",
@@ -118,6 +153,11 @@
       "backend" : "cpu",
       "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
       "run" : "20261215T074632Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "jina-reranker-v2-base-multilingual",
@@ -133,6 +173,11 @@
       "backend" : "cpu",
       "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
       "run" : "20261215T074632Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "llama-3.2-1b-iq1_m",
@@ -146,8 +191,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     } ]
   }, {
     "id" : "llama-3.2-1b-iq1_s",
@@ -161,8 +206,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     } ]
   }, {
     "id" : "llama-3.2-1b-iq2_m",
@@ -176,8 +221,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     } ]
   }, {
     "id" : "llama-3.2-1b-iq2_xs",
@@ -191,8 +236,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     } ]
   }, {
     "id" : "llama-3.2-1b-iq2_xxs",
@@ -206,8 +251,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     } ]
   }, {
     "id" : "llama-3.2-1b-iq3_s",
@@ -221,8 +266,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     } ]
   }, {
     "id" : "llama-3.2-1b-iq3_xxs",
@@ -236,8 +281,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     } ]
   }, {
     "id" : "llama-3.2-1b-iq4_nl",
@@ -251,8 +296,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
@@ -271,8 +316,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
@@ -291,8 +336,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
@@ -311,8 +356,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
@@ -331,8 +376,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
@@ -351,8 +396,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
@@ -376,8 +421,8 @@
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
@@ -396,13 +441,13 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "80ec949ebc9796be4c45feda2865396f44d511a3",
-      "run" : "20261104T043255Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
-      "junoCommit" : "80ec949ebc9796be4c45feda2865396f44d511a3",
-      "run" : "20261104T043255Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     } ]
   }, {
     "id" : "ms-marco-minilm-l12-v2",
@@ -418,6 +463,11 @@
       "backend" : "cpu",
       "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
       "run" : "20261215T074632Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "ms-marco-minilm-l6-v2",
@@ -433,6 +483,11 @@
       "backend" : "cpu",
       "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
       "run" : "20261215T074632Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "nomic-embed-text-v1.5",
@@ -448,6 +503,11 @@
       "backend" : "cpu",
       "junoCommit" : "4aa88ca4e642fab9d74958aad884d14d3b0923f7",
       "run" : "20261209T105622Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "phi-3.5-mini",
@@ -466,8 +526,8 @@
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
@@ -491,8 +551,8 @@
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
@@ -511,13 +571,13 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T173449Z"
     } ]
   }, {
     "id" : "qwen3-reranker-0.6b",
@@ -533,6 +593,11 @@
       "backend" : "cpu",
       "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
       "run" : "20261215T074632Z"
+    }, {
+      "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
+      "backend" : "cpu",
+      "junoCommit" : "d6a67ac725f7948bde5436407b9911ce4024863f",
+      "run" : "20261215T191224Z"
     } ]
   }, {
     "id" : "tinyllama-1.1b",
@@ -546,8 +611,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-core-i5-1240p",
       "backend" : "cpu",
-      "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
-      "run" : "20261215T074632Z"
+      "junoCommit" : "17b26a140ae2a678c417ceefd675c3d1f45bb933",
+      "run" : "20261222T231205Z"
     }, {
       "host" : "linux-x86_64-intel-core-i7-8550u-geforce-mx150",
       "backend" : "cpu",
@@ -561,13 +626,13 @@
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261221T154629Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "gpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261213T185449Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261221T154629Z"
     }, {
       "host" : "windows-x86_64-intel-core-i5-1240p",
       "backend" : "cpu",
@@ -586,8 +651,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
-      "junoCommit" : "195cc1e8c35cea9b61bf4af504cfc807e3981dea",
-      "run" : "20261212T220113Z"
+      "junoCommit" : "8ba1c3a086a988f221173aefb8ff10d2640ab708",
+      "run" : "20261219T023027Z"
     } ]
   } ]
 }

@@ -1,0 +1,72 @@
+{
+  "id" : "lora.tinyllama",
+  "kind" : "CHECK",
+  "passed" : false,
+  "checks" : [ {
+    "name" : "training reaches the loss target",
+    "passed" : true,
+    "detail" : "TARGET_REACHED after 10 passes, loss 1.1254 (target 1.20)"
+  }, {
+    "name" : "the adapter profile names the encoder and holds the trained example",
+    "passed" : true,
+    "detail" : "all-minilm-l6-v2, 1 example, 384 dimensions"
+  }, {
+    "name" : "--lora-play: the adapter answers with the trained reply",
+    "passed" : false,
+    "detail" : "reply 'My name is AI.'"
+  }, {
+    "name" : "--lora-serve: x_juno_loras naming the adapter answers as --lora-play",
+    "passed" : true,
+    "detail" : "reply 'My name is AI.'"
+  }, {
+    "name" : "--lora-serve: a request without x_juno_loras gets the base model",
+    "passed" : true,
+    "detail" : "reply 'My name is Sarah.'"
+  }, {
+    "name" : "--lora-serve: an adapter the server does not serve is HTTP 400",
+    "passed" : true,
+    "detail" : "400 {\"error\":{\"message\":\"x_juno_loras names adapter 'absent', which this server does not serve; served: [kit]\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"x_juno_loras\"}}"
+  }, {
+    "name" : "the merged model loads and answers",
+    "passed" : true,
+    "detail" : "HTTP 200, 14 characters"
+  }, {
+    "name" : "the merged model answers with the trained reply",
+    "passed" : false,
+    "detail" : "reply 'My name is AI.'"
+  } ],
+  "readings" : [ {
+    "name" : "training time per pass",
+    "unit" : "ms",
+    "values" : [ 53722.2244354 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "playback t/s, --lora-play",
+    "unit" : "t/s",
+    "values" : [ 0.7646113581433487 ],
+    "higherIsBetter" : true,
+    "scored" : false
+  }, {
+    "name" : "playback t/s, merged model",
+    "unit" : "t/s",
+    "values" : [ 3.5603537900300175 ],
+    "higherIsBetter" : true,
+    "scored" : false
+  } ],
+  "facts" : {
+    "stopReason" : "TARGET_REACHED",
+    "mergeTensorsPatched" : 44,
+    "reply.merged" : "My name is AI.",
+    "finalLoss" : 1.1254276037216187,
+    "reply.loraServeBase" : "My name is Sarah.",
+    "reply.loraPlay" : "My name is AI.",
+    "mergeSkipped" : 0,
+    "backend" : "cpu",
+    "trainDevice" : "cpu",
+    "mergeAdaptersApplied" : 44,
+    "passes" : 10,
+    "reply.loraServe" : "My name is AI.",
+    "optimizerUpdates" : 60
+  }
+}

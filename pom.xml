@@ -88,6 +88,17 @@
 					<include>juno-perf.jfc</include>
 				</includes>
 			</resource>
+			<!-- the token-id corpus and expected ids, kept in fixtures/ with the tool that regenerates them -->
+			<resource>
+				<directory>fixtures/tokenizer</directory>
+				<targetPath>cab/ml/juno/kit/tokenizer</targetPath>
+				<includes>
+					<include>corpus.tsv</include>
+					<include>files.tsv</include>
+					<include>known-divergences.tsv</include>
+					<include>expected/*.tsv</include>
+				</includes>
+			</resource>
 		</resources>
 		<plugins>
 			<plugin>

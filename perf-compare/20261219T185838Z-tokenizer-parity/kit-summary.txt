@@ -1,0 +1,220 @@
+Juno hardware validation kit 0.1.3, suite custom
+================================================
+Host     Intel Xeon E5-1650 v2, NVIDIA GeForce GTX 1080
+Run      2026-12-19 02:30 to 18:53 UTC (16:23:10)
+Juno     8ba1c3a086a9 (modified tree)
+Verdict  40 checks passed, 0 failed; 1 measurement, all stable
+
+Attention
+  - Juno's working tree had uncommitted changes: the results are not those of commit 8ba1c3a086a9.
+
+Host
+  CPU        Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz, 6 cores, 12 threads
+  Vectors    128-bit integer, 128-bit float, UseAVX 1
+  RAM        62.7 GiB
+  GPU        NVIDIA GeForce GTX 1080, 8192 MiB, driver 580.196.07
+  Backends   CUDA yes, ROCm no
+  OS         Linux 7.0.0-44-generic, x86_64
+  Java       OpenJDK 64-Bit Server VM 25.0.5.1 (Ubuntu)
+  Power      no battery
+  JFR clock  the operating system's; kernel clock source hpet
+  Other load other programs used 2.3% of the CPU and 2% of the GPU, and held up to 683 MiB of GPU
+             memory and 16.3 GiB of RAM, while the probes ran
+
+Checks                                                          Result   Checks   Time
+  Live checks 1 to 10 on TinyLlama, every check and node on     PASS     10/10    3:39
+    the CPU
+  Live checks 1 to 10 on TinyLlama, every check and node on     PASS     10/10    1:11
+    CUDA
+  Live checks 1 to 10 on Qwen2.5-3B, every check and node on    PASS     10/10    8:03
+    the CPU
+  Live checks 1 to 10 on Phi-3.5-mini, every check and node on  PASS     10/10    11:06
+    the CPU
+  Live checks 1 to 10 on Mistral 7B, every check and node on    PASS     10/10    15:40
+    the CPU
+  Live checks 1 to 10 on Qwen3-1.7B, every check and node on    PASS     10/10    5:39
+    the CPU
+  Live checks 1 to 10 on Llama-3.2-1B Q4_0, every check and     PASS     10/10    15:07
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B Q4_1, every check and     PASS     10/10    15:35
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B Q5_0, every check and     PASS     10/10    21:29
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B Q5_1, every check and     PASS     10/10    21:33
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B IQ1_S, every check and    PASS     10/10    17:13
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B IQ1_M, every check and    PASS     10/10    19:22
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B IQ2_XXS, every check and  PASS     10/10    30:42
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B IQ2_XS, every check and   PASS     10/10    32:12
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B IQ2_M, every check and    PASS     10/10    31:42
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B IQ3_XXS, every check and  PASS     10/10    32:27
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B IQ3_S, every check and    PASS     10/10    34:55
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B IQ4_XS, every check and   PASS     10/10    15:22
+    node on the CPU
+  Live checks 1 to 10 on Llama-3.2-1B IQ4_NL, every check and   PASS     10/10    14:51
+    node on the CPU
+  Unsupported architectures refused; static batching and        PASS     34/34    1:09
+    sessions equal single requests, CPU
+  Constrained decoding over REST and the CLI, with a LoRA       PASS     14/14    1:35
+    overlay, CPU
+  Tool calling on a ChatML model; refused on TinyLlama's        PASS     11/11    3:07
+    template, CPU
+  Reranker gte-reranker-modernbert-base (modern-bert: local     PASS     8/8      1:46
+    and global attention, BPE): scores against the oracle, the
+    order of each query, top_n and the REST refusals, CPU
+  Prompts of 128, 512 and 2048 tokens, both schedules, CPU      PASS     18/18    10:40
+  Prompts of 128, 512 and 2048 tokens, both schedules, CPU      PASS     18/18    57:22
+  Token ids of 66 texts against the ids each model was trained  PASS     7/7      0:04
+    on, seven vocabularies; no weights loaded
+  Mean NLL over 2048 tokens, integer and float-activation       PASS     1/1      7:49
+    kernels, TinyLlama 1.1B Chat Q4_K_M
+  Mean NLL over 2048 tokens, integer and float-activation       PASS     1/1      24:10
+    kernels, Qwen2.5-3B Instruct Q4_K_M
+  Mean NLL over 2048 tokens, integer and float-activation       PASS     1/1      1:11:34
+    kernels, Phi-3.5-mini Instruct Q4_K_M
+  Mean NLL over 2048 tokens, integer and float-activation       PASS     1/1      47:27
+    kernels, Mistral 7B Instruct v0.1 Q4_K_M
+  Mean NLL over 2048 tokens, integer and float-activation       PASS     1/1      23:54
+    kernels, Llama-3.2-1B-Instruct Q4_0
+  Mean NLL over 2048 tokens, integer and float-activation       PASS     1/1      24:29
+    kernels, Llama-3.2-1B-Instruct Q4_1
+  Mean NLL over 2048 tokens, integer and float-activation       PASS     1/1      32:24
+    kernels, Llama-3.2-1B-Instruct Q5_0
+  Mean NLL over 2048 tokens, integer and float-activation       PASS     1/1      33:01
+    kernels, Llama-3.2-1B-Instruct Q5_1
+  ./juno quantize from F16 to each format it writes, mean NLL   PASS     10/10    1:38:21
+    against the source, CPU, TinyLlama 1.1B Chat F16
+  LoRA name recall: train to the loss target, --lora-play,      PASS     8/8      20:51
+    merge and reload, TinyLlama, the adapter profile and
+    --lora-serve, CPU
+  LoRA name recall: train to the loss target, --lora-play,      PASS     4/4      1:29
+    merge and reload, TinyLlama, GPU
+  Image to text, moondream2: latency, decode t/s, the           PASS     7/7      17:29
+    one-sentence caption, CPU at two thread counts
+  Image to text, moondream2: the family-breakfast photo's       PASS     6/6      4:17
+    child and fruit named in the caption, prefill in 32-token
+    windows and in one window
+  Image to text, moondream2: latency, decode t/s, the           PASS     3/3      7:13
+    one-sentence caption, GPU
+
+Measurements                                                    Result   Time
+  Time to tokenize 2048 and 8192 words, and a chat of many      DONE     0:04
+    turns; no weights loaded
+
+Time to tokenize 2048 and 8192 words, and a chat of many turns; no weights loaded
+  encode 2048 words, tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf (ms)
+      median 6.83, min 6.65, max 7.19, n 5
+  encode 8192 words, tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf (ms)
+      median 25.8, min 21.5, max 28.2, n 5
+  encode 8192 words in 100-word turns, tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf (ms)
+      median 23.7, min 21.6, max 27.1, n 5
+  encode 2048 words, Phi-3.5-mini-instruct-Q4_K_M.gguf (ms)
+      median 5.21, min 4.93, max 5.41, n 5
+  encode 8192 words, Phi-3.5-mini-instruct-Q4_K_M.gguf (ms)
+      median 21.9, min 19.9, max 26.4, n 5
+  encode 8192 words in 100-word turns, Phi-3.5-mini-instruct-Q4_K_M.gguf (ms)
+      median 23.6, min 19.8, max 25.6, n 5
+  encode 2048 words, mistral-7b-instruct-v0.1-q4_k_m.gguf (ms)
+      median 4.89, min 4.81, max 5.41, n 5
+  encode 8192 words, mistral-7b-instruct-v0.1-q4_k_m.gguf (ms)
+      median 25.5, min 23.5, max 26.5, n 5
+  encode 8192 words in 100-word turns, mistral-7b-instruct-v0.1-q4_k_m.gguf (ms)
+      median 21.8, min 20.7, max 41.2, n 5
+  encode 2048 words, Llama-3.2-1B-Instruct.Q4_0.gguf (ms)
+      median 7.00, min 6.54, max 7.20, n 5
+  encode 8192 words, Llama-3.2-1B-Instruct.Q4_0.gguf (ms)
+      median 17.8, min 17.6, max 25.6, n 5
+  encode 8192 words in 100-word turns, Llama-3.2-1B-Instruct.Q4_0.gguf (ms)
+      median 19.7, min 18.9, max 25.6, n 5
+
+Mean NLL over 2048 tokens, integer and float-activation kernels, TinyLlama 1.1B Chat Q4_K_M
+  Reading                                    Median   Min   Max  n
+  mean NLL, integer kernels (nats)             1.54  1.54  1.54  1
+  mean NLL, float-activation kernels (nats)    1.54  1.54  1.54  1
+  argmax agreement, first 512 positions (%)    99.6  99.6  99.6  1
+
+Mean NLL over 2048 tokens, integer and float-activation kernels, Qwen2.5-3B Instruct Q4_K_M
+  Reading                                    Median   Min   Max  n
+  mean NLL, integer kernels (nats)             1.70  1.70  1.70  1
+  mean NLL, float-activation kernels (nats)    1.70  1.70  1.70  1
+  argmax agreement, first 512 positions (%)    99.8  99.8  99.8  1
+
+Mean NLL over 2048 tokens, integer and float-activation kernels, Phi-3.5-mini Instruct Q4_K_M
+  Reading                                    Median   Min   Max  n
+  mean NLL, integer kernels (nats)             1.36  1.36  1.36  1
+  mean NLL, float-activation kernels (nats)    1.36  1.36  1.36  1
+  argmax agreement, first 512 positions (%)    99.6  99.6  99.6  1
+
+Mean NLL over 2048 tokens, integer and float-activation kernels, Mistral 7B Instruct v0.1 Q4_K_M
+  Reading                                    Median   Min   Max  n
+  mean NLL, integer kernels (nats)             1.53  1.53  1.53  1
+  mean NLL, float-activation kernels (nats)    1.53  1.53  1.53  1
+  argmax agreement, first 512 positions (%)    99.6  99.6  99.6  1
+
+Mean NLL over 2048 tokens, integer and float-activation kernels, Llama-3.2-1B-Instruct Q4_0
+  Reading                                    Median   Min   Max  n
+  mean NLL, integer kernels (nats)             2.47  2.47  2.47  1
+  mean NLL, float-activation kernels (nats)    2.47  2.47  2.47  1
+  argmax agreement, first 512 positions (%)     100   100   100  1
+
+Mean NLL over 2048 tokens, integer and float-activation kernels, Llama-3.2-1B-Instruct Q4_1
+  Reading                                    Median   Min   Max  n
+  mean NLL, integer kernels (nats)             2.42  2.42  2.42  1
+  mean NLL, float-activation kernels (nats)    2.42  2.42  2.42  1
+  argmax agreement, first 512 positions (%)    99.8  99.8  99.8  1
+
+Mean NLL over 2048 tokens, integer and float-activation kernels, Llama-3.2-1B-Instruct Q5_0
+  Reading                                    Median   Min   Max  n
+  mean NLL, integer kernels (nats)             2.20  2.20  2.20  1
+  mean NLL, float-activation kernels (nats)    2.20  2.20  2.20  1
+  argmax agreement, first 512 positions (%)     100   100   100  1
+
+Mean NLL over 2048 tokens, integer and float-activation kernels, Llama-3.2-1B-Instruct Q5_1
+  Reading                                    Median   Min   Max  n
+  mean NLL, integer kernels (nats)             2.17  2.17  2.17  1
+  mean NLL, float-activation kernels (nats)    2.17  2.17  2.17  1
+  argmax agreement, first 512 positions (%)     100   100   100  1
+
+./juno quantize from F16 to each format it writes, mean NLL against the source, CPU, TinyLlama 1.1B
+  Chat F16
+  Reading                  Median   Min   Max  n
+  mean NLL, source (nats)    1.48  1.48  1.48  1
+  mean NLL, Q8_0 (nats)      1.48  1.48  1.48  1
+  mean NLL, Q6_K (nats)      1.49  1.49  1.49  1
+  mean NLL, Q5_1 (nats)      1.49  1.49  1.49  1
+  mean NLL, Q5_K (nats)      1.50  1.50  1.50  1
+  mean NLL, Q5_0 (nats)      1.49  1.49  1.49  1
+  mean NLL, Q4_1 (nats)      1.57  1.57  1.57  1
+  mean NLL, Q4_K (nats)      1.57  1.57  1.57  1
+  mean NLL, Q4_0 (nats)      1.54  1.54  1.54  1
+  mean NLL, Q3_K (nats)      1.86  1.86  1.86  1
+  mean NLL, Q2_K (nats)      2.01  2.01  2.01  1
+
+LoRA name recall: train to the loss target, --lora-play, merge and reload, TinyLlama, the adapter
+  profile and --lora-serve, CPU
+  Reading                           Median    Min    Max  n
+  training time per pass (ms)        51703  51703  51703  1
+  playback t/s, --lora-play (t/s)    0.829  0.829  0.829  1
+  playback t/s, merged model (t/s)    4.16   4.16   4.16  1
+
+LoRA name recall: train to the loss target, --lora-play, merge and reload, TinyLlama, GPU
+  Reading                           Median   Min   Max  n
+  training time per pass (ms)         2696  2696  2696  1
+  playback t/s, --lora-play (t/s)     11.9  11.9  11.9  1
+  playback t/s, merged model (t/s)    31.9  31.9  31.9  1
+
+Image to text, moondream2: latency, decode t/s, the one-sentence caption, CPU at two thread counts
+  Reading                       Median     Min     Max  n
+  threads 4: latency (ms)       311552  311552  311552  1
+  threads 4: decode t/s (t/s)     4.03    4.03    4.03  1
+  threads 12: latency (ms)      203417  203417  203417  1
+  threads 12: decode t/s (t/s)    5.62    5.62    5.62  1
+
+Raw data: probes/<id>.json; logs: probes/<id>.log. Nothing was uploaded.

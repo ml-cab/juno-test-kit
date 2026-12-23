@@ -1,0 +1,72 @@
+{
+  "id" : "lora.tinyllama",
+  "kind" : "CHECK",
+  "passed" : true,
+  "checks" : [ {
+    "name" : "training reaches the loss target",
+    "passed" : true,
+    "detail" : "TARGET_REACHED after 13 passes, loss 0.4678 (target 0.50)"
+  }, {
+    "name" : "the adapter profile names the encoder and holds the trained example",
+    "passed" : true,
+    "detail" : "all-minilm-l6-v2, 1 example, 384 dimensions"
+  }, {
+    "name" : "--lora-play: the adapter answers with the trained reply",
+    "passed" : true,
+    "detail" : "reply 'My name is Juno'"
+  }, {
+    "name" : "--lora-serve: x_juno_loras naming the adapter answers as --lora-play",
+    "passed" : true,
+    "detail" : "reply 'My name is Juno'"
+  }, {
+    "name" : "--lora-serve: a request without x_juno_loras gets the base model",
+    "passed" : true,
+    "detail" : "reply 'My name is Sarah.'"
+  }, {
+    "name" : "--lora-serve: an adapter the server does not serve is HTTP 400",
+    "passed" : true,
+    "detail" : "400 {\"error\":{\"message\":\"x_juno_loras names adapter 'absent', which this server does not serve; served: [kit]\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":\"x_juno_loras\"}}"
+  }, {
+    "name" : "the merged model loads and answers",
+    "passed" : true,
+    "detail" : "HTTP 200, 15 characters"
+  }, {
+    "name" : "the merged model answers with the trained reply",
+    "passed" : true,
+    "detail" : "reply 'My name is Juno'"
+  } ],
+  "readings" : [ {
+    "name" : "training time per pass",
+    "unit" : "ms",
+    "values" : [ 52343.511245538466 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "playback t/s, --lora-play",
+    "unit" : "t/s",
+    "values" : [ 0.8433957613514403 ],
+    "higherIsBetter" : true,
+    "scored" : false
+  }, {
+    "name" : "playback t/s, merged model",
+    "unit" : "t/s",
+    "values" : [ 3.901666047520571 ],
+    "higherIsBetter" : true,
+    "scored" : false
+  } ],
+  "facts" : {
+    "backend" : "cpu",
+    "mergeSkipped" : 0,
+    "reply.loraPlay" : "My name is Juno",
+    "reply.loraServeBase" : "My name is Sarah.",
+    "finalLoss" : 0.46783071756362915,
+    "reply.merged" : "My name is Juno",
+    "mergeTensorsPatched" : 44,
+    "stopReason" : "TARGET_REACHED",
+    "optimizerUpdates" : 78,
+    "reply.loraServe" : "My name is Juno",
+    "passes" : 13,
+    "mergeAdaptersApplied" : 44,
+    "trainDevice" : "cpu"
+  }
+}
