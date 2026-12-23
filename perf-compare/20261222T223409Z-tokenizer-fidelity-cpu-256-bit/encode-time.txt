@@ -1,0 +1,11 @@
+# tools/Enc.java: median, min, max of five encodes of the kit's quality text repeated to length
+# release: 3 warm-up encodes. change: 20 warm-up encodes. 8192 words not timed on the release.
+release tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf words=2048 tokens=3551 median=1766.4 min=1763.4 max=1793.6 ms
+release Phi-3.5-mini-instruct-Q4_K_M.gguf words=2048 tokens=3519 median=2035.4 min=2032.0 max=2037.6 ms
+release mistral-7b-instruct-v0.1-q4_k_m.gguf words=2048 tokens=3516 median=2083.6 min=2070.2 max=2129.7 ms
+change tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf words=2048 tokens=3520 median=6.3 min=5.4 max=6.4 ms
+change Phi-3.5-mini-instruct-Q4_K_M.gguf words=2048 tokens=3519 median=3.8 min=3.6 max=6.2 ms
+change mistral-7b-instruct-v0.1-q4_k_m.gguf words=2048 tokens=3516 median=3.6 min=3.6 max=3.8 ms
+change tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf words=8192 tokens=14721 median=18.4 min=18.0 max=20.6 ms
+change Phi-3.5-mini-instruct-Q4_K_M.gguf words=8192 tokens=14720 median=17.5 min=17.3 max=19.9 ms
+change mistral-7b-instruct-v0.1-q4_k_m.gguf words=8192 tokens=14728 median=17.6 min=17.4 max=23.9 ms

@@ -11,8 +11,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-core-i5-1240p",
       "backend" : "cpu",
-      "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
-      "run" : "20261215T074632Z"
+      "junoCommit" : "17b26a140ae2a678c417ceefd675c3d1f45bb933",
+      "run" : "20261222T231205Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
@@ -31,8 +31,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-core-i5-1240p",
       "backend" : "cpu",
-      "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
-      "run" : "20261215T074632Z"
+      "junoCommit" : "17b26a140ae2a678c417ceefd675c3d1f45bb933",
+      "run" : "20261222T223409Z"
     }, {
       "host" : "linux-x86_64-intel-xeon-e5-1650-v2-geforce-gtx-1080",
       "backend" : "cpu",
@@ -611,8 +611,8 @@
     "tested" : [ {
       "host" : "linux-x86_64-intel-core-i5-1240p",
       "backend" : "cpu",
-      "junoCommit" : "2b2441b0672f900de354121c60249f8b9116abd4",
-      "run" : "20261215T074632Z"
+      "junoCommit" : "17b26a140ae2a678c417ceefd675c3d1f45bb933",
+      "run" : "20261222T231205Z"
     }, {
       "host" : "linux-x86_64-intel-core-i7-8550u-geforce-mx150",
       "backend" : "cpu",

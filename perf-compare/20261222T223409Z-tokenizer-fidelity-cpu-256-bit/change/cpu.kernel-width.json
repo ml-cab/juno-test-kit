@@ -1,0 +1,61 @@
+{
+  "id" : "cpu.kernel-width",
+  "kind" : "READING",
+  "passed" : null,
+  "checks" : [ ],
+  "readings" : [ {
+    "name" : "Q4_K 14336x4096 threads 1 128-bit",
+    "unit" : "ms/call",
+    "values" : [ 8.949699646017699, 8.968698531531532, 9.47840399047619 ],
+    "higherIsBetter" : false,
+    "scored" : true
+  }, {
+    "name" : "Q4_K 14336x4096 threads 1 256-bit",
+    "unit" : "ms/call",
+    "values" : [ 6.60901722368421, 6.6215563509933775, 6.588213350993377 ],
+    "higherIsBetter" : false,
+    "scored" : true
+  }, {
+    "name" : "Q4_K 14336x4096 threads 16 128-bit",
+    "unit" : "ms/call",
+    "values" : [ 1.548407218446602, 1.5396020382848392, 1.5783643755942947 ],
+    "higherIsBetter" : false,
+    "scored" : true
+  }, {
+    "name" : "Q4_K 14336x4096 threads 16 256-bit",
+    "unit" : "ms/call",
+    "values" : [ 1.181704026376147, 1.1946628770491803, 1.214109101190476 ],
+    "higherIsBetter" : false,
+    "scored" : true
+  }, {
+    "name" : "Q6_K 4096x14336 threads 1 128-bit",
+    "unit" : "ms/call",
+    "values" : [ 20.47721487755102, 20.47521032653061, 20.489567632653063 ],
+    "higherIsBetter" : false,
+    "scored" : true
+  }, {
+    "name" : "Q6_K 4096x14336 threads 1 256-bit",
+    "unit" : "ms/call",
+    "values" : [ 20.139180104166666, 19.700874839999997, 19.75153662 ],
+    "higherIsBetter" : false,
+    "scored" : true
+  }, {
+    "name" : "Q6_K 4096x14336 threads 16 128-bit",
+    "unit" : "ms/call",
+    "values" : [ 3.3309947774193547, 3.308842750819672, 3.357721604095563 ],
+    "higherIsBetter" : false,
+    "scored" : true
+  }, {
+    "name" : "Q6_K 4096x14336 threads 16 256-bit",
+    "unit" : "ms/call",
+    "values" : [ 3.511856630662021, 3.5197213187919463, 3.5261919896907217 ],
+    "higherIsBetter" : false,
+    "scored" : true
+  } ],
+  "facts" : {
+    "Q4_K 14336x4096 threads 1 256-bit over 128-bit time" : 0.7368981352699819,
+    "Q6_K 4096x14336 threads 16 256-bit over 128-bit time" : 1.0566577115797235,
+    "Q4_K 14336x4096 threads 16 256-bit over 128-bit time" : 0.7715430817015266,
+    "Q6_K 4096x14336 threads 1 256-bit over 128-bit time" : 0.9645616719905316
+  }
+}
