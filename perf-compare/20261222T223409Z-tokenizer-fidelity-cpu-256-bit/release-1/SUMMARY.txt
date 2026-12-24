@@ -1,0 +1,109 @@
+Juno hardware validation kit 0.1.3, suite quick
+===============================================
+Host     Intel Core i5-1240P
+Run      2026-12-22 19:21 to 19:52 UTC (31:26)
+Juno     unknown
+Verdict  12 checks passed, 0 failed; 6 measurements, all stable; 10 probes not run on this machine
+
+Attention
+  - 5 probes not run on this machine: CUDA: Juno found no usable NVIDIA GPU.
+  - 5 probes not run on this machine: GPU: Juno found no usable NVIDIA or AMD GPU.
+
+Host
+  CPU        12th Gen Intel(R) Core(TM) i5-1240P, 12 cores, 16 threads
+  Vectors    256-bit integer, 256-bit float, UseAVX 2
+  RAM        15.3 GiB
+  GPU        none reported
+  Backends   CUDA no, ROCm no
+  OS         Linux 7.0.0-44-generic, x86_64
+  Java       OpenJDK 64-Bit Server VM 25.0.5.1 (Amazon.com Inc.)
+  Power      on mains, 96%
+  JFR clock  the CPU counter, 1.0001x the operating system's
+  Other load other programs used 1.5% of the CPU, and held up to 3.6 GiB of RAM, while the probes
+             ran
+
+Checks                                                          Result   Checks   Time
+  Live checks 1 to 10 on TinyLlama, every check and node on     PASS     10/10    2:24
+    the CPU
+  Unsupported architectures refused; static batching and        PASS     34/34    0:48
+    sessions equal single requests, CPU
+  Constrained decoding over REST and the CLI, with a LoRA       PASS     14/14    0:52
+    overlay, CPU
+  logit_bias and n (several choices) in local mode and on       PASS     36/36    6:30
+    pipeline and tensor clusters, CPU
+  Embedding model all-MiniLM-L6-v2 (bert, mean pooling):        PASS     12/12    1:35
+    vectors against the oracle, the REST answers, the embed
+    console and the CLI refusals, CPU
+  Retrieval evaluation (juno ret-eval) with all-minilm-l6-v2    PASS     5/5      0:02
+    on a fixture corpus: the question check, the report files,
+    the automatic mode on a code question, the exit codes, CPU
+  Reranker bge-reranker-base (bert, XLM-R): scores against the  PASS     12/12    1:49
+    oracle, the order of each query, top_n, the REST refusals,
+    the rerank console and the CLI refusals, CPU
+  Prompts of 128, 512 and 2048 tokens, both schedules, CPU      PASS     18/18    7:10
+  CPU decode and a 512-token prompt at two thread counts,       PASS     7/7      1:07
+    TinyLlama 1.1B Chat Q4_K_M
+  Mean NLL over 2048 tokens, integer and float-activation       PASS     1/1      4:54
+    kernels, TinyLlama 1.1B Chat Q4_K_M
+  The juno launcher: local mode with --api-port answers and     PASS     4/4      0:08
+    exits cleanly; the LoRA grammar warning
+  Juno's model store over REST: lists Juno's models and sees    PASS     3/3      0:01
+    the default model the kit verified in the shared model
+    directory
+
+Measurements                                                    Result   Time
+  Environment: JVM vector widths, Juno's CUDA and ROCm probes   DONE     0:01
+  Calibration: Q4_K decode kernel, all threads                  DONE     0:09
+  CPU integer kernels, 128-bit against 256-bit, 1 and all       DONE     1:49
+    threads
+  CPU throughput, TinyLlama, 128-token prompt                   DONE     0:33
+  CPU throughput, TinyLlama, 512-token prompt                   DONE     1:23
+  Load time and memory with weights read into memory and        DONE     0:10
+    mapped from the file, CPU, TinyLlama 1.1B Chat Q4_K_M
+
+Throughput, TinyLlama 1.1B Chat Q4_K_M
+  Backend, prompt  Prefill t/s  Generation t/s  Alloc/token  GC pause       Spread
+  CPU, 128 tokens         72.9            19.1      362 KiB      none  4.5% / 4.4%
+  CPU, 512 tokens         54.1            18.8      395 KiB      none  5.1% / 0.5%
+  Medians of 3 repetitions. Spread is prefill / generation, (max - min) / median; a reading over 15%
+  is re-run, up to twice.
+
+Calibration: Q4_K decode kernel, all threads
+  Reading                      Median    Min    Max  n  Spread
+  q4k_decode_ms_per_call (ms)   0.466  0.463  0.466  5    0.6%
+
+CPU integer kernels, 128-bit against 256-bit, 1 and all threads (ms/call)
+  Matrix           Threads  128-bit  256-bit  256-bit gain
+  Q4_K 14336x4096        1     9.30     6.64         1.40x
+  Q4_K 14336x4096       16     1.56     1.23         1.26x
+  Q6_K 4096x14336        1     20.6     19.8         1.04x
+  Q6_K 4096x14336       16     3.41     3.58         0.95x
+  Medians; a gain above 1 means the wider vectors are faster.
+
+Mean NLL over 2048 tokens, integer and float-activation kernels, TinyLlama 1.1B Chat Q4_K_M
+  Reading                                    Median   Min   Max  n
+  mean NLL, integer kernels (nats)             2.46  2.46  2.46  1
+  mean NLL, float-activation kernels (nats)    2.46  2.46  2.46  1
+  argmax agreement, first 512 positions (%)    98.6  98.6  98.6  1
+
+Load time and memory with weights read into memory and mapped from the file, CPU, TinyLlama 1.1B
+  Chat Q4_K_M
+  Reading                                                                Median    Min    Max  n
+  load, weights read into memory (s)                                      0.600  0.600  0.600  1
+  load, weights mapped (s)                                                0.359  0.359  0.359  1
+  first token, weights read into memory (s)                                2.06   2.06   2.06  1
+  first token, weights mapped (s)                                          1.94   1.94   1.94  1
+  private memory after the first token, weights read into memory (MiB)     1279   1279   1279  1
+  private memory after the first token, weights mapped (MiB)                702    702    702  1
+  resident memory after the first token, weights read into memory (MiB)    1305   1305   1305  1
+  resident memory after the first token, weights mapped (MiB)              1328   1328   1328  1
+
+Not run on this machine
+  CUDA: Juno found no usable NVIDIA GPU: 5 probes
+    gpu.live.tinyllama, gpu.residency.tinyllama, gpu.packed-kquant.tinyllama.static,
+    gpu.packed-kquant.tinyllama.continuous, gpu.kernel-timing
+  GPU: Juno found no usable NVIDIA or AMD GPU: 5 probes
+    gpu.throughput.tinyllama.512, gpu.throughput.tinyllama.2048, gpu.consistency.tinyllama,
+    gpu.sampling-fields.tinyllama, gpu.long-prompt.tinyllama
+
+Raw data: probes/<id>.json; logs: probes/<id>.log. Nothing was uploaded.

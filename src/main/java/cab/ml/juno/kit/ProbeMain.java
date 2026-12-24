@@ -81,6 +81,8 @@ public final class ProbeMain {
 		case "LongPromptProbe" -> new LongPromptProbe();
 		case "CpuHotPathProbe" -> new CpuHotPathProbe();
 		case "QualityProbe" -> new QualityProbe();
+		case "TokenizerParityProbe" -> new TokenizerParityProbe();
+		case "EncodeTimeProbe" -> new EncodeTimeProbe();
 		case "QuantizeProbe" -> new QuantizeProbe();
 		case "KvQualityProbe" -> new KvQualityProbe();
 		case "GpuKvQualityProbe" -> new GpuKvQualityProbe();

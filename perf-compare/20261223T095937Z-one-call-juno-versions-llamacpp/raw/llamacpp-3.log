@@ -1,0 +1,19 @@
+0.00.001.829 I srv  llama_server: initializing ...
+0.00.003.475 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.004.940 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.006.657 I srv    load_model: loading model 'tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf'
+0.00.411.039 I cmn          init: llama threadpool init, n_threads = 16
+0.00.464.290 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'
+0.00.465.819 I srv  server_run_i: model loaded
+0.00.465.973 I srv  server_on_li: listening on http://127.0.0.1:18110
+0.03.663.504 W common_chat_input_tokenize: token pieces do not match the text, parsing without token ids
+0.03.664.121 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.03.664.267 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.06.793.795 I slot print_timing: id  0 | task 0 | n_gen =    168, tg =  55.59 t/s, tg_3s =  55.92 t/s
+0.07.435.069 I slot print_timing: id  0 | task 0 | prompt eval time =     125.34 ms /    24 tokens (    5.22 ms per token,   191.48 tokens per second)
+0.07.435.072 I slot print_timing: id  0 | task 0 |        eval time =    3645.42 ms /   200 tokens (   18.32 ms per token,    54.59 tokens per second)
+0.07.435.072 I slot print_timing: id  0 | task 0 |       total time =    3770.75 ms /   224 tokens
+0.07.435.078 I slot print_timing: id  0 | task 0 |    graphs reused =        199
+0.07.435.078 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.07.435.112 I slot      release: id  0 | task 0 | stop processing: n_tokens = 223, truncated = 0
+0.07.441.534 I srv    operator(): operator(): cleaning up before exit...

@@ -1,0 +1,8 @@
+0.1.1 T=0.01: "Here's a simple implementation of Quick sort in Java:\n\n```java\npublic class QuickSort {\n   "
+0.1.1 T=1.9: "I can definitely help you! Here's a function that implements an efficient implementation of quick sort in Java:\n\n"
+0.1.2 T=0.01: "Here's a simple implementation of Quick sort in Java:\n\n```java\npublic class QuickSort {\n   "
+0.1.2 T=1.9: "Here's a Java version of the QuickSort method explained above with an example implementation:\n\n```java\n/**"
+0.1.3 T=0.01: "Here's a simple implementation of Quick sort in Java:\n\n```java\npublic class QuickSort {\n   "
+0.1.3 T=1.9: "Implementing quicksort algorithm in Java requires the proper class declarations like, DataItem or PairClass to define the"
+llamacpp T=0.01: "Here's a Quick sort implementation in Java:\n\n```java\npublic class QuickSort {\n    public static"
+llamacpp T=1.9: "Here is a code snippet in the C++ programming language for a standard Quick sort in a sorting function that recursively spl"

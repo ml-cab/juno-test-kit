@@ -65,3 +65,8 @@ and it can only make that conversion cheaper.
 
 Files: `INDEX.md`, `READY`, `gate.log`, `score.txt`, `gate.env`, `hot-methods-cpu.txt`, `run-gate.sh` and
 `wait-and-run.sh` as run, `ab/` (per run: `host.json`, and per model the result `*-juno.json` and the greedy response).
+
+*Added 2026-12-14:* the reference tool's result for every run and model, `ab/<lane>-<side>-<round>-<model>-llama-cpp.json`
+(copied from the run folders, home paths replaced by `<repos>`), so the "against the reference tool" ratios above can
+be re-derived. Its CPU decode readings are not stable within this session: TinyLlama 1.1B reads 32.1 to 43.2 t/s across
+the rounds, while Phi-3.5-mini stays within 10.6 to 11.4.

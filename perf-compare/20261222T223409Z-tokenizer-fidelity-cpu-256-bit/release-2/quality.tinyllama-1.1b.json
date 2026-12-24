@@ -1,0 +1,36 @@
+{
+  "id" : "quality.tinyllama-1.1b",
+  "kind" : "CHECK",
+  "passed" : true,
+  "checks" : [ {
+    "name" : "integer-kernel NLL at most 1.01x the float-activation NLL",
+    "passed" : true,
+    "detail" : "ratio 0.99983 (2.45529 over 2.45572)"
+  } ],
+  "readings" : [ {
+    "name" : "mean NLL, integer kernels",
+    "unit" : "nats",
+    "values" : [ 2.4552878734707466 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "mean NLL, float-activation kernels",
+    "unit" : "nats",
+    "values" : [ 2.4557164606711193 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "argmax agreement, first 512 positions",
+    "unit" : "%",
+    "values" : [ 98.6328125 ],
+    "higherIsBetter" : true,
+    "scored" : false
+  } ],
+  "facts" : {
+    "floatSeconds" : 235.439285109,
+    "integerRunKernels" : "integer where the Vector API is present",
+    "integerSeconds" : 54.957570648,
+    "tokens" : 2048,
+    "floatRunKernels" : "float-activation"
+  }
+}

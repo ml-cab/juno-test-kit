@@ -1,0 +1,54 @@
+{
+  "id" : "gpu.lora.tinyllama",
+  "kind" : "CHECK",
+  "passed" : true,
+  "checks" : [ {
+    "name" : "training reaches the loss target",
+    "passed" : true,
+    "detail" : "TARGET_REACHED after 13 passes, loss 0.4678 (target 0.50)"
+  }, {
+    "name" : "--lora-play: the adapter answers with the trained reply",
+    "passed" : true,
+    "detail" : "reply 'My name is Juno'"
+  }, {
+    "name" : "the merged model loads and answers",
+    "passed" : true,
+    "detail" : "HTTP 200, 15 characters"
+  }, {
+    "name" : "the merged model answers with the trained reply",
+    "passed" : true,
+    "detail" : "reply 'My name is Juno'"
+  } ],
+  "readings" : [ {
+    "name" : "training time per pass",
+    "unit" : "ms",
+    "values" : [ 2787.757429923077 ],
+    "higherIsBetter" : false,
+    "scored" : false
+  }, {
+    "name" : "playback t/s, --lora-play",
+    "unit" : "t/s",
+    "values" : [ 11.589582595073471 ],
+    "higherIsBetter" : true,
+    "scored" : false
+  }, {
+    "name" : "playback t/s, merged model",
+    "unit" : "t/s",
+    "values" : [ 32.63174628198195 ],
+    "higherIsBetter" : true,
+    "scored" : false
+  } ],
+  "facts" : {
+    "mergeSkipped" : 0,
+    "optimizerUpdates" : 78,
+    "reply.loraPlay" : "My name is Juno",
+    "stopReason" : "TARGET_REACHED",
+    "reply.merged" : "My name is Juno",
+    "passes" : 13,
+    "mergeTensorsPatched" : 44,
+    "finalLoss" : 0.467831552028656,
+    "backend" : "gpu",
+    "mergeAdaptersApplied" : 44,
+    "trainDevice" : "cuda"
+  }
+}

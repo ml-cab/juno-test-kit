@@ -1,0 +1,4 @@
+false token ids of tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf equal the trained ones: 26 of 66 texts wrong: [sentence, sentence-names, leading-space, leading-spaces, space-runs, space-run-words, space-run-40, tabs-and-spaces, newline-spaces, contractions-upper, punctuation, punctuation-runs, repeated-letters, accents, cyrillic, symbols, code-java, code-indented, json, url, chat-moondream, chat-moondream-turns, vision-moondream, literal-unk, literal-pad, quality]
+true token ids of qwen2.5-3b-instruct-q4_k_m.gguf equal the trained ones: 66 of 66 texts equal, 0 different on purpose
+true token ids of Phi-3.5-mini-instruct-Q4_K_M.gguf equal the trained ones: 59 of 66 texts equal, 7 different on purpose
+true token ids of mistral-7b-instruct-v0.1-q4_k_m.gguf equal the trained ones: 59 of 66 texts equal, 7 different on purpose
