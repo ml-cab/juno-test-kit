@@ -1,26 +1,26 @@
-13:58:24 gate: /home/medion/Repo/juno-test-kit/scripts/gate/run-gate.sh --side A=/home/medion/Repo/dist/mmap-baseline/juno-player-0.1.2-shaded.jar --side B-off=/home/medion/Repo/dist/tier04-close-2/juno-player-0.1.2-shaded.jar --side B-on=/home/medion/Repo/dist/tier04-close-2/juno-player-0.1.2-shaded.jar --side-args B-off=--mmap-weights off --side-args B-on=--mmap-weights on --lanes cpu --rounds 3 --out /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate
+13:58:24 gate: <repo>/juno-test-kit/scripts/gate/run-gate.sh --side A=<repo>/dist/mmap-baseline/juno-player-0.1.2-shaded.jar --side B-off=<repo>/dist/tier04-close-2/juno-player-0.1.2-shaded.jar --side B-on=<repo>/dist/tier04-close-2/juno-player-0.1.2-shaded.jar --side-args B-off=--mmap-weights off --side-args B-on=--mmap-weights on --lanes cpu --rounds 3 --out <repo>/dist/tier04-close-2/run-20261212T195824Z/gate
 === cpu: A, round 1 of 3 (13:58:24)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-A-1.log)
+    exit=0 (log: <repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-A-1.log)
 === cpu: B-off, round 1 of 3 (14:09:03)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-off-1.log)
+    exit=0 (log: <repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-off-1.log)
 === cpu: B-on, round 1 of 3 (14:19:27)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-1.log)
+    exit=0 (log: <repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-1.log)
 === cpu: A, round 2 of 3 (14:29:35)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-A-2.log)
+    exit=0 (log: <repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-A-2.log)
 === cpu: B-off, round 2 of 3 (14:40:16)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-off-2.log)
+    exit=0 (log: <repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-off-2.log)
 === cpu: B-on, round 2 of 3 (14:50:54)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-2.log)
+    exit=0 (log: <repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-2.log)
 === cpu: A, round 3 of 3 (15:01:02)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-A-3.log)
+    exit=0 (log: <repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-A-3.log)
 === cpu: B-off, round 3 of 3 (15:11:39)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-off-3.log)
+    exit=0 (log: <repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-off-3.log)
 === cpu: B-on, round 3 of 3 (15:22:03)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-3.log)
-Gate: /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate
-  side A: /home/medion/Repo/dist/mmap-baseline/juno-player-0.1.2-shaded.jar (sha256 4ac439802924c810)
-  side B-off: /home/medion/Repo/dist/tier04-close-2/juno-player-0.1.2-shaded.jar (sha256 4f1613ff03e0949f), flags: --mmap-weights off
-  side B-on: /home/medion/Repo/dist/tier04-close-2/juno-player-0.1.2-shaded.jar (sha256 4f1613ff03e0949f), flags: --mmap-weights on
+    exit=0 (log: <repo>/dist/tier04-close-2/run-20261212T195824Z/gate/cpu-B-on-3.log)
+Gate: <repo>/dist/tier04-close-2/run-20261212T195824Z/gate
+  side A: <repo>/dist/mmap-baseline/juno-player-0.1.2-shaded.jar (sha256 4ac439802924c810)
+  side B-off: <repo>/dist/tier04-close-2/juno-player-0.1.2-shaded.jar (sha256 4f1613ff03e0949f), flags: --mmap-weights off
+  side B-on: <repo>/dist/tier04-close-2/juno-player-0.1.2-shaded.jar (sha256 4f1613ff03e0949f), flags: --mmap-weights on
 
 == cpu lane: medians of 3 rounds, baseline A
 -- B-off against A
@@ -58,5 +58,5 @@ mistral-7b-instruct-v0.1-q4_k_m      5.37      5.41  1.006      2.15     2.20  1
 
 GATES MET
 15:32:15 gate exit 0
-RESULT gate 0 /home/medion/Repo/dist/tier04-close-2/run-20261212T195824Z/gate/score.txt
+RESULT gate 0 <repo>/dist/tier04-close-2/run-20261212T195824Z/gate/score.txt
 RESULT exit 0

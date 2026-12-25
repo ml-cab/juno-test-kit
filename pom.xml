@@ -27,6 +27,11 @@
 			<groupId>cab.ml</groupId>
 			<artifactId>juno-player</artifactId>
 		</dependency>
+		<!-- RetrievalEvalMain (the retrieval probe runs it in a child JVM on this classpath) -->
+		<dependency>
+			<groupId>cab.ml</groupId>
+			<artifactId>retrieval</artifactId>
+		</dependency>
 		<!-- ModelLiveChecks (the live checks probe). The shade plugin there writes
 		     juno-master.jar beside the thin artifact, so this resolves to the thin jar. -->
 		<dependency>

@@ -19,9 +19,9 @@
   "clock_pin_state": "pinned: cpu governor performance (was schedutil), turbo off, gpu graphics clock locked at 1911 MHz",
   "juno_commit": "195cc1e8c35c",
   "juno_tree_dirty": true,
-  "juno_jar": "/home/medion/Repo/dist/mmap-baseline/juno-player-0.1.2-shaded.jar",
+  "juno_jar": "<repo>/dist/mmap-baseline/juno-player-0.1.2-shaded.jar",
   "juno_jar_sha256_16": "4ac439802924c810",
-  "jfr_extractor_jar": "/home/medion/Repo/juno/juno-player/target/juno-player-0.1.2-shaded.jar",
+  "jfr_extractor_jar": "<repo>/juno/juno-player/target/juno-player-0.1.2-shaded.jar",
   "jfr_extractor_jar_sha256_16": "b56812dcdd56f105",
   "java_version": "OpenJDK Runtime Environment (build 25.0.5.1+2-1-24.04.1-Ubuntu)",
   "juno_jvm_flags": "-XX:+UseG1GC -XX:+AlwaysPreTouch -XX:+UnlockExperimentalVMOptions -XX:-UseFastUnorderedTimeStamps -Djuno.threads=12 -Djava.util.concurrent.ForkJoinPool.common.parallelism=11 -Xms=-Xmx (fixed per model)",
@@ -57,5 +57,5 @@
   "juno_use_vector": 1,
   "juno_jfr": 1,
   "jfr_duration": "30m",
-  "llama_cpp_bin": "/home/medion/Repo/llama.cpp/build-cuda/bin"
+  "llama_cpp_bin": "<repo>/llama.cpp/build-cuda/bin"
 }

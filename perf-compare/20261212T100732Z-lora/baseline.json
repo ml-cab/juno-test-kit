@@ -5,8 +5,8 @@
   "git_commit": "eb895c4",
   "host": "medion-Precision-T3610",
   "model": "tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
-  "model_path": "/home/medion/Repo/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
-  "adapter_path": "/home/medion/Repo/juno-test-kit/target/perf-compare-lora/20261212T100732Z/adapter-eb895c4.lora",
+  "model_path": "<repo>/models/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
+  "adapter_path": "<repo>/juno-test-kit/target/perf-compare-lora/20261212T100732Z/adapter-eb895c4.lora",
   "model_type": null,
   "backend": "gpu",
   "train_device": "auto",
@@ -513,6 +513,6 @@
       "jdk.ThreadPark.total_ms": 511799.759609
     }
   },
-  "log": "/home/medion/Repo/juno-test-kit/target/perf-compare-lora/20261212T100732Z/baseline.log",
+  "log": "<repo>/juno-test-kit/target/perf-compare-lora/20261212T100732Z/baseline.log",
   "status": "success"
 }

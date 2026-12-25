@@ -27,7 +27,7 @@
 #   pass ARGS...                passed to every compare-llama-cpp.sh call (run-gate.sh -- ARGS)
 #   jar PATH SHA256             another file a step reads, checked like a side's jar
 #   step SCRIPT ARGS...         SCRIPT is scripts/bench/<name> or scripts/loading/<name> of this kit (.sh run with
-#                               bash, .py with python3 -I), run from the kit's root
+#                               bash), run from the kit's root
 # In ARGS, @RUN@ stands for this run's directory, <dir>/run-<UTC>; the gate writes <dir>/run-<UTC>/gate.
 #
 # Writes <dir>/run-<UTC>/log and <dir>/RESULT (the gate's and each step's exit, the overall exit), and renames
@@ -168,7 +168,6 @@ step_command() { # RUN STEP: the step's command line, one word per line
   read -r -a w <<<"$2"
   case ${w[0]} in
     *.sh) printf '%s\n' bash "$KIT_ROOT/${w[0]}" ;;
-    *.py) printf '%s\n' python3 -I "$KIT_ROOT/${w[0]}" ;;
   esac
   if [[ ${#w[@]} -gt 1 ]]; then printf '%s\n' "${w[@]:1}" | sed "s#@RUN@#$1#g"; fi
 }
