@@ -1,5 +1,5 @@
 [0;36m▶ Starting LoRA fine-tuning REPL  (rank=8  alpha=8  lr=0.0001  max-iters=50  loss-target-text=1.8  heap=4g  gpu=false  os=linux)[0m
-[0;36m▶ Adapter file: /home/medion/Repo/juno-test-kit/target/perf-compare-lora/20261212T091135Z/adapter-HEAD.lora[0m
+[0;36m▶ Adapter file: <repo>/juno-test-kit/target/perf-compare-lora/20261212T091135Z/adapter-HEAD.lora[0m
 
 [1;33m- JFR enabled — duration=10m  (programmatic recording, metrics auto-printed on exit)[0m
 WARNING: Using incubator modules: jdk.incubator.vector
@@ -31,7 +31,7 @@ WARNING: Using incubator modules: jdk.incubator.vector
 
 [0;33m  ⏱ JFR recording started — duration=10m  output=juno-tinyllama-1.1b-chat-v1.0.Q4_K_M-20261212-032541.jfr  settings=metrics/src/main/resources/juno-metrics.jfc[0m
 
-[2m  Adapter file: /home/medion/Repo/juno-test-kit/target/perf-compare-lora/20261212T091135Z/adapter-HEAD.lora[0m
+[2m  Adapter file: <repo>/juno-test-kit/target/perf-compare-lora/20261212T091135Z/adapter-HEAD.lora[0m
 [0;33m  - New adapters initialised (44 total · targets=qv scaling=STANDARD init=KAIMING_UNIFORM · /save to persist)[0m
 [2m  Loading model weights…[0m
 [0;32m  - Model loaded  (LlamaConfig{arch=llama hidden=2048 layers=22 heads=32 kvHeads=4 headDim=64 ffn=5632 vocab=32000 eps=1,0e-05 ropeTheta=10000})[0m
@@ -61,7 +61,7 @@ WARNING: Using incubator modules: jdk.incubator.vector
 [1;36myou[0m[0;33m*[0m[1;36m> [0m[1;32mbot> [0m[2m(prefilling 23 tokens…) [0m[2K[0;32mbot> [0mMy name is Juno
 [0;32m     [7 tokens · 8636 ms · LoRA rank=8 · temperature=0,00][0m
 
-[1;36myou[0m[0;33m*[0m[1;36m> [0m[0;32m  - Saved → /home/medion/Repo/juno-test-kit/target/perf-compare-lora/20261212T091135Z/adapter-HEAD.lora  (44 adapters · 4402 KB  · 90 steps trained)[0m
+[1;36myou[0m[0;33m*[0m[1;36m> [0m[0;32m  - Saved → <repo>/juno-test-kit/target/perf-compare-lora/20261212T091135Z/adapter-HEAD.lora  (44 adapters · 4402 KB  · 90 steps trained)[0m
 [1;36myou[0m[0;33m*[0m[1;36m> [0m[0;33m  Unsaved adapter changes. Save before exit? [y/N] [0m[0;33m
 bye.[0m
 
@@ -537,5 +537,5 @@ bye.[0m
 }
 [0m
 [0;32m  - Metrics written → target/metrics/metrics.json[0m
-[2m  JFR file         → /home/medion/Repo/juno/juno-tinyllama-1.1b-chat-v1.0.Q4_K_M-20261212-032541.jfr[0m
+[2m  JFR file         → <repo>/juno/juno-tinyllama-1.1b-chat-v1.0.Q4_K_M-20261212-032541.jfr[0m
 

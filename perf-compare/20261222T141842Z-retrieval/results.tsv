@@ -1,0 +1,10 @@
+metric	reading	unit	threshold	verdict
+Bm25Index.search, 10,000 passages, k = 20	0.0454	ms	<= 2.0	PASS
+Bm25Index heap / text bytes	2.4244	x	<= 3.0	PASS
+Bm25Index after 10% churn and compact: same scores as a fresh index (1 = yes)	1.0000	x	>= 1.0	PASS
+Bm25Index heap after 10% churn and compact / fresh heap	0.9998	x	<= 1.25	PASS
+ExactVectorIndex.search, 100,000 x 768, k = 20	53.9008	ms	<= 60.0	PASS
+ExactVectorIndex rows after 10% churn / fresh rows	1.0000	x	<= 1.25	PASS
+# rows after deleting 10%	90000	rows		
+Fusion.rrf of two lists of 20	0.0022	ms	<= 0.1	PASS
+# host: 16 CPUs, max heap 4096 MiB, Linux amd64, JDK 25.0.5.1

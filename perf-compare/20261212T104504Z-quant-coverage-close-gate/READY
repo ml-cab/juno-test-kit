@@ -1,9 +1,9 @@
 # Tier 04 close: the standing throughput and allocation gate with three builds (tests.md, owner decision 4).
 # A = the pre-tier jar (release-0.1.3 head eb895c4); B-off and B-on = the final build (working tree on juno 195cc1e,
 # unit reactor, GPU group, juno-master ITs and live checks passed 2026-12-12) with --mmap-weights off and on.
-side A /home/medion/Repo/dist/mmap-baseline/juno-player-0.1.2-shaded.jar 4ac439802924c810
-side B-off /home/medion/Repo/dist/tier04-close/juno-player-0.1.2-shaded.jar b56812dcdd56f105
-side B-on /home/medion/Repo/dist/tier04-close/juno-player-0.1.2-shaded.jar b56812dcdd56f105
+side A <repo>/dist/mmap-baseline/juno-player-0.1.2-shaded.jar 4ac439802924c810
+side B-off <repo>/dist/tier04-close/juno-player-0.1.2-shaded.jar b56812dcdd56f105
+side B-on <repo>/dist/tier04-close/juno-player-0.1.2-shaded.jar b56812dcdd56f105
 side-args B-off --mmap-weights off
 side-args B-on --mmap-weights on
 lanes gpu,cpu

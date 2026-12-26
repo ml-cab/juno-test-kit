@@ -1,44 +1,44 @@
-04:45:04 gate: /home/medion/Repo/juno-test-kit/scripts/gate/run-gate.sh --side A=/home/medion/Repo/dist/mmap-baseline/juno-player-0.1.2-shaded.jar --side B-off=/home/medion/Repo/dist/tier04-close/juno-player-0.1.2-shaded.jar --side B-on=/home/medion/Repo/dist/tier04-close/juno-player-0.1.2-shaded.jar --side-args B-off=--mmap-weights off --side-args B-on=--mmap-weights on --lanes gpu,cpu --rounds 3 --out /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate
+04:45:04 gate: <repo>/juno-test-kit/scripts/gate/run-gate.sh --side A=<repo>/dist/mmap-baseline/juno-player-0.1.2-shaded.jar --side B-off=<repo>/dist/tier04-close/juno-player-0.1.2-shaded.jar --side B-on=<repo>/dist/tier04-close/juno-player-0.1.2-shaded.jar --side-args B-off=--mmap-weights off --side-args B-on=--mmap-weights on --lanes gpu,cpu --rounds 3 --out <repo>/dist/tier04-close/run-20261212T104504Z/gate
 === gpu: A, round 1 of 3 (04:45:04)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/gpu-A-1.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/gpu-A-1.log)
 === gpu: B-off, round 1 of 3 (04:47:40)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-off-1.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-off-1.log)
 === gpu: B-on, round 1 of 3 (04:50:21)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-on-1.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-on-1.log)
 === gpu: A, round 2 of 3 (04:52:45)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/gpu-A-2.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/gpu-A-2.log)
 === gpu: B-off, round 2 of 3 (04:55:20)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-off-2.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-off-2.log)
 === gpu: B-on, round 2 of 3 (04:58:02)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-on-2.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-on-2.log)
 === gpu: A, round 3 of 3 (05:00:25)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/gpu-A-3.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/gpu-A-3.log)
 === gpu: B-off, round 3 of 3 (05:03:01)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-off-3.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-off-3.log)
 === gpu: B-on, round 3 of 3 (05:05:42)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-on-3.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/gpu-B-on-3.log)
 === cpu: A, round 1 of 3 (05:08:06)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/cpu-A-1.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/cpu-A-1.log)
 === cpu: B-off, round 1 of 3 (05:18:49)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-off-1.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-off-1.log)
 === cpu: B-on, round 1 of 3 (05:29:28)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-on-1.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-on-1.log)
 === cpu: A, round 2 of 3 (05:39:52)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/cpu-A-2.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/cpu-A-2.log)
 === cpu: B-off, round 2 of 3 (05:50:31)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-off-2.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-off-2.log)
 === cpu: B-on, round 2 of 3 (06:01:09)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-on-2.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-on-2.log)
 === cpu: A, round 3 of 3 (06:11:34)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/cpu-A-3.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/cpu-A-3.log)
 === cpu: B-off, round 3 of 3 (06:22:14)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-off-3.log)
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-off-3.log)
 === cpu: B-on, round 3 of 3 (06:32:53)
-    exit=0 (log: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-on-3.log)
-Gate: /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate
-  side A: /home/medion/Repo/dist/mmap-baseline/juno-player-0.1.2-shaded.jar (sha256 4ac439802924c810)
-  side B-off: /home/medion/Repo/dist/tier04-close/juno-player-0.1.2-shaded.jar (sha256 b56812dcdd56f105), flags: --mmap-weights off
-  side B-on: /home/medion/Repo/dist/tier04-close/juno-player-0.1.2-shaded.jar (sha256 b56812dcdd56f105), flags: --mmap-weights on
+    exit=0 (log: <repo>/dist/tier04-close/run-20261212T104504Z/gate/cpu-B-on-3.log)
+Gate: <repo>/dist/tier04-close/run-20261212T104504Z/gate
+  side A: <repo>/dist/mmap-baseline/juno-player-0.1.2-shaded.jar (sha256 4ac439802924c810)
+  side B-off: <repo>/dist/tier04-close/juno-player-0.1.2-shaded.jar (sha256 b56812dcdd56f105), flags: --mmap-weights off
+  side B-on: <repo>/dist/tier04-close/juno-player-0.1.2-shaded.jar (sha256 b56812dcdd56f105), flags: --mmap-weights on
 
 == gpu lane: medians of 3 rounds, baseline A
 -- B-off against A
@@ -114,5 +114,5 @@ mistral-7b-instruct-v0.1-q4_k_m      5.08      5.59  1.100      2.17     2.10  0
 
 GATES MISSED (see the FAIL lines)
 06:43:23 gate exit 1
-RESULT gate 1 /home/medion/Repo/dist/tier04-close/run-20261212T104504Z/gate/score.txt
+RESULT gate 1 <repo>/dist/tier04-close/run-20261212T104504Z/gate/score.txt
 RESULT exit 1
