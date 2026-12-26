@@ -25,6 +25,8 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import cab.ml.juno.node.MmqOptions;
+
 /**
  * Every probe, run in-process on synthetic inputs: no model file and no GPU. The live checks run with the CPU
  * backend (nodes included); the GPU probes run their mechanics with the GPU switched off, where their
@@ -40,6 +42,8 @@ class ProbeSelfTests {
 		assertThat(r.kind()).isEqualTo(ProbeKind.READING);
 		assertThat((Integer) r.facts().get("intVectorBits")).isGreaterThanOrEqualTo(64);
 		assertThat(r.facts()).containsKeys("floatVectorBits", "useAvx", "cuda", "rocm", "cpuThreads", "cudaLibraries");
+		assertThat(r.facts()).containsEntry("mmq", MmqOptions.fromEnv().policyLabel()).containsEntry("mmqEffective",
+				MmqOptions.effective());
 		assertThat((Double) r.facts().get("jfrClockRatio")).as("JFR's span over System.nanoTime's").isFinite();
 		if (Boolean.TRUE.equals(r.facts().get("cuda")))
 			assertThat(((Map<?, ?>) r.facts().get("cudaLibraries")).keySet()).map(Object::toString)

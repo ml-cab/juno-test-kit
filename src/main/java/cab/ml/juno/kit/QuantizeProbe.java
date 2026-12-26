@@ -112,11 +112,11 @@ final class QuantizeProbe implements KitProbe {
 		return new ProbeReport(id, ProbeKind.CHECK, passed, checks, readings, facts);
 	}
 
-	private record Run(int exit, String tail) {
+	record Run(int exit, String tail) {
 	}
 
 	/** {@code QuantizeMain} in a JVM of its own, as the launcher runs it. */
-	private static Run quantize(String model, String type, Path out, String heap)
+	static Run quantize(String model, String type, Path out, String heap)
 			throws IOException, InterruptedException {
 		List<String> cmd = JvmLauncher.command(heap, false, List.of(), "cab.ml.juno.player.QuantizeMain",
 				List.of("--model-path", model, "--type", type, "--output", out.toString()));
