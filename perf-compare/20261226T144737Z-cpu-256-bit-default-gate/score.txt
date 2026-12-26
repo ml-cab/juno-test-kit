@@ -1,0 +1,23 @@
+Gate: <repos>/juno-test-kit/dist/cpu-fallback-layer/run-20261226T144737Z/gate
+  side A: <repos>/juno-test-kit/dist/cpu-fallback-layer/A.jar (sha256 cbec1d8a0ed4b554)
+  side B: <repos>/juno-test-kit/dist/cpu-fallback-layer/B2.jar (sha256 e8f90a591ec0f442)
+
+== cpu lane: medians of 3 rounds, baseline A
+-- B against A
+model            pp_base   pp_side      x   tg_base  tg_side      x   alloc_base  alloc_side      x  gc_base gc_side
+tinyllama-1.1b-chat-v1.0.Q4_K_M     40.35     39.09  0.969     13.15    13.82  1.051       314817      305160  0.969     0.0    0.0
+qwen2.5-3b-instruct-q4_k_m     14.39     14.38  1.000      4.57     4.99  1.091      1285064     1289736  1.004     0.0    0.0
+Phi-3.5-mini-instruct-Q4_K_M     11.54     11.38  0.986      3.48     3.90  1.122       353636      360646  1.020     0.0    0.0
+mistral-7b-instruct-v0.1-q4_k_m      6.25      6.14  0.982      2.28     2.66  1.166       348326      349269  1.003     0.0    0.0
+  B against the reference tool, same runs (reported, not gated): model pp_x tg_x
+    tinyllama-1.1b-chat-v1.0.Q4_K_M 0.268 0.365
+    qwen2.5-3b-instruct-q4_k_m 0.282 0.361
+    Phi-3.5-mini-instruct-Q4_K_M 0.275 0.287
+    mistral-7b-instruct-v0.1-q4_k_m 0.275 0.334
+  B greedy output against A, round by round (reported, not gated):
+    tinyllama-1.1b-chat-v1.0.Q4_K_M: equal in 3 of 3 rounds
+    qwen2.5-3b-instruct-q4_k_m: equal in 0 of 3 rounds
+    Phi-3.5-mini-instruct-Q4_K_M: equal in 3 of 3 rounds
+    mistral-7b-instruct-v0.1-q4_k_m: equal in 0 of 3 rounds
+
+GATES MET

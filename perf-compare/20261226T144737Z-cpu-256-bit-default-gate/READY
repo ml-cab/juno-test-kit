@@ -1,0 +1,5 @@
+side A <repos>/juno-test-kit/dist/cpu-fallback-layer/A.jar cbec1d8a0ed4b55485d6a8e65c91391794376d04b2c3a724508b5fe2230bcb5b
+side B <repos>/juno-test-kit/dist/cpu-fallback-layer/B2.jar e8f90a591ec0f442190dda929e498a9156a5c4305f5251eab5c293f7ddaf5af1
+lanes cpu
+rounds 3
+no-tree-check
