@@ -1,0 +1,7 @@
+model,round,side,load_ms,pp_tokens,pp_tps,tg_tokens,tg_tps,peak_rss_mb,temp_start_c,mhz,governor,no_turbo
+tinyllama-1.1b-chat-v1.0.Q2_K.gguf,1,A,15195,128,204.724,64,14.004,3301,60,1800,performance,1
+tinyllama-1.1b-chat-v1.0.Q2_K.gguf,1,B,9039,128,344.685,64,28.519,1712,60,1800,performance,1
+tinyllama-1.1b-chat-v1.0.Q2_K.gguf,2,B,8856,128,363.546,64,28.712,1713,60,1799,performance,1
+tinyllama-1.1b-chat-v1.0.Q2_K.gguf,2,A,14903,128,206.053,64,13.971,3320,61,1800,performance,1
+tinyllama-1.1b-chat-v1.0.Q2_K.gguf,3,A,14872,128,204.205,64,13.952,3298,59,1800,performance,1
+tinyllama-1.1b-chat-v1.0.Q2_K.gguf,3,B,8875,128,364.052,64,28.493,1723,59,1800,performance,1

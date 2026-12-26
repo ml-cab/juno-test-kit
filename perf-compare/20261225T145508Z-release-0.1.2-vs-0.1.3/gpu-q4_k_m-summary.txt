@@ -1,0 +1,9 @@
+
+TinyLlama-1.1B-Chat-v1.0.Q4_K_M.gguf
+  pp    A    360.73 [357.56..361.77] | B    386.64 [385.87..390.59] | B/A 1.072
+  tg    A     37.65 [37.61..37.66] | B     37.84 [37.80..37.99] | B/A 1.005
+  load  A   6956.74 [6953.70..7012.06] | B   6811.86 [6767.67..6830.96] | B/A 0.979
+  rss   A   1923.39 [1884.38..1940.07] | B   1909.36 [1907.59..1912.23] | B/A 0.993
+  same greedy text: true
+  A: Once upon a time, there was a young girl named Lily. She lived in a small village nestled in the mountains, surrounded by lush green forests and towering peaks. Lily loved exploring the wilderness, discovering new creatures and learning about the natural world around her.\n
+  B: Once upon a time, there was a young girl named Lily. She lived in a small village nestled in the mountains, surrounded by lush green forests and towering peaks. Lily loved exploring the wilderness, discovering new creatures and learning about the natural world around her.\n

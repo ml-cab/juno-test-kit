@@ -1,0 +1,9 @@
+
+tinyllama-1.1b-chat-v1.0.Q2_K.gguf
+  pp    A    204.72 [204.20..206.05] | B    363.55 [344.68..364.05] | B/A 1.776
+  tg    A     13.97 [13.95..14.00] | B     28.52 [28.49..28.71] | B/A 2.041
+  load  A  14902.96 [14871.81..15195.36] | B   8875.47 [8855.93..9038.78] | B/A 0.596
+  rss   A   3300.87 [3297.57..3319.54] | B   1712.80 [1711.90..1723.07] | B/A 0.519
+  same greedy text: false
+  A: Once upon a time, there was a young boy named Jack who loved to play with his friends. One day, he decided to take a break from playing and go for a walk in the woods. As he walked, he noticed that the trees were covered in a thick layer of snow.\n\nJack was amazed
+  B: Once upon a time, there was a young girl named Lily who loved to explore the woods around her house. One day, she stumbled upon an old, abandoned cabin that had been left untouched for years. As she ventured inside, she heard strange noises and saw figures moving around in the sh
