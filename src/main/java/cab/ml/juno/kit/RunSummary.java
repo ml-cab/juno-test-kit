@@ -328,6 +328,8 @@ record RunSummary(String heading, String hostTitle, String when, String juno, Co
 			out.add(new HostLine("GPU", g.displayName() + ", " + (g.memoryBytes() >> 20) + " MiB"
 					+ (g.driver() == null || g.driver().isBlank() ? "" : ", driver " + g.driver())));
 		out.add(new HostLine("Backends", "CUDA " + (h.cuda() ? "yes" : "no") + ", ROCm " + (h.rocm() ? "yes" : "no")));
+		if (h.cuda() && h.backend().get("mmqEffective") != null)
+			out.add(new HostLine("GPU weights", String.valueOf(h.backend().get("mmqEffective"))));
 		out.add(new HostLine("OS", h.os() + " " + h.osVersion() + ", " + KitBootstrap.archName(h.arch())));
 		Object vm = h.backend().get("java.vm.name");
 		Object version = h.backend().get("java.version");

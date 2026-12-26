@@ -51,7 +51,11 @@ final class ProbeCatalog {
 	static final Map<String, Integer> MEASURED_DEVICE_PEAK_MIB = Map.ofEntries(Map.entry("gpu.live.tinyllama", 2748),
 			Map.entry("gpu.throughput.tinyllama.512", 1134), Map.entry("gpu.throughput.tinyllama.2048", 1666),
 			Map.entry("gpu.residency.tinyllama", 2742), Map.entry("gpu.packed-kquant.tinyllama.static", 1154),
-			Map.entry("gpu.packed-kquant.tinyllama.continuous", 960), Map.entry("gpu.live.qwen2.5-3b", 6960),
+			Map.entry("gpu.packed-kquant.tinyllama.continuous", 960),
+			Map.entry("gpu.packed-kquant.llama-3.2-1b-q4_0", 1312), Map.entry("gpu.packed-kquant.llama-3.2-1b-iq4_nl", 1312),
+			Map.entry("gpu.packed-kquant.tinyllama-1.1b-q2_k", 926), Map.entry("gpu.packed-kquant.tinyllama-1.1b-q3_k", 934),
+			Map.entry("gpu.packed-kquant.tinyllama-1.1b-q5_k", 1170), Map.entry("gpu.packed-kquant.tinyllama-1.1b-q8_0", 1680),
+			Map.entry("gpu.live.qwen2.5-3b", 6960),
 			Map.entry("gpu.live.phi-3.5-mini", 7596),
 			Map.entry("gpu.live.mistral-7b", 7306), Map.entry("gpu.live.qwen3-1.7b", 5328),
 			Map.entry("gpu.consistency.tinyllama", 950), Map.entry("gpu.context-policy.phi-3.5-mini", 5038),
@@ -131,6 +135,11 @@ final class ProbeCatalog {
 						"Packed K-quant prefill matmul, TinyLlama, continuous schedule", ProbeKind.CHECK, QUICK_GPU,
 						Requirements.cuda(6L << 30), List.of(tiny.id()), 80, 2, "PackedKquantProbe",
 						Map.of("schedule", "continuous"), 2400, tiny.heap()),
+				packedFormat("llama-3.2-1b-q4_0"), packedFormat("llama-3.2-1b-iq4_nl"), packedCopy("Q2_K"),
+				packedCopy("Q3_K"), packedCopy("Q5_K"), packedCopy("Q8_0"),
+				weightBudget("tinyllama-1.1b", "", QUICK_GPU, 1),
+				weightBudget("llama-3.2-1b-q4_1", "Q4_1", GPU, 2),
+				weightBudget("llama-3.2-1b-iq4_xs", "IQ4_XS", GPU, 2),
 				new Probe("gpu.kernel-timing",
 						"Longest single GPU kernels at the sweep models' shapes, 2048-token and longest windows, "
 								+ "against the display-driver watchdog",
@@ -326,6 +335,8 @@ final class ProbeCatalog {
 								+ KitModels.byId("tinyllama-1.1b-f16").title(),
 						ProbeKind.CHECK, CPU, Requirements.cpu(12L << 30), List.of("tinyllama-1.1b-f16"), 7300, 3,
 						"QuantizeProbe", Map.of("childHeap", "6g"), 21900, "512m"),
+				bf16Weights("bf16-weights.tinyllama-1.1b", "cpu", 256, CPU, Requirements.cpu(12L << 30), 300),
+				bf16Weights("gpu.bf16-weights.tinyllama-1.1b", "gpu", 2048, GPU, Requirements.cuda(12L << 30), 90),
 				mappedLoad("tinyllama-1.1b", QUICK_CPU, 4, 40, 2),
 				mappedLoad("qwen2.5-3b", CPU, 8, 90, 2),
 				mappedLoad("phi-3.5-mini", CPU, 8, 100, 2),
@@ -408,6 +419,35 @@ final class ProbeCatalog {
 				List.of(modelId), cost, 2, "LiveChecksProbe", Map.of("backend", backend), 7200, heap);
 	}
 
+	/** The packed-weight smoke on a file whose format is not a K-quant. */
+	private static Probe packedFormat(String modelId) {
+		SupportedModel m = KitModels.byId(modelId);
+		return new Probe("gpu.packed-kquant." + modelId, "Packed prefill and decode matmul, " + m.title(), ProbeKind.CHECK, GPU,
+				Requirements.cuda(6L << 30), List.of(modelId), 20, 2, "PackedKquantProbe",
+				Map.of("schedule", "static", "nGen", "64"), 2400, m.heap());
+	}
+
+	/** The same on a copy of TinyLlama F16 that Juno quantizes to {@code type}, a format no text model of the list has. */
+	private static Probe packedCopy(String type) {
+		SupportedModel m = KitModels.byId("tinyllama-1.1b-f16");
+		return new Probe("gpu.packed-kquant.tinyllama-1.1b-" + type.toLowerCase(java.util.Locale.ROOT),
+				"Packed prefill and decode matmul, TinyLlama 1.1B quantized to " + type, ProbeKind.CHECK, GPU,
+				Requirements.cuda(12L << 30), List.of(m.id()), 25, 2, "PackedFormatProbe",
+				Map.of("type", type, "childHeap", "6g", "schedule", "static", "nGen", "64"), 3600, "4g");
+	}
+
+	/**
+	 * The device memory a weight upload announces against what the driver then says this process holds;
+	 * {@code expanded} names the format of the file that has no packed kernel, empty for a packed file.
+	 */
+	private static Probe weightBudget(String modelId, String expanded, Set<String> suites, int priority) {
+		SupportedModel m = KitModels.byId(modelId);
+		return new Probe("gpu.weight-budget." + modelId, "Device memory budget of the weights against the memory held, "
+				+ (expanded.isEmpty() ? "packed weights, " : "expanded weights announced, ") + m.title(), ProbeKind.CHECK,
+				suites, Requirements.cuda(6L << 30), List.of(modelId), 15, priority, "WeightBudgetProbe",
+				Map.of("expanded", expanded), 600, m.heap());
+	}
+
 	/** The CPU hot-path smoke on one model, at 4 threads and at every processor; heaps as the smoke sets them. */
 	private static Probe hotPath(String modelId, Set<String> suites, String heap, int ramGiB, int cost, int priority) {
 		return new Probe("cpu.hot-path." + modelId, "CPU decode and a 512-token prompt at two thread counts, "
@@ -421,6 +461,16 @@ final class ProbeCatalog {
 		return new Probe("quality." + modelId, "Mean NLL over 2048 tokens, integer and float-activation kernels, "
 				+ m.title(), ProbeKind.CHECK, suites, Requirements.cpu(8L << 30), List.of(modelId), cost, priority,
 				"QualityProbe", Map.of("childHeap", m.heap()), Math.max(7200, 3 * cost), "512m");
+	}
+
+	/** TinyLlama F16 against a copy of it in BF16, mean NLL over the start of the quality text on one device. */
+	private static Probe bf16Weights(String id, String device, int tokens, Set<String> suites, Requirements req,
+			int cost) {
+		SupportedModel m = KitModels.byId("tinyllama-1.1b-f16");
+		return new Probe(id, "BF16 weights against F16, mean NLL over " + tokens + " tokens, "
+				+ (device.equals("gpu") ? "CUDA, " : "CPU, ") + m.title(), ProbeKind.CHECK, suites, req,
+				List.of("tinyllama-1.1b-f16"), cost, 2, "Bf16WeightsProbe",
+				Map.of("childHeap", "6g", "device", device, "tokens", String.valueOf(tokens)), 7200, "512m");
 	}
 
 	/**
