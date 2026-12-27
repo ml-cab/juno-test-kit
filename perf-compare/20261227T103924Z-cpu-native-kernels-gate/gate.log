@@ -1,0 +1,41 @@
+12:39:24 gate: <repos>/juno-test-kit/scripts/gate/run-gate.sh --side A=<repos>/juno-test-kit/dist/native-cpu-kernels/A.jar --side B=<repos>/juno-test-kit/dist/native-cpu-kernels/B.jar --lanes cpu --rounds 3 --no-tree-check --out <repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate
+=== cpu: A, round 1 of 3 (12:39:24)
+    exit=0 (log: <repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate/cpu-A-1.log)
+=== cpu: B, round 1 of 3 (13:03:26)
+    exit=0 (log: <repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate/cpu-B-1.log)
+=== cpu: A, round 2 of 3 (13:08:42)
+    exit=0 (log: <repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate/cpu-A-2.log)
+=== cpu: B, round 2 of 3 (13:18:12)
+    exit=0 (log: <repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate/cpu-B-2.log)
+=== cpu: A, round 3 of 3 (13:23:33)
+    exit=0 (log: <repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate/cpu-A-3.log)
+=== cpu: B, round 3 of 3 (13:33:07)
+    exit=0 (log: <repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate/cpu-B-3.log)
+Gate: <repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate
+  side A: <repos>/juno-test-kit/dist/native-cpu-kernels/A.jar (sha256 e8f90a591ec0f442)
+  side B: <repos>/juno-test-kit/dist/native-cpu-kernels/B.jar (sha256 6587c88c0b655ba4)
+
+== cpu lane: medians of 3 rounds, baseline A
+-- B against A
+model            pp_base   pp_side      x   tg_base  tg_side      x   alloc_base  alloc_side      x  gc_base gc_side
+tinyllama-1.1b-chat-v1.0.Q4_K_M     39.89     80.74  2.024     14.51    38.72  2.669       296412      291264  0.983     0.0    0.0
+qwen2.5-3b-instruct-q4_k_m     14.71     30.53  2.075      5.27    15.15  2.876      1294730     1293672  0.999     0.0    0.0
+Phi-3.5-mini-instruct-Q4_K_M     11.58     25.58  2.209      4.04    11.66  2.886       358471      357092  0.996     0.0    0.0
+mistral-7b-instruct-v0.1-q4_k_m      6.43     14.66  2.281      2.72     8.40  3.085       349003      357039  1.023     0.0    0.0
+  FAIL: mistral-7b-instruct-v0.1-q4_k_m A prompt_eval_tps NOISY: the rounds spread 32% of their median (over 15%): re-run, not scored
+  note: mistral-7b-instruct-v0.1-q4_k_m generation median over 2 (A) and 3 (B) of 3 rounds; the harness withheld the rest
+  B against the reference tool, same runs (reported, not gated): model pp_x tg_x
+    tinyllama-1.1b-chat-v1.0.Q4_K_M 0.545 0.984
+    qwen2.5-3b-instruct-q4_k_m 0.571 0.986
+    Phi-3.5-mini-instruct-Q4_K_M 0.587 0.797
+    mistral-7b-instruct-v0.1-q4_k_m 0.643 1.006
+  B greedy output against A, round by round (reported, not gated):
+    tinyllama-1.1b-chat-v1.0.Q4_K_M: equal in 0 of 3 rounds
+    qwen2.5-3b-instruct-q4_k_m: equal in 3 of 3 rounds
+    Phi-3.5-mini-instruct-Q4_K_M: equal in 3 of 3 rounds
+    mistral-7b-instruct-v0.1-q4_k_m: equal in 0 of 3 rounds
+
+GATES MISSED (see the FAIL lines)
+13:38:34 gate exit 1
+RESULT gate 1 <repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate/score.txt
+RESULT exit 1

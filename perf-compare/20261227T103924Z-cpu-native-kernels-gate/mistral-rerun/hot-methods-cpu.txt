@@ -1,0 +1,23 @@
+== cpu lane, top_methods, run 1 of each side, top 10 (samples, method)
+--- mistral-7b-instruct-v0.1-q4_k_m A
+2498.0	cab_ml_juno_node_CpuIntegerKernels256_q6kRow
+900.0	cab_ml_juno_node_CpuIntegerKernels256_q4kRow
+766.0	cab_ml_juno_node_CpuWorkerPool_Worker_run
+411.0	cab_ml_juno_node_CpuWorkerPool_forEach
+335.0	jdk_internal_foreign_AbstractMemorySegmentImpl_checkBounds
+248.0	cab_ml_juno_node_CpuIntegerKernels_Q8Activation_quantizeFrom
+227.0	cab_ml_juno_node_CpuIntegerGemm256_twoRows32
+157.0	java_util_Objects_checkIndex
+124.0	java_util_concurrent_locks_LockSupport_park
+74.0	cab_ml_juno_node_GqaMath_scoreRun
+--- mistral-7b-instruct-v0.1-q4_k_m B
+596.0	cab_ml_juno_node_CpuNativeKernels__Lambda_0x0000000014385020_accept
+240.0	cab_ml_juno_node_LlamaTransformerHandler_ffn
+196.0	cab_ml_juno_node_CpuWorkerPool_Worker_run
+149.0	cab_ml_juno_node_CpuNativeKernels_lambda_matmulInto_1
+127.0	cab_ml_juno_node_CpuWorkerPool_forEach
+39.0	cab_ml_juno_node_GqaMath_scoreRun
+29.0	cab_ml_juno_node_GqaMath_addRun
+14.0	jdk_internal_misc_Unsafe_park
+13.0	java_util_concurrent_locks_LockSupport_park
+11.0	cab_ml_juno_node_LlamaTransformerHandler_rmsNormInto

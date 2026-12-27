@@ -1,0 +1,308 @@
+{
+  "engine": "juno",
+  "tool": "local-api+jfr",
+  "status": "success",
+  "exit_code": 0,
+  "http_code": "200",
+  "model": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "model_path": "~/.cache/juno/models/qwen2.5-3b-instruct-q4_k_m.gguf",
+  "model_id": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "n_gen": 64,
+  "n_prompt": 128,
+  "prompt_tokens": 128,
+  "prompt_token_deviation": 0,
+  "prompt_parity_tolerance": 0.10,
+  "completion_tokens": 64,
+  "finish_reason": "length",
+  "load_ms": 10225,
+  "latency_ms": 13746,
+  "wall_ms": 13773,
+  "api_token_gen_tps": 4.6559,
+  "prompt_eval_tps": 13.827990982266249,
+  "token_gen_tps": 5.045510982472739,
+  "juno_use_vector": 1,
+  "gpu_attention_requested": "engine default",
+  "gpu_attention_resolved": "n/a",
+  "gpu_clock_in_window": null,
+  "backend": "cpu",
+  "use_gpu": 0,
+  "heap": "6g",
+  "heap_source": "explicit",
+  "threads_hint": 16,
+  "use_jfr": 1,
+  "rep_label": "qwen2.5-3b-instruct-q4_k_m-generate-rep1",
+  "lane": "generate",
+  "juno_warmup": 2,
+  "calibrated_prompt_words": 0,
+  "jfr_scoped_to_measured_request": 1,
+  "jfr_duration": "30m",
+  "jfr": {
+    "metrics_file": "<repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate/cpu-A-1/qwen2.5-3b-instruct-q4_k_m-generate-rep1-juno-jfr.json",
+    "jfr_file": "qwen2.5-3b-instruct-q4_k_m-generate-rep1-measured.jfr",
+    "prompt_eval_tps": 10.282229655710646,
+    "prompt_eval_tps_source": "jfr_prefill_total_ms",
+    "token_gen_tps": 5.045510982472739,
+    "span_check": {
+      "timestamps_consistent": true,
+      "span_residual_ms": 170.5034319999997,
+      "prompt_encode_ms": 0.617908,
+      "token_span_residual_ms": -12.888213687500581,
+      "span_residual_min_ms": -25,
+      "span_residual_max_ms": 492,
+      "prefill_tokens": 8.0,
+      "prefill_min_start_position": 0.0,
+      "full_prefill": true,
+      "reason": null
+    },
+    "token_gen_tps_source": "TokenProduced.tps",
+    "token_gen_tps_decode_derived": 5.03953589772463,
+    "forward_pass_prefill_total_ms": 875.296536,
+    "forward_pass_decode_total_ms": 12699.582124,
+    "forward_pass_prefill_p95_ms": 875.296536,
+    "forward_pass_decode_p95_ms": 217.125231,
+    "forward_pass_prefill_count": 1.0,
+    "forward_pass_decode_count": 64.0,
+    "token_produced_count": 64.0,
+    "token_produced_tps": 5.045510982472739,
+    "token_produced_elapsed_s": 12.684542799,
+    "gc_pause_count": 1.0,
+    "gc_pause_max_ms": 17.924024,
+    "gc_pause_total_ms": 17.924024,
+    "gc_pause_count_in_token_span": 1.0,
+    "gc_pause_max_ms_in_token_span": 17.924024,
+    "gc_pause_total_ms_in_token_span": 17.924024,
+    "allocated_bytes_total": 4.7930682E+9,
+    "allocated_bytes_per_token": 74891690.625,
+    "allocated_bytes_in_recording": 82862728,
+    "allocated_bytes_per_token_in_recording": 1294730.125,
+    "execution_sample_count": 2952.0,
+    "top_methods": [
+      {
+        "method": "cab_ml_juno_node_CpuIntegerKernels256_q6kRow",
+        "samples": 895.0
+      },
+      {
+        "method": "cab_ml_juno_node_CpuIntegerKernels256_q4kRow",
+        "samples": 685.0
+      },
+      {
+        "method": "cab_ml_juno_node_CpuWorkerPool_Worker_run",
+        "samples": 319.0
+      },
+      {
+        "method": "cab_ml_juno_node_CpuWorkerPool_forEach",
+        "samples": 225.0
+      },
+      {
+        "method": "cab_ml_juno_node_LlamaTransformerHandler_ffn",
+        "samples": 146.0
+      },
+      {
+        "method": "cab_ml_juno_node_CpuIntegerKernels_Q8Activation_quantizeFrom",
+        "samples": 145.0
+      },
+      {
+        "method": "jdk_internal_foreign_AbstractMemorySegmentImpl_checkBounds",
+        "samples": 126.0
+      },
+      {
+        "method": "cab_ml_juno_node_CpuIntegerGemm256_twoRows32",
+        "samples": 105.0
+      },
+      {
+        "method": "java_util_concurrent_locks_LockSupport_park",
+        "samples": 48.0
+      },
+      {
+        "method": "java_util_Objects_checkIndex",
+        "samples": 46.0
+      }
+    ],
+    "native_sample_count": 678.0,
+    "top_native_methods": [
+      {
+        "method": "sun_nio_ch_EPoll_wait",
+        "samples": 452.0
+      },
+      {
+        "method": "java_io_FileInputStream_readBytes",
+        "samples": 226.0
+      }
+    ],
+    "top_allocation_sites": [
+      {
+        "site": "cab_ml_juno_node_LlamaTransformerHandler_matVecQuantizedNoEvent",
+        "bytes": 45809656
+      },
+      {
+        "site": "java_lang_Object_clone",
+        "bytes": 35772056
+      },
+      {
+        "site": "cab_ml_juno_node_LlamaTransformerHandler_forwardBatchUnguarded",
+        "bytes": 4191984.0
+      },
+      {
+        "site": "cab_ml_juno_node_LlamaTransformerHandler_matVecEventInto",
+        "bytes": 1689216.0
+      },
+      {
+        "site": "java_util_ArrayList_iterator",
+        "bytes": 73904.0
+      },
+      {
+        "site": "java_util_concurrent_ForkJoinPool_execute",
+        "bytes": 3080.0
+      }
+    ],
+    "monitor_enter_total_ms": 0.0,
+    "thread_park_total_ms": 48893.444834,
+    "device_staging": null
+  },
+  "response_json": "<repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate/cpu-A-1/qwen2.5-3b-instruct-q4_k_m-generate-rep1-juno-response.json",
+  "log": "<repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T103924Z/gate/cpu-A-1/qwen2.5-3b-instruct-q4_k_m-generate-rep1-juno.log",
+  "host": {
+    "run_id": "20261227T103924Z",
+    "timestamp_utc": "2026-12-27T10:42:52Z",
+    "hostname": "<host>",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1240P",
+    "mem_total": "15.3 GiB",
+    "n_threads": 16,
+    "juno_threads": 16,
+    "juno_common_pool_parallelism": 15,
+    "cpu_governor": "performance",
+    "cpu_turbo": "disabled",
+    "gpu_clocks": null,
+    "clock_pinned": true,
+    "clock_pin_state": "pinned: cpu governor performance (was powersave), turbo off",
+    "juno_commit": "b8794885d573",
+    "juno_tree_dirty": true,
+    "juno_jar": "<repos>/juno-test-kit/dist/native-cpu-kernels/A.jar",
+    "juno_jar_sha256_16": "e8f90a591ec0f442",
+    "jfr_extractor_jar": "<repos>/juno/juno-player/target/juno-player-0.1.3-shaded.jar",
+    "jfr_extractor_jar_sha256_16": "6587c88c0b655ba4",
+    "java_version": "OpenJDK Runtime Environment Corretto-25.0.5.1.2 (build 25.0.5.1+2-LTS)",
+    "juno_jvm_flags": "-XX:+UseG1GC -XX:+AlwaysPreTouch -Djuno.threads=16 -Djava.util.concurrent.ForkJoinPool.common.parallelism=15 -Xms=-Xmx (fixed per model)",
+    "jfr_timestamp_source": "cpu-tsc (kernel clocksource tsc, PERF_JFR_OS_CLOCK=auto)",
+    "device_spans": 0,
+    "gpu_driver": "none",
+    "llama_build_commit": "ed7ac35e1",
+    "n_prompt": 128,
+    "n_gen": 64,
+    "reps": 1,
+    "juno_warmup": 2,
+    "juno_reps": 1,
+    "juno_min_tokens": 64,
+    "ngl": 0,
+    "backend": "cpu",
+    "use_gpu": 0,
+    "prompt": "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x",
+    "raw_prompt": 1,
+    "juno_gpu_layers": "",
+    "juno_mmq": "",
+    "juno_gpu_attention": "",
+    "juno_gpu_residency": "",
+    "juno_schedule": "",
+    "juno_mmap_weights": "",
+    "juno_cache_type_k": "",
+    "juno_cache_type_v": "",
+    "juno_kv_page_size": "",
+    "juno_prefill_batch": "",
+    "juno_spec_type": "",
+    "juno_spec_ngram_n": "",
+    "juno_spec_ngram_m": "",
+    "juno_model_draft": "",
+    "juno_use_vector": 1,
+    "juno_jfr": 1,
+    "jfr_duration": "30m",
+    "llama_cpp_bin": "<reference-tool>/llama.cpp/build/bin"
+  },
+  "juno_reps": 1,
+  "rep_status": [
+    "success"
+  ],
+  "reps": {
+    "prompt_eval_tps": {
+      "median": 13.827990982266249,
+      "min": 13.827990982266249,
+      "max": 13.827990982266249,
+      "values": [
+        13.827990982266249
+      ]
+    },
+    "token_gen_tps": {
+      "median": 5.045510982472739,
+      "min": 5.045510982472739,
+      "max": 5.045510982472739,
+      "values": [
+        5.045510982472739
+      ]
+    },
+    "api_token_gen_tps": {
+      "median": 4.6559,
+      "min": 4.6559,
+      "max": 4.6559,
+      "values": [
+        4.6559
+      ]
+    },
+    "latency_ms": {
+      "median": 13746,
+      "min": 13746,
+      "max": 13746,
+      "values": [
+        13746
+      ]
+    },
+    "gc_pause_max_ms": {
+      "median": 17.924024,
+      "min": 17.924024,
+      "max": 17.924024,
+      "values": [
+        17.924024
+      ]
+    },
+    "allocated_bytes_per_token": {
+      "median": 74891690.625,
+      "min": 74891690.625,
+      "max": 74891690.625,
+      "values": [
+        74891690.625
+      ]
+    },
+    "allocated_bytes_per_token_in_recording": {
+      "median": 1294730.125,
+      "min": 1294730.125,
+      "max": 1294730.125,
+      "values": [
+        1294730.125
+      ]
+    }
+  },
+  "lanes": {
+    "prefill": {
+      "prompt_tokens": 128,
+      "n_prompt": 128,
+      "n_gen": 1,
+      "completion_tokens": 1,
+      "prompt_eval_tps": 13.827990982266249,
+      "latency_ms": 9486,
+      "status": "success",
+      "gc_pause_max_ms": 0.0,
+      "gpu_attention_resolved": "n/a",
+      "gpu_clock_in_window": null
+    },
+    "generate": {
+      "prompt_tokens": 9,
+      "n_prompt": 0,
+      "n_gen": 64,
+      "completion_tokens": 64,
+      "token_gen_tps": 5.045510982472739,
+      "latency_ms": 13746,
+      "status": "success",
+      "gc_pause_max_ms": 17.924024,
+      "gpu_attention_resolved": "n/a",
+      "gpu_clock_in_window": null
+    }
+  }
+}

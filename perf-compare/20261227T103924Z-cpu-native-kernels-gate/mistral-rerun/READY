@@ -1,0 +1,6 @@
+side A <repos>/juno-test-kit/dist/native-cpu-kernels/A.jar e8f90a591ec0f442190dda929e498a9156a5c4305f5251eab5c293f7ddaf5af1
+side B <repos>/juno-test-kit/dist/native-cpu-kernels/B.jar 6587c88c0b655ba44136fec34e26db6a01c51aee997f3d288350379eed67f3d7
+lanes cpu
+rounds 3
+models mistral-7b-instruct-v0.1-q4_k_m
+no-tree-check

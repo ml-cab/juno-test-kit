@@ -1,0 +1,14 @@
+Gate: <repos>/juno-test-kit/dist/native-cpu-kernels/run-20261227T151300Z/gate
+  side A: <repos>/juno-test-kit/dist/native-cpu-kernels/A.jar (sha256 e8f90a591ec0f442)
+  side B: <repos>/juno-test-kit/dist/native-cpu-kernels/B.jar (sha256 6587c88c0b655ba4)
+
+== cpu lane: medians of 3 rounds, baseline A
+-- B against A
+model            pp_base   pp_side      x   tg_base  tg_side      x   alloc_base  alloc_side      x  gc_base gc_side
+mistral-7b-instruct-v0.1-q4_k_m      6.26     14.66  2.341      2.69     8.22  3.059       352060      371283  1.055     0.0    0.0
+  B against the reference tool, same runs (reported, not gated): model pp_x tg_x
+    mistral-7b-instruct-v0.1-q4_k_m 0.652 0.971
+  B greedy output against A, round by round (reported, not gated):
+    mistral-7b-instruct-v0.1-q4_k_m: equal in 0 of 3 rounds
+
+GATES MET
