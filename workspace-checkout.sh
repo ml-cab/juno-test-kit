@@ -116,6 +116,8 @@ sync_repo() {
 # link PATH TARGET: makes $ROOT/PATH a symlink to TARGET (relative to PATH's directory).
 link() {
 	local path="$ROOT/$1" target="$2"
+	# Before the target check: a "../" target resolves only once the link's directory exists.
+	mkdir -p "$(dirname "$path")" || { log "links" "ERROR: cannot create the directory of $1"; return 1; }
 	if [[ ! -e "$(dirname "$path")/$target" ]]; then
 		log "links" "ERROR: $1 -> $target: target does not exist"
 		return 1
@@ -127,7 +129,7 @@ link() {
 		log "links" "ERROR: $1 exists and is not a symlink; left as is"
 		return 1
 	fi
-	mkdir -p "$(dirname "$path")" && ln -s "$target" "$path" \
+	ln -s "$target" "$path" \
 		|| { log "links" "ERROR: cannot create $1 -> $target"; return 1; }
 	log "links" "$1 -> $target (created)"
 }
