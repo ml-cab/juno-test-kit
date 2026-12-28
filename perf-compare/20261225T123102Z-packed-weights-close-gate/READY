@@ -1,0 +1,6 @@
+# Standing gate of the packed-weights change: 3837c57 against the working tree on it, both lanes, four sweep models.
+side A <repos>/juno-test-kit/dist/packed-weights-close/before-3837c57.jar 2de60d425620eb07f3c271466aaaed85
+side B <repos>/juno-test-kit/dist/packed-weights-close/after.jar 112fb26249f9c5a393e931813f04825c
+lanes gpu,cpu
+rounds 3
+no-tree-check

@@ -1,0 +1,69 @@
+06:31:02 gate: <repos>/juno-test-kit/scripts/gate/run-gate.sh --side A=<repos>/juno-test-kit/dist/packed-weights-close/before-3837c57.jar --side B=<repos>/juno-test-kit/dist/packed-weights-close/after.jar --lanes gpu,cpu --rounds 3 --no-tree-check --out <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate
+=== gpu: A, round 1 of 3 (06:31:02)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/gpu-A-1.log)
+=== gpu: B, round 1 of 3 (06:33:30)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/gpu-B-1.log)
+=== gpu: A, round 2 of 3 (06:35:57)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/gpu-A-2.log)
+=== gpu: B, round 2 of 3 (06:38:24)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/gpu-B-2.log)
+=== gpu: A, round 3 of 3 (06:40:51)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/gpu-A-3.log)
+=== gpu: B, round 3 of 3 (06:43:18)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/gpu-B-3.log)
+=== cpu: A, round 1 of 3 (06:45:45)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/cpu-A-1.log)
+=== cpu: B, round 1 of 3 (06:55:56)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/cpu-B-1.log)
+=== cpu: A, round 2 of 3 (07:06:05)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/cpu-A-2.log)
+=== cpu: B, round 2 of 3 (07:16:16)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/cpu-B-2.log)
+=== cpu: A, round 3 of 3 (07:26:26)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/cpu-A-3.log)
+=== cpu: B, round 3 of 3 (07:36:38)
+    exit=0 (log: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/cpu-B-3.log)
+Gate: <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate
+  side A: <repos>/juno-test-kit/dist/packed-weights-close/before-3837c57.jar (sha256 2de60d425620eb07)
+  side B: <repos>/juno-test-kit/dist/packed-weights-close/after.jar (sha256 112fb26249f9c5a3)
+
+== gpu lane: medians of 3 rounds, baseline A
+-- B against A
+model            pp_base   pp_side      x   tg_base  tg_side      x   alloc_base  alloc_side      x  gc_base gc_side
+tinyllama-1.1b-chat-v1.0.Q4_K_M   3154.12   3168.99  1.005    162.00   163.08  1.007       378240      403632  1.067     0.0    0.0
+qwen2.5-3b-instruct-q4_k_m   1257.25   1273.16  1.013     62.40    62.81  1.007      1416056     1388741  0.981     0.0    0.0
+Phi-3.5-mini-instruct-Q4_K_M    907.57    904.11  0.996     58.93    60.91  1.034       427585      292448  0.684     0.0    0.0
+mistral-7b-instruct-v0.1-q4_k_m    566.44    567.46  1.002     39.86    39.67  0.995       551922      552104  1.000     0.0    0.0
+  B against the reference tool, same runs (reported, not gated): model pp_x tg_x
+    tinyllama-1.1b-chat-v1.0.Q4_K_M 0.776 0.877
+    qwen2.5-3b-instruct-q4_k_m 0.848 0.925
+    Phi-3.5-mini-instruct-Q4_K_M 0.777 1.047
+    mistral-7b-instruct-v0.1-q4_k_m 0.854 1.104
+  B greedy output against A, round by round (reported, not gated):
+    tinyllama-1.1b-chat-v1.0.Q4_K_M: equal in 3 of 3 rounds
+    qwen2.5-3b-instruct-q4_k_m: equal in 3 of 3 rounds
+    Phi-3.5-mini-instruct-Q4_K_M: equal in 3 of 3 rounds
+    mistral-7b-instruct-v0.1-q4_k_m: equal in 3 of 3 rounds
+
+== cpu lane: medians of 3 rounds, baseline A
+-- B against A
+model            pp_base   pp_side      x   tg_base  tg_side      x   alloc_base  alloc_side      x  gc_base gc_side
+tinyllama-1.1b-chat-v1.0.Q4_K_M     36.81     36.98  1.004     12.29    12.34  1.004       307008      307147  1.000     0.0    0.0
+qwen2.5-3b-instruct-q4_k_m     13.19     13.18  0.999      4.39     4.40  1.002      1286485     1295438  1.007     0.0    0.0
+Phi-3.5-mini-instruct-Q4_K_M     10.53     10.60  1.006      3.27     3.28  1.005       350842      349446  0.996     0.0    0.0
+mistral-7b-instruct-v0.1-q4_k_m      5.47      5.65  1.033      2.21     2.21  0.999       343531      342492  0.997     0.0    0.0
+  B against the reference tool, same runs (reported, not gated): model pp_x tg_x
+    tinyllama-1.1b-chat-v1.0.Q4_K_M 0.464 0.273
+    qwen2.5-3b-instruct-q4_k_m 0.479 0.315
+    Phi-3.5-mini-instruct-Q4_K_M 0.545 0.281
+    mistral-7b-instruct-v0.1-q4_k_m 0.479 0.324
+  B greedy output against A, round by round (reported, not gated):
+    tinyllama-1.1b-chat-v1.0.Q4_K_M: equal in 3 of 3 rounds
+    qwen2.5-3b-instruct-q4_k_m: equal in 3 of 3 rounds
+    Phi-3.5-mini-instruct-Q4_K_M: equal in 3 of 3 rounds
+    mistral-7b-instruct-v0.1-q4_k_m: equal in 3 of 3 rounds
+
+GATES MET
+07:46:46 gate exit 0
+RESULT gate 0 <repos>/juno-test-kit/dist/packed-weights-close/run-20261225T123102Z/gate/score.txt
+RESULT exit 0

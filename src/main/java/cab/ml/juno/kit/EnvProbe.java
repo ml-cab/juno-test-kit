@@ -26,6 +26,7 @@ import com.sun.management.HotSpotDiagnosticMXBean;
 
 import cab.ml.juno.node.CpuThreads;
 import cab.ml.juno.node.CudaAvailability;
+import cab.ml.juno.node.MmqOptions;
 import cab.ml.juno.node.RocmAvailability;
 import jdk.incubator.vector.ByteVector;
 import jdk.incubator.vector.FloatVector;
@@ -35,7 +36,9 @@ import jdk.incubator.vector.FloatVector;
  * thread count and its own CUDA and ROCm backend probes, with the CUDA libraries Juno loaded and where from
  * ({@code cudaLibraries}: a file found on {@code PATH} or under {@code CUDA_PATH}, or the name the system
  * loader resolved), or why CUDA is unavailable ({@code cudaUnavailableReason}), and JFR's clock over the
- * operating system's ({@code jfrClockRatio}, {@link JfrClockCheck}; absent when JFR could not record).
+ * operating system's ({@code jfrClockRatio}, {@link JfrClockCheck}; absent when JFR could not record), and how
+ * the GPU probes will hold weights: {@code mmq}, the {@code --mmq} mode this environment asks for
+ * ({@code JUNO_MMQ}, default auto), and {@code mmqEffective}, what it comes to here.
  * Detection runs it before anything is chosen, and every run records it, on the clock the probes read.
  */
 final class EnvProbe implements KitProbe {
@@ -87,6 +90,8 @@ final class EnvProbe implements KitProbe {
 			f.put("cudaUnavailableReason", t.toString());
 		}
 		f.put("cudaLibraries", cudaLibraries);
+		f.put("mmq", MmqOptions.fromEnv().policyLabel());
+		f.put("mmqEffective", MmqOptions.effective());
 		f.put("rocm", rocm);
 		f.put("rocmDevices", rocmDevices);
 		return new ProbeReport(id, ProbeKind.READING, null, List.of(), List.of(), f);
