@@ -30,21 +30,22 @@ import cab.ml.juno.coordinator.GenerationResult;
 import cab.ml.juno.coordinator.InferenceRequest;
 import cab.ml.juno.coordinator.RequestPriority;
 import cab.ml.juno.kvcache.ServeScheduleOptions;
+import cab.ml.juno.node.MmqOptions;
 import cab.ml.juno.player.JunoPlayer;
 import cab.ml.juno.sampler.SamplingParams;
 import cab.ml.juno.tokenizer.ChatMessage;
 
 /**
- * The packed K-quant smoke's checks on one model and schedule: a greedy streamed request prefills about
+ * The packed-weight smoke's checks on one model and schedule: a greedy streamed request prefills about
  * {@code nPrompt} tokens and generates exactly {@code nGen}; the prompt count is within 10%, the generated
  * count exact, one stream piece per token; the same request unstreamed returns the same text; the engine
- * log shows the tiled K-quant kernel loaded and the fused packed weights enabled, with no dequantizing
- * fallback. Time to first token and the process's peak device memory are recorded.
+ * log shows the tiled kernel loaded and the packed weights enabled, with no dequantizing
+ * fallback and no format expanded. Time to first token and the process's peak device memory are recorded.
  */
 final class PackedKquantProbe implements KitProbe {
 
 	static final String KERNEL_LOADED = "Tiled K-quant GEMM kernels loaded";
-	static final String PACKED_ENABLED = "Fused Q4_K MMQ enabled";
+	static final String PACKED_ENABLED = MmqOptions.ENABLED_NOTICE;
 	static final String FALLBACK = "Tiled K-quant GEMM kernel unavailable";
 
 	@Override
@@ -120,11 +121,9 @@ final class PackedKquantProbe implements KitProbe {
 					streamed.toString().equals(res.text()),
 					streamed.toString().equals(res.text()) ? res.text().length() + " characters"
 							: "first difference at word " + GpuResidencyProbe.firstDiff(streamed.toString(), res.text())));
-			boolean packed = log.first(KERNEL_LOADED) != null && log.first(PACKED_ENABLED) != null
-					&& log.first(FALLBACK) == null;
+			String notPacked = notPacked(log.messages());
 			checks.add(new ProbeReport.Check("packed weights resident and the tiled kernel loaded, no dequantizing fallback",
-					packed, packed ? log.first(KERNEL_LOADED) : "the engine log does not show the packed path active"
-							+ (log.first(FALLBACK) != null ? ": " + log.first(FALLBACK) : "")));
+					notPacked == null, notPacked == null ? log.first(KERNEL_LOADED) : notPacked));
 			facts.put("schedule", schedule);
 			facts.put("promptTokens", res.promptTokens());
 			facts.put("ttftMs", ttftNanos[0] / 1e6);
@@ -134,5 +133,15 @@ final class PackedKquantProbe implements KitProbe {
 		facts.put("peakDeviceMiB", peak.get());
 		return new ProbeReport(id, ProbeKind.CHECK, checks.stream().allMatch(ProbeReport.Check::passed), checks,
 				List.of(), facts);
+	}
+
+	/** Why the engine log does not show every weight packed, or {@code null} when it does. */
+	static String notPacked(List<String> messages) {
+		for (String m : messages)
+			if (m.contains(FALLBACK) || m.contains(WeightBudgetProbe.EXPANDED))
+				return m;
+		boolean active = messages.stream().anyMatch(m -> m.contains(KERNEL_LOADED))
+				&& messages.stream().anyMatch(m -> m.contains(PACKED_ENABLED));
+		return active ? null : "the engine log does not show the packed path active";
 	}
 }

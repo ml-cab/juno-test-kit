@@ -52,6 +52,15 @@ final class SyntheticGguf {
 
 	/** Writes the model to {@code dir/tinyllama-synthetic.gguf} and returns its path. */
 	static Path write(Path dir) throws IOException {
+		return write(dir, "tinyllama-synthetic.gguf", false);
+	}
+
+	/** The same model with its matrices in F16, {@code dir/tinyllama-synthetic-f16.gguf}. */
+	static Path writeF16(Path dir) throws IOException {
+		return write(dir, "tinyllama-synthetic-f16.gguf", true);
+	}
+
+	private static Path write(Path dir, String file, boolean halfMatrices) throws IOException {
 		List<String> tokens = new ArrayList<>(List.of("<unk>", "<s>", "</s>"));
 		List<Integer> types = new ArrayList<>(List.of(2, 3, 3));
 		for (int b = 0; b < 256; b++) {
@@ -104,8 +113,8 @@ final class SyntheticGguf {
 			g.tensor(p + "ffn_up.weight", rnd, HIDDEN, FFN);
 			g.tensor(p + "ffn_down.weight", rnd, FFN, HIDDEN);
 		}
-		Path out = dir.resolve("tinyllama-synthetic.gguf");
-		Files.write(out, g.build());
+		Path out = dir.resolve(file);
+		Files.write(out, g.build(halfMatrices));
 		return out;
 	}
 
@@ -303,6 +312,10 @@ final class SyntheticGguf {
 	}
 
 	private byte[] build() {
+		return build(false);
+	}
+
+	private byte[] build(boolean halfMatrices) {
 		final int align = 32;
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		int4(out, 0x46554747);
@@ -314,25 +327,35 @@ final class SyntheticGguf {
 		List<Long> offsets = new ArrayList<>();
 		for (int t = 0; t < names.size(); t++) {
 			offsets.add(offset);
-			offset += pad(data.get(t).length * 4L, align);
+			offset += pad(data.get(t).length * (half(t, halfMatrices) ? 2L : 4L), align);
 		}
 		for (int t = 0; t < names.size(); t++) {
 			str(out, names.get(t));
 			int4(out, dims.get(t).length);
 			for (long d : dims.get(t))
 				long8(out, d);
-			int4(out, 0);
+			int4(out, half(t, halfMatrices) ? 1 : 0);
 			long8(out, offsets.get(t));
 		}
 		while (out.size() % align != 0)
 			out.write(0);
-		for (float[] v : data) {
-			ByteBuffer bb = ByteBuffer.allocate((int) pad(v.length * 4L, align)).order(ByteOrder.LITTLE_ENDIAN);
+		for (int t = 0; t < data.size(); t++) {
+			float[] v = data.get(t);
+			boolean half = half(t, halfMatrices);
+			ByteBuffer bb = ByteBuffer.allocate((int) pad(v.length * (half ? 2L : 4L), align))
+					.order(ByteOrder.LITTLE_ENDIAN);
 			for (float f : v)
-				bb.putFloat(f);
+				if (half)
+					bb.putShort(Float.floatToFloat16(f));
+				else
+					bb.putFloat(f);
 			out.writeBytes(bb.array());
 		}
 		return out.toByteArray();
+	}
+
+	private boolean half(int tensor, boolean halfMatrices) {
+		return halfMatrices && dims.get(tensor).length == 2;
 	}
 
 	private static long pad(long n, int align) {

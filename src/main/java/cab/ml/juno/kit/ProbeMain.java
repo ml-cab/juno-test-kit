@@ -65,6 +65,9 @@ public final class ProbeMain {
 		case "LiveChecksProbe" -> new LiveChecksProbe();
 		case "GpuResidencyProbe" -> new GpuResidencyProbe();
 		case "PackedKquantProbe" -> new PackedKquantProbe();
+		case "PackedFormatProbe" -> new PackedFormatProbe();
+		case "WeightBudgetProbe" -> new WeightBudgetProbe();
+		case "Bf16WeightsProbe" -> new Bf16WeightsProbe();
 		case "GpuKernelTimingProbe" -> new GpuKernelTimingProbe();
 		case "KvFootprintProbe" -> new KvFootprintProbe();
 		case "MappedLoadProbe" -> new MappedLoadProbe();
