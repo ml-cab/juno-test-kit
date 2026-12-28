@@ -1,0 +1,9 @@
+
+tinyllama-1.1b-chat-v1.0.Q2_K.gguf
+  pp    A      1.13 [1.13..1.14] | B      1.19 [1.18..1.19] | B/A 1.047
+  tg    A      1.09 [1.09..1.10] | B      1.14 [1.11..1.15] | B/A 1.042
+  load  A   7345.23 [7330.87..8003.34] | B   7417.94 [7406.74..7418.41] | B/A 1.010
+  rss   A   1630.84 [1618.95..1638.18] | B   1206.78 [1194.92..1323.81] | B/A 0.740
+  same greedy text: true
+  A: Once upon a time, there was a young boy named Jack who loved to play with his friends. One day, he decided to take a break from playing and go for a walk in the woods. As he walked, he noticed that the trees were covered in a thick layer of snow.\n\nJack was amazed
+  B: Once upon a time, there was a young boy named Jack who loved to play with his friends. One day, he decided to take a break from playing and go for a walk in the woods. As he walked, he noticed that the trees were covered in a thick layer of snow.\n\nJack was amazed

@@ -1,0 +1,7 @@
+model	build	mean_nll	predictions
+Llama-3.2-1B.Q4_1	before	3.64089	699
+Llama-3.2-1B.Q4_1	after	3.64089	699
+Qwen3-1.7B.Q4_K_M	before	3.38216	699
+Qwen3-1.7B.Q4_K_M	after	3.38479	699
+Phi-3.5-mini.Q4_K_M	before	2.52717	699
+Phi-3.5-mini.Q4_K_M	after	2.52616	699

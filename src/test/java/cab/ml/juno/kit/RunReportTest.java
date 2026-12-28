@@ -82,7 +82,8 @@ class RunReportTest {
 		HostInfo onBattery = new HostInfo(h.os(), h.osVersion(), h.arch(), "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
 				4, 8, 8_229_421_056L, h.freeDiskBytes(), h.cpuFlags(), 256, 256, "2", true, false,
 				List.of(new HostInfo.Gpu("NVIDIA", "NVIDIA GeForce MX150", 2L << 30, "535.288.01")),
-				new HostInfo.Power(true, true, 82), "no", "tsc", Map.of("java.version", "25.0.5.1"));
+				new HostInfo.Power(true, true, 82), "no", "tsc",
+				Map.of("java.version", "25.0.5.1", "mmq", "off", "mmqEffective", "FP16: --mmq off"));
 		Manifest m = new Manifest(1, "run", "0.1.2", COMMIT, false, "sha", "quick", cp.selected(), "20261204T213228Z",
 				"20261204T214818Z", Map.of());
 		Probe skipped = new Probe("cpu.live.tinyllama", "Live checks on TinyLlama", ProbeKind.CHECK, Set.of("quick"),
@@ -169,6 +170,12 @@ class RunReportTest {
 	}
 
 	/** How much other programs used is said for the run, for each probe, and beside a busy GPU; never which ones. */
+	/** A tester's {@code JUNO_MMQ=off} changes every GPU figure of the run, so the summary says it. */
+	@Test
+	void howTheGpuProbesHoldWeightsIsAHostLine() {
+		assertThat(summary.host()).contains(new RunSummary.HostLine("GPU weights", "FP16: --mmq off"));
+	}
+
 	@Test
 	void otherProgramsLoadIsAHostLineAProbeNoteAndTheBusyGpusAmounts() {
 		assertThat(summary.host()).contains(new RunSummary.HostLine("Other load", "other programs used 12.3% of the CPU"
