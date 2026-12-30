@@ -53,8 +53,8 @@ INSTANCE_TYPE="g4dn.xlarge"
 NODE_COUNT=3
 GIT=main
 COORDINATOR_MODE="node1"          # "node1" | "separate"
-MODEL_URL="https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/TinyLlama-1.1B-Chat-v1.0.Q4_K_M.gguf"
-MODEL_FILENAME="TinyLlama.gguf"
+MODEL_URL="https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
+MODEL_FILENAME="tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf"
 PTYPE="pipeline"
 DTYPE="FLOAT16"
 BYTE_ORDER="BE"
@@ -774,6 +774,18 @@ _resolve_ami() {
   log "  OK Golden AMI ready: $AMI_ID"
 }
 
+# Root volume for every launch: 30 GB on a CPU type, 50 GB on a GPU type (as make-ami.sh bakes),
+# never below the AMI snapshot (an AMI baked before 2026-12-30 has 50 GB for every type).
+_resolve_root_gb() {
+  ROOT_GB=30
+  [[ "$INSTANCE_TYPE" =~ ^g[0-9]|^p[0-9] ]] && ROOT_GB=50
+  local AMI_GB
+  AMI_GB=$(aws ec2 describe-images --region "$REGION" --image-ids "$AMI_ID" \
+    --query "Images[0].BlockDeviceMappings[?DeviceName=='/dev/sda1'].Ebs.VolumeSize | [0]" --output text 2>/dev/null || echo "")
+  [[ "$AMI_GB" =~ ^[0-9]+$ ]] && (( AMI_GB > ROOT_GB )) && ROOT_GB="$AMI_GB"
+  log "  OK Root volume: ${ROOT_GB} GB gp3 per instance"
+}
+
 # ── SETUP ─────────────────────────────────────────────────────
 setup() {
   require_cmd aws   "pip install awscli"
@@ -893,6 +905,7 @@ setup() {
 
   # ── Resolve AMI: use golden AMI if available, bake one if not ──
   _resolve_ami
+  _resolve_root_gb
 
   # ── Resolve subnet + VPC ─────────────────────────────────────
   # Collect ALL AZ→subnet pairs so _launch_nodes can fall back to the
@@ -1032,7 +1045,7 @@ _launch_nodes() {
         --security-group-ids "$SG_ID" \
         --associate-public-ip-address \
         --user-data "file://${USER_DATA_FILE}" \
-        --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=50,VolumeType=gp3,DeleteOnTermination=true}" \
+        --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=${ROOT_GB},VolumeType=gp3,DeleteOnTermination=true}" \
         --tag-specifications \
           "ResourceType=instance,Tags=[{Key=Name,Value=juno-node-${i}},{Key=Project,Value=juno}]" \
         --region "$REGION" \
@@ -1058,7 +1071,7 @@ _launch_nodes() {
         --security-group-ids "$SG_ID" \
         --associate-public-ip-address \
         --user-data "file://${USER_DATA_FILE}" \
-        --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=50,VolumeType=gp3,DeleteOnTermination=true}" \
+        --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=${ROOT_GB},VolumeType=gp3,DeleteOnTermination=true}" \
         --tag-specifications \
           "ResourceType=instance,Tags=[{Key=Name,Value=juno-node-${i}},{Key=Project,Value=juno}]" \
         --region "$REGION" \
@@ -1117,7 +1130,7 @@ _launch_coordinator_if_separate() {
     --security-group-ids "$SG_ID" \
     --associate-public-ip-address \
     --user-data "file://${COORD_USERDATA_FILE}" \
-    --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=50,VolumeType=gp3,DeleteOnTermination=true}" \
+    --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=${ROOT_GB},VolumeType=gp3,DeleteOnTermination=true}" \
     --tag-specifications \
       "ResourceType=instance,Tags=[{Key=Name,Value=juno-coordinator},{Key=Project,Value=juno}]" \
     --region "$REGION" \
@@ -1204,6 +1217,8 @@ _build_node_userdata() {
 #!/bin/bash
 exec > /var/log/juno-bootstrap.log 2>&1
 set -euo pipefail
+# A failed step leaves a marker the deploy host sees at once (no 30 min wait).
+trap 'touch /opt/juno-bootstrap-failed' ERR
 export DEBIAN_FRONTEND=noninteractive
 
 # ── Prevent "held broken packages" on EC2 Ubuntu ──────────────
@@ -1265,7 +1280,9 @@ echo "Build complete"
 mkdir -p /opt/juno/models
 if [[ ! -f "${MODEL_PATH}" ]]; then
   echo "Downloading model from __MODEL_URL__…"
-  wget -q "__MODEL_URL__" -O "${MODEL_PATH}"
+  # Download beside the target and rename: a failed download leaves no empty model file.
+  wget -q "__MODEL_URL__" -O "${MODEL_PATH}.part"
+  mv "${MODEL_PATH}.part" "${MODEL_PATH}"
   echo "Model downloaded: $(du -sh ${MODEL_PATH} | cut -f1)"
 else
   echo "Model already present: ${MODEL_PATH}"
@@ -1280,12 +1297,16 @@ if [[ "${IS_COORDINATOR}" == "true" ]]; then
 else
   _COORD_IP="__COORDINATOR_PRIVATE_IP__"
 fi
+# Heap as a share of the instance RAM (weights are mapped, outside the heap): 70% for a node
+# alone, 45% when the coordinator JVM (25%) shares this instance.
+if [[ "${IS_COORDINATOR}" == "true" ]]; then _HEAP_PCT=45; else _HEAP_PCT=70; fi
 cat > /etc/juno/node.env <<EOF2
 JUNO_USE_GPU=${USE_GPU}
 JUNO_MODEL_PATH=${MODEL_PATH}
 JUNO_GRPC_PORT=${GRPC_PORT}
 JUNO_BYTE_ORDER=${BYTE_ORDER}
 NODE_ID=${NODE_ID}
+JUNO_HEAP_PCT=${_HEAP_PCT}
 JUNO_JFR_DURATION=${JFR_DURATION}
 JUNO_MODEL_STEM=${MODEL_STEM}
 JUNO_LORA_PLAY_PATH=__LORA_PLAY_PATH__
@@ -1322,7 +1343,7 @@ exec /usr/bin/java \
   --add-opens java.base/java.lang=ALL-UNNAMED \
   --add-opens java.base/java.nio=ALL-UNNAMED \
   --add-modules jdk.incubator.vector \
-  -XX:+UseG1GC -XX:+AlwaysPreTouch -Xmx12g \
+  -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:MaxRAMPercentage=${JUNO_HEAP_PCT:-70} \
   ${JFR_OPT:+$JFR_OPT} \
   -DJUNO_USE_GPU=${JUNO_USE_GPU} \
   -Djuno.byteOrder=${JUNO_BYTE_ORDER:-BE} \
@@ -1383,7 +1404,7 @@ exec /usr/bin/java \
   --add-opens java.base/java.lang=ALL-UNNAMED \
   --add-opens java.base/java.nio=ALL-UNNAMED \
   --add-modules jdk.incubator.vector \
-  -XX:+UseG1GC -XX:+AlwaysPreTouch -Xmx4g \
+  -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:MaxRAMPercentage=25 \
   ${JFR_OPT:+$JFR_OPT} \
   -DJUNO_HEALTH=true \
   -DJUNO_HEALTH_PORT=8081 \
@@ -1440,6 +1461,7 @@ _build_coordinator_userdata() {
 #!/bin/bash
 exec > /var/log/juno-bootstrap.log 2>&1
 set -euo pipefail
+trap 'touch /opt/juno-bootstrap-failed' ERR
 
 HTTP_PORT=${HTTP_PORT_VAL}
 PTYPE=${PTYPE_VAL}
@@ -1471,7 +1493,8 @@ echo "Build complete"
 mkdir -p /opt/juno/models
 if [[ ! -f "\${MODEL_PATH}" ]]; then
   echo "Downloading model from ${MODEL_URL_VAL}…"
-  wget -q "${MODEL_URL_VAL}" -O "\${MODEL_PATH}"
+  wget -q "${MODEL_URL_VAL}" -O "\${MODEL_PATH}.part"
+  mv "\${MODEL_PATH}.part" "\${MODEL_PATH}"
 fi
 
 mkdir -p /etc/juno /opt/juno/scripts
@@ -1493,7 +1516,7 @@ exec /usr/bin/java \
   --add-opens java.base/java.lang=ALL-UNNAMED \
   --add-opens java.base/java.nio=ALL-UNNAMED \
   --add-modules jdk.incubator.vector \
-  -XX:+UseG1GC -XX:+AlwaysPreTouch -Xmx4g \
+  -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:MaxRAMPercentage=70 \
   \${JFR_OPT:+\$JFR_OPT} \
   -DJUNO_HEALTH=true \
   -DJUNO_HEALTH_PORT=8081 \
@@ -1795,8 +1818,15 @@ _wait_for_ready_and_open() {
       local READY
       READY=$(ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o BatchMode=yes \
                   -i "$SSH_KEY_FILE" "ubuntu@$IP" \
-                  "[[ -f /opt/juno/.juno-ready ]] && echo yes || echo no" \
+                  "[[ -f /opt/juno-bootstrap-failed ]] && echo failed || { [[ -f /opt/juno/.juno-ready ]] && echo yes || echo no; }" \
                   2>/dev/null || echo "no")
+      if [[ "$READY" == "failed" ]]; then
+        echo ""
+        warn "Bootstrap failed on $ID ($IP). Last lines of /var/log/juno-bootstrap.log:"
+        ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o BatchMode=yes -i "$SSH_KEY_FILE" "ubuntu@$IP" \
+            "tail -15 /var/log/juno-bootstrap.log" 2>/dev/null || true
+        die "Bootstrap failed. Instances are still running: fix the cause, then run teardown (or stop)."
+      fi
       [[ "$READY" != "yes" ]] && all_ready=false && break
     done
 

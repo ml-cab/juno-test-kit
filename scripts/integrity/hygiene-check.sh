@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# hygiene-check.sh -- no Python and no personal information in the public workspace repositories
+# hygiene-check.sh -- no Python and no personal information in the workspace repositories
 #
-# Scans the tracked and the untracked-but-not-ignored files (what a commit would add) of juno, juno-test-kit,
-# juno-cookbook and cab-web for:
+# Scans the tracked and the untracked-but-not-ignored files (what a commit would add) of the public juno,
+# juno-test-kit and juno-cookbook, and of the private cab-web (no Python anywhere; its static/ pages are
+# published) for:
 #   python    a .py file, or a python / python3 command in any file
 #   personal  a home path (/home/<name>/, /Users/<name>/, C:\Users\<name>), a session scratch path
 #             (/tmp/claude-<n>), or this machine's own user name or host name
@@ -10,7 +11,7 @@
 # installs, a ```python client example in the book, the AWS image's default user (/home/ubuntu), and the
 # placeholder names of the kit's scrubbing tests (files under src/test/). This script is not scanned.
 #
-# Usage: hygiene-check.sh [repo ...]   (default: the four public repositories beside this kit)
+# Usage: hygiene-check.sh [repo ...]   (default: juno, juno-test-kit, juno-cookbook, cab-web beside this kit)
 # Exit status: 0 clean, 1 findings (each printed as repo:file:line:text).
 set -uo pipefail
 

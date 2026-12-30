@@ -27,6 +27,7 @@ EXCL=(
   -not -path '*/.git/*'
   -not -path '*/target/*'
   -not -path '*/build/*'
+  -not -path '*/_build/*'
   -not -path '*/out/*'
   -not -path '*/dist/*'
   -not -path '*/.gradle/*'

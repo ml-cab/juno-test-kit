@@ -30,7 +30,7 @@ set -euo pipefail
 export LC_NUMERIC=C
 
 # ── DEFAULTS ──────────────────────────────────────────────────
-REGION="${AWS_DEFAULT_REGION:-us-east-1}"
+REGION="${AWS_DEFAULT_REGION:-eu-north-1}"
 BASE="Ubuntu 22.04 LTS"
 INSTANCE_TYPE=""
 # When --key-name / --key-file are supplied by juno-deploy.sh the script reuses
@@ -74,6 +74,11 @@ IS_GPU=false
 IS_AMD_GPU=false
 [[ "$INSTANCE_TYPE" =~ ^g4ad\. ]] && IS_AMD_GPU=true
 
+# Root volume of the bake, and so the AMI snapshot every launch from it must at least match:
+# 30 GB for a CPU type (the AWS free plan's EBS allowance), 50 GB for a GPU type (CUDA / ROCm).
+ROOT_GB=30
+$IS_GPU && ROOT_GB=50
+
 # For GPU baking we launch the smallest instance of the same family so the
 # DKMS kernel modules and ROCm/CUDA toolkits are built on matching silicon and kernel.
 # A g4ad.xlarge AMI boots cleanly on g4ad.2xlarge etc.
@@ -99,7 +104,9 @@ if $IS_GPU; then
     inf "NVIDIA GPU instance family — baking on ${BAKE_INSTANCE} (smallest in family)"
   fi
 else
-  BAKE_INSTANCE="t3.medium"
+  # Bake on the target type itself: the AMI is named per type anyway, and on an
+  # account on the AWS free plan only free-plan types may launch (t3.medium may not).
+  BAKE_INSTANCE="$INSTANCE_TYPE"
   inf "CPU instance — baking on ${BAKE_INSTANCE}"
 fi
 
@@ -113,6 +120,12 @@ EXISTING=$(aws ec2 describe-images \
   --output text 2>/dev/null || echo "")
 if [[ -n "$EXISTING" && "$EXISTING" != "None" ]]; then
   inf "  Found existing AMI: ${EXISTING}"
+  EXISTING_GB=$(aws ec2 describe-images --region "$REGION" --image-ids "$EXISTING" \
+    --query "Images[0].BlockDeviceMappings[?DeviceName=='/dev/sda1'].Ebs.VolumeSize | [0]" --output text 2>/dev/null || echo "")
+  if [[ "$EXISTING_GB" =~ ^[0-9]+$ ]] && (( EXISTING_GB > ROOT_GB )); then
+    inf "  Note: its root volume is ${EXISTING_GB} GB, above the ${ROOT_GB} GB a new bake uses; every launch from it"
+    inf "  needs ${EXISTING_GB} GB. An admin deregisters it (and deletes its snapshot) to have the next run bake a ${ROOT_GB} GB one."
+  fi
   echo "$EXISTING"
   exit 0
 fi
@@ -241,7 +254,7 @@ LAUNCH_OUT=$(aws ec2 run-instances \
   --subnet-id "$BAKE_SUBNET" \
   --security-group-ids "$BAKE_SG_ID" \
   --associate-public-ip-address \
-  --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=50,VolumeType=gp3,DeleteOnTermination=true}" \
+  --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=${ROOT_GB},VolumeType=gp3,DeleteOnTermination=true}" \
   --tag-specifications \
     "ResourceType=instance,Tags=[{Key=Name,Value=juno-bake},{Key=Project,Value=juno}]" \
   --region "$REGION" \
