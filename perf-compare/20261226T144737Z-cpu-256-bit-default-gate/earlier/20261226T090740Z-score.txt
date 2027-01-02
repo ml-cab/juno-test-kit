@@ -1,0 +1,27 @@
+Gate: <repos>/juno-test-kit/dist/cpu-fallback-layer/run-20261226T090740Z/gate
+  side A: <repos>/juno-test-kit/dist/cpu-fallback-layer/A.jar (sha256 cbec1d8a0ed4b554)
+  side B: <repos>/juno-test-kit/dist/cpu-fallback-layer/B.jar (sha256 ab3e5e5c904a6042)
+
+== cpu lane: medians of 3 rounds, baseline A
+-- B against A
+model            pp_base   pp_side      x   tg_base  tg_side      x   alloc_base  alloc_side      x  gc_base gc_side
+tinyllama-1.1b-chat-v1.0.Q4_K_M     40.19     40.83  1.016     12.82    14.26  1.112       311142      311443  1.001     0.0    0.0
+qwen2.5-3b-instruct-q4_k_m     14.23     14.71  1.033      4.56     5.17  1.132      1267363     1257090  0.992     0.0    0.0
+Phi-3.5-mini-instruct-Q4_K_M     11.37     11.59  1.020      3.49     4.00  1.146       356115      354276  0.995     0.0    0.0
+  FAIL: Phi-3.5-mini-instruct-Q4_K_M A prompt_eval_tps NOISY: the rounds spread 35% of their median (over 15%): re-run, not scored
+  FAIL: Phi-3.5-mini-instruct-Q4_K_M B prompt_eval_tps NOISY: the rounds spread 36% of their median (over 15%): re-run, not scored
+  note: Phi-3.5-mini-instruct-Q4_K_M generation median over 2 (A) and 3 (B) of 3 rounds; the harness withheld the rest
+mistral-7b-instruct-v0.1-q4_k_m      3.83      3.92  1.023      0.16     0.17  1.049       359457      356948  0.993     0.0    0.0
+  note: mistral-7b-instruct-v0.1-q4_k_m generation median over 1 (A) and 2 (B) of 3 rounds; the harness withheld the rest
+  B against the reference tool, same runs (reported, not gated): model pp_x tg_x
+    tinyllama-1.1b-chat-v1.0.Q4_K_M 0.279 0.374
+    qwen2.5-3b-instruct-q4_k_m 0.278 0.343
+    Phi-3.5-mini-instruct-Q4_K_M 0.269 0.278
+    mistral-7b-instruct-v0.1-q4_k_m 0.174 0.021
+  B greedy output against A, round by round (reported, not gated):
+    tinyllama-1.1b-chat-v1.0.Q4_K_M: equal in 3 of 3 rounds
+    qwen2.5-3b-instruct-q4_k_m: equal in 0 of 3 rounds
+    Phi-3.5-mini-instruct-Q4_K_M: equal in 3 of 3 rounds
+    mistral-7b-instruct-v0.1-q4_k_m: equal in 0 of 3 rounds
+
+GATES MISSED (see the FAIL lines)
