@@ -1,0 +1,89 @@
+== cpu lane, top_methods, run 1 of each side, top 10 (samples, method)
+--- tinyllama-1.1b-chat-v1.0.Q4_K_M A
+264.0	cab_ml_juno_node_CpuIntegerKernels_q4kRow
+235.0	cab_ml_juno_node_CpuWorkerPool_Worker_run
+133.0	java_util_Objects_checkIndex
+107.0	cab_ml_juno_node_CpuIntegerGemm_fourRows32
+82.0	cab_ml_juno_node_CpuWorkerPool_forEach
+51.0	cab_ml_juno_node_LlamaTransformerHandler_ffn
+42.0	cab_ml_juno_node_GqaMath_scoreRun
+38.0	cab_ml_juno_node_CpuIntegerKernels_Q8Activation_quantizeFrom
+35.0	cab_ml_juno_node_CpuIntegerGemm_fourRows16
+21.0	jdk_internal_foreign_AbstractMemorySegmentImpl_checkBounds
+--- tinyllama-1.1b-chat-v1.0.Q4_K_M B
+286.0	cab_ml_juno_node_CpuIntegerKernels_q4kRow
+243.0	cab_ml_juno_node_CpuWorkerPool_Worker_run
+184.0	java_util_Objects_checkIndex
+117.0	cab_ml_juno_node_CpuIntegerGemm_fourRows32
+73.0	cab_ml_juno_node_CpuWorkerPool_forEach
+54.0	cab_ml_juno_node_LlamaTransformerHandler_ffn
+38.0	cab_ml_juno_node_CpuIntegerGemm_fourRows16
+35.0	cab_ml_juno_node_CpuIntegerKernels_Q8Activation_quantizeFrom
+28.0	cab_ml_juno_node_GqaMath_scoreRun
+25.0	cab_ml_juno_node_CpuIntegerKernels_q6kRow
+--- qwen2.5-3b-instruct-q4_k_m A
+901.0	java_util_Objects_checkIndex
+727.0	cab_ml_juno_node_CpuIntegerKernels_q4kRow
+680.0	cab_ml_juno_node_CpuWorkerPool_Worker_run
+185.0	cab_ml_juno_node_CpuWorkerPool_forEach
+162.0	cab_ml_juno_node_LlamaTransformerHandler_ffn
+146.0	cab_ml_juno_node_CpuIntegerGemm_fourRows32
+121.0	cab_ml_juno_node_CpuIntegerKernels_q6kRow
+77.0	jdk_internal_foreign_AbstractMemorySegmentImpl_checkBounds
+54.0	cab_ml_juno_node_CpuIntegerKernels_Q8Activation_quantizeFrom
+43.0	cab_ml_juno_node_CpuIntegerGemm_unpackQ4K
+--- qwen2.5-3b-instruct-q4_k_m B
+942.0	java_util_Objects_checkIndex
+694.0	cab_ml_juno_node_CpuWorkerPool_Worker_run
+630.0	cab_ml_juno_node_CpuIntegerKernels_q4kRow
+179.0	cab_ml_juno_node_CpuWorkerPool_forEach
+130.0	cab_ml_juno_node_CpuIntegerGemm_fourRows32
+124.0	cab_ml_juno_node_LlamaTransformerHandler_ffn
+102.0	cab_ml_juno_node_CpuIntegerKernels_q6kRow
+64.0	jdk_internal_foreign_AbstractMemorySegmentImpl_checkBounds
+57.0	cab_ml_juno_node_GqaMath_scoreRun
+53.0	cab_ml_juno_node_CpuIntegerKernels_Q8Activation_quantizeFrom
+--- Phi-3.5-mini-instruct-Q4_K_M A
+925.0	cab_ml_juno_node_CpuWorkerPool_Worker_run
+885.0	cab_ml_juno_node_CpuIntegerKernels_q5kRow
+868.0	cab_ml_juno_node_CpuIntegerKernels_q4kRow
+258.0	cab_ml_juno_node_LlamaTransformerHandler_lambda_matVecInto_0
+245.0	java_util_Objects_checkIndex
+243.0	cab_ml_juno_node_CpuWorkerPool_forEach
+161.0	cab_ml_juno_node_CpuIntegerGemm_fourRows32
+123.0	cab_ml_juno_node_CpuIntegerKernels_Q8Activation_quantizeFrom
+100.0	cab_ml_juno_node_Phi3TransformerHandler_ffn
+67.0	jdk_internal_misc_Unsafe_park
+--- Phi-3.5-mini-instruct-Q4_K_M B
+961.0	cab_ml_juno_node_CpuWorkerPool_Worker_run
+904.0	cab_ml_juno_node_CpuIntegerKernels_q5kRow
+716.0	cab_ml_juno_node_CpuIntegerKernels_q4kRow
+304.0	java_util_Objects_checkIndex
+263.0	cab_ml_juno_node_LlamaTransformerHandler_lambda_matVecInto_0
+230.0	cab_ml_juno_node_CpuWorkerPool_forEach
+198.0	cab_ml_juno_node_CpuIntegerGemm_fourRows32
+124.0	cab_ml_juno_node_Phi3TransformerHandler_ffn
+97.0	cab_ml_juno_node_CpuIntegerKernels_Q8Activation_quantizeFrom
+71.0	jdk_internal_misc_Unsafe_park
+--- mistral-7b-instruct-v0.1-q4_k_m A
+2921.0	java_util_Objects_checkIndex
+2138.0	cab_ml_juno_node_CpuIntegerKernels_q4kRow
+1158.0	cab_ml_juno_node_CpuWorkerPool_Worker_run
+413.0	jdk_internal_foreign_AbstractMemorySegmentImpl_checkBounds
+359.0	cab_ml_juno_node_CpuWorkerPool_forEach
+324.0	cab_ml_juno_node_CpuIntegerKernels_q6kRow
+312.0	cab_ml_juno_node_CpuIntegerGemm_fourRows32
+124.0	cab_ml_juno_node_CpuIntegerGemm_unpackQ4K
+99.0	cab_ml_juno_node_CpuIntegerKernels_Q8Activation_quantizeFrom
+94.0	jdk_internal_misc_Unsafe_park
+--- mistral-7b-instruct-v0.1-q4_k_m B
+2636.0	java_util_Objects_checkIndex
+2184.0	cab_ml_juno_node_CpuIntegerKernels_q4kRow
+1107.0	cab_ml_juno_node_CpuWorkerPool_Worker_run
+378.0	cab_ml_juno_node_CpuWorkerPool_forEach
+360.0	jdk_internal_foreign_AbstractMemorySegmentImpl_checkBounds
+310.0	cab_ml_juno_node_CpuIntegerKernels_q6kRow
+298.0	cab_ml_juno_node_CpuIntegerGemm_fourRows32
+195.0	cab_ml_juno_node_CpuIntegerKernels_Q8Activation_quantizeFrom
+107.0	cab_ml_juno_node_LlamaTransformerHandler_ffn
+102.0	cab_ml_juno_node_CpuIntegerGemm_unpackQ4K

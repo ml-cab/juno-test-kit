@@ -1,0 +1,9 @@
+# Standing gate, CPU lane, of the rewritten 128-bit decode kernels (#102) on a CPU without AVX2:
+# release-0.1.3 at juno 666a1c7 against 102-cpu-fallback-layer at 0c78414, four sweep models.
+# Both jars built from clean clones with the same command, hence no-tree-check.
+side A <repos>/juno-test-kit/dist/cpu-128-bit-decode-gate/before-666a1c7.jar b958abe8cd10f40c84d0bb9c122bdf6fd76e9446b6511387f5c6131b5cf14216
+side B <repos>/juno-test-kit/dist/cpu-128-bit-decode-gate/after-0c78414.jar dfd142cf1335503cbb14830dba7f8ce664c53a40ab063f198f10f19f77fc5d2f
+lanes cpu
+rounds 3
+cpu-n-prompt 128
+no-tree-check
